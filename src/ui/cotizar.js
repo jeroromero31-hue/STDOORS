@@ -3,7 +3,7 @@
 import { solicitud, contacto, toast, url } from './site.js';
 import { track, adRef } from './track.js';
 import catalog from '../data/components.json';
-import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync } from './medida.js';
+import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, avisoMedida } from './medida.js';
 import { vano } from './vano.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 
@@ -68,6 +68,7 @@ export function mountQuote() {
             <span class="q-dim__u">cm</span>
           </div>
           <p class="q-dim__h t-small t-soft" data-area>${c.ancho && c.alto && !c.sinMedida ? `${(c.ancho * c.alto / 10000).toFixed(2)} m² de vano` : 'En centímetros, o en metros: 1.20 × 2.10'}</p>
+          ${warnP(fam, c)}
           <label class="q-check"><input type="checkbox" data-k="sinMedida"${c.sinMedida ? ' checked' : ''}> Aún no la tengo: que la tomen en la visita</label>
         </fieldset>
         ${fam === 'vaiven' ? chips('hojas', 'Hojas', [[1, 'Una'], [2, 'Dos']], c.hojas) : chips('uso', 'Uso', [['refrigeracion', 'Refrigeración'], ['congelacion', 'Congelación']], c.uso)}
@@ -86,6 +87,10 @@ export function mountQuote() {
         </div>
       </li>`;
   }
+  // aviso cuando la medida escrita se sale de lo que se fabrica (casi siempre es un dedo de más)
+  const warnTxt = (fam, c) => (fam === 'cds' || c.sinMedida ? '' : avisoMedida(fam, c));
+  const warnP = (fam, c) => { const t = warnTxt(fam, c); return `<p class="q-warn t-small" data-warn role="status"${t ? '' : ' hidden'}>${t}</p>`; };
+  const paintWarn = (li, fam, c) => { const el = $('[data-warn]', li); if (!el) return; const t = warnTxt(fam, c); el.textContent = t; el.hidden = !t; };
   const pieceRow = (x) => `<li class="q-item" data-id="${x.id}">
         ${thumb(x)}
         <div class="q-item__t"><b>${x.nombre}</b><span class="t-small t-soft">${x.tipo}</span></div>
@@ -117,6 +122,7 @@ export function mountQuote() {
         if (redraw) $('.q-door__plan', li).innerHTML = doorArt(fam, c);
         const area = $('[data-area]', li);
         if (area) area.textContent = c.ancho && c.alto && !c.sinMedida ? `${(c.ancho * c.alto / 10000).toFixed(2)} m² de vano` : 'En centímetros, o en metros: 1.20 × 2.10';
+        paintWarn(li, fam, c);
         paintText();
       };
       $$('.chip[data-k]', li).forEach((b) => { b.onclick = () => {
@@ -125,7 +131,7 @@ export function mountQuote() {
       }; });
       $$('input[data-k=ancho], input[data-k=alto]', li).forEach((f) => {
         // mientras escribes, el plano solo cambia con una medida que ya tiene sentido (30 cm o más)
-        f.oninput = () => { const v = toCm(f.value); if (v >= 30) $('.q-door__plan', li).innerHTML = doorArt(fam, { ...cur(), [f.dataset.k]: v }); };
+        f.oninput = () => { const v = toCm(f.value); if (v >= 30) { const c = { ...cur(), [f.dataset.k]: v }; $('.q-door__plan', li).innerHTML = doorArt(fam, c); paintWarn(li, fam, c); } };
         f.onchange = () => { const v = toCm(f.value); f.value = v; save({ [f.dataset.k]: v }); };
       });
       const no = $('input[data-k=sinMedida]', li);

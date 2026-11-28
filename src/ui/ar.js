@@ -19,7 +19,7 @@
 // - Android y vista previa: tocar la puerta misma (no solo el punto) la abre o la cierra.
 import ar from '../data/ar.json';
 import { createSheet, url, toast } from './site.js';
-import { describe, defaults } from './medida.js';
+import { describe, defaults, RANGO, rangoOf } from './medida.js';
 import { resizeGlb, mapPoint, ONE_LEAF } from './arResize.js';
 import { track } from './track.js';
 
@@ -28,7 +28,7 @@ const NOMBRE = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vai
 export const ACABADOS = { abatible: ['hygienicWhite', 'stainless', 'blackMetal'], vaiven: ['blackMetal', 'stainless', 'hygienicWhite'], cds: ['negro', 'cromo'] };
 const ACABADO_LABEL = { hygienicWhite: 'Blanco sanitario', stainless: 'Inoxidable', blackMetal: 'Negro', negro: 'Negro', cromo: 'Cromo · bajo pedido' };
 // medidas que se pueden ver (cm); fuera de esto se ajusta a lo más cercano
-export const RANGO = { abatible: { w: [70, 180], h: [180, 300] }, corrediza: { w: [100, 400], h: [200, 450] }, vaiven: { w: [140, 320], h: [200, 350] }, vaiven1: { w: [70, 160], h: [200, 350] } };
+export { RANGO };                                      // vive en medida.js: el dibujo a escala usa los mismos límites
 // Fase 14C · la vaivén de una hoja sale del mismo modelo (arResize.oneLeaf): su vano, sus franjas y el punto para abrir
 const metaOf = (fam, hojas) => {
   const m = ar.puertas[fam]; if (fam !== 'vaiven' || +hojas !== 1) return m;
@@ -37,7 +37,7 @@ const metaOf = (fam, hojas) => {
     franjas: { ...m.franjas, x: m.franjas.x.filter(([a, b]) => b < 0 || a > 1.1).map((f) => (f[0] > 1.1 ? [f[0] - S, f[1] - S, ...f.slice(2)] : f)) },
     abrir: { ...m.abrir, punto: [v.cx - S / 2, m.abrir.punto[1], m.abrir.punto[2]] } };
 };
-const rangoOf = (fam, hojas) => (fam === 'vaiven' && +hojas === 1 ? RANGO.vaiven1 : RANGO[fam]);
+
 const ICON = {
   open: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h8v14H4zM12 5l4-1.5v13L12 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="10.5" r=".9" fill="currentColor"/></svg>',
   take: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',

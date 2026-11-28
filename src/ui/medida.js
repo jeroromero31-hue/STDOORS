@@ -10,6 +10,26 @@ export const CDS_W = [23, 26, 30], CDS_H = [73], CDS_MOD = { advanced: 'Advanced
 export const CDS_ANCHOS = { advanced: [23, 26, 30], plus: [23, 26], lt: [23, 26, 30] };
 export const CDS_ACABADO = { negro: 'Negro', cromo: 'Cromo' }, CDS_PEDIDO = { cromo: true };
 const IN = 2.54;
+// Fase 14G · medidas que se dibujan y se ven con la cámara (cm). Una medida fuera de esto casi siempre está mal escrita
+// (790 en vez de 190): se avisa y el dibujo y la cámara la muestran en el límite más cercano, sin deformar la puerta.
+export const RANGO = { abatible: { w: [70, 180], h: [180, 300] }, corrediza: { w: [100, 400], h: [200, 450] }, vaiven: { w: [140, 320], h: [200, 350] }, vaiven1: { w: [70, 160], h: [200, 350] } };
+export const rangoOf = (fam, hojas) => (fam === 'vaiven' && +hojas === 1 ? RANGO.vaiven1 : RANGO[fam]);
+const NOMBRE = { abatible: 'abatible', corrediza: 'corrediza', vaiven: 'vaivén' };
+export const clampMedida = (fam, c) => {
+  const R = rangoOf(fam, c.hojas); if (!R) return { w: +c.ancho, h: +c.alto };
+  const cl = (v, [a, b]) => Math.min(b, Math.max(a, v));
+  return { w: cl(+c.ancho, R.w), h: cl(+c.alto, R.h) };
+};
+export function avisoMedida(fam, c) {
+  const R = rangoOf(fam, c.hojas); if (!R || !(+c.ancho > 0) || !(+c.alto > 0) || c.sinMedida) return '';
+  const p = [];
+  [['ancho', 'de ancho', R.w], ['alto', 'de alto', R.h]].forEach(([k, de, [a, b]]) => {
+    const v = +c[k];
+    if (v > b) p.push(`${v} cm ${de} es mucho para una puerta ${NOMBRE[fam]}; el dibujo la muestra de ${b} cm`);
+    else if (v < a) p.push(`${v} cm ${de} es poco para una puerta ${NOMBRE[fam]}; el dibujo la muestra de ${a} cm`);
+  });
+  return p.length ? `${p.join('. ')}. Revisa que la medida esté bien escrita.` : '';
+}
 
 // una configuración CDS siempre válida: alto 73", un ancho que exista para ese modelo (la Plus de 30" pasa a 26")
 export function cdsFix(c = {}) {

@@ -1,7 +1,7 @@
 // Fase 11 · Vista previa en vivo: la puerta dibujada de frente, a escala, con su acabado, su medida y sus opciones,
 // junto a una persona de 1.70 m. Cambia al instante mientras el cliente configura (Inicio, Cotizar). Es un dibujo
 // ligero (SVG, sin descargas); el 3D a la medida se abre con «Mírala en 3D».
-import { CDS_MOD } from './medida.js';
+import { CDS_MOD, clampMedida } from './medida.js';
 
 const IN = 2.54;
 let uid = 0;
@@ -36,14 +36,19 @@ export function doorArt(fam, c = {}) {
   const cds = fam === 'cds';
   const known = cds || (+c.ancho > 0 && +c.alto > 0 && !c.sinMedida);
   const [tw, th] = MEDIDA_TIPICA[fam] || [100, 210];
-  const W = cds ? (c.ancho || 26) * IN : (known ? +c.ancho : tw), H = cds ? (c.alto || 73) * IN : (known ? +c.alto : th);
+  // Fase 14G · una medida fuera de lo que se fabrica (790 en vez de 190) se dibuja en el límite más cercano, sin deformar
+  // la puerta; el aviso va junto a los campos (medida.js, avisoMedida) y las cotas dicen lo que se dibujó
+  const cm = known && !cds ? clampMedida(fam, c) : null;
+  const W = cds ? (c.ancho || 26) * IN : (cm ? cm.w : tw), H = cds ? (c.alto || 73) * IN : (cm ? cm.h : th);
   const n = cds ? (c.puertas || 3) : 1, FR = cds ? 6 : 8;           // marco (cm)
   const setW = cds ? n * W + 2 * FR : W + 2 * FR, rail = fam === 'corrediza' ? W + 10 : 0;
   const left = c.mano === 'izquierda';
   const PERSON = 78;
   const k = Math.min(178 / Math.max(H + FR + 22, 200), (VW - 70) / (PERSON + setW + rail + 16));
   const X = (cm) => +(cm * k).toFixed(2);
-  const x0 = 16, dx = x0 + X(PERSON) + (fam === 'corrediza' && left ? X(rail) : 0), top = G - X(H);
+  // la persona y la puerta van centradas en el muro (antes, pegadas a la izquierda con el muro vacío a la derecha)
+  const x0 = Math.max(16, Math.round((VW - 34 - X(PERSON + setW + rail)) / 2));
+  const dx = x0 + X(PERSON) + (fam === 'corrediza' && left ? X(rail) : 0), top = G - X(H);
   const fin = FILL[c.acabado] || FILL[(ACABADOS_DE[fam] || [])[0]] || 'w';
   const s = [defs(id)];
   // muro de paneles y piso
@@ -120,8 +125,8 @@ export function doorArt(fam, c = {}) {
   }
   // cotas: ancho abajo, alto a la derecha
   const cx0 = cds ? dx + X(FR) : dx + (fam === 'corrediza' ? 0 : X(FR)), cx1 = cx0 + X(cds ? W : W), cy = G + 16;
-  const wl = cds ? `${c.ancho || 26}"` : known ? `${c.ancho} cm` : 'ancho ?';
-  const hl = cds ? `${c.alto || 73}"` : known ? `${c.alto} cm` : 'alto ?';
+  const wl = cds ? `${c.ancho || 26}"` : known ? `${W} cm` : 'ancho ?';
+  const hl = cds ? `${c.alto || 73}"` : known ? `${H} cm` : 'alto ?';
   s.push(`<g class="dp-c"><line x1="${cx0}" x2="${cx1}" y1="${cy}" y2="${cy}"/><line x1="${cx0}" x2="${cx0}" y1="${cy - 5}" y2="${cy + 5}"/><line x1="${cx1}" x2="${cx1}" y1="${cy - 5}" y2="${cy + 5}"/></g>`);
   s.push(`<text class="dp-t${known ? '' : ' is-q'}" x="${(cx0 + cx1) / 2}" y="${cy + 15}" text-anchor="middle">${wl}${cds && n > 1 ? ' c/u' : ''}</text>`);
   const vx = Math.min(VW - 22, (fam === 'corrediza' && !left ? dx + X(W + rail) + 4 : dx + X(setW)) + 12);
@@ -129,6 +134,6 @@ export function doorArt(fam, c = {}) {
   s.push(`<text class="dp-t${known ? '' : ' is-q'}" transform="translate(${vx + 12} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
   const nom = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego CDS Legacy' }[fam];
   const label = cds ? `${nom} ${CDS_MOD[c.modelo] || ''}: ${n} puertas de ${c.ancho || 26} por ${c.alto || 73} pulgadas${c.acabado === 'cromo' ? ', acabado cromo' : ''}, junto a una persona de 1.70 m`
-    : `${nom}${c.acabado ? `, ${ACABADO_NOMBRE[c.acabado].toLowerCase()}` : ''}${known ? `, de ${c.ancho} por ${c.alto} centímetros` : ', medida por definir'}, junto a una persona de 1.70 m`;
+    : `${nom}${c.acabado ? `, ${ACABADO_NOMBRE[c.acabado].toLowerCase()}` : ''}${known ? `, de ${W} por ${H} centímetros` : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="dprev" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;
 }

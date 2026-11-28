@@ -590,6 +590,9 @@ body:has(> main:first-child) { padding-top: var(--nav-h); }
 .q-dim__in input:disabled { background: var(--c-ice); color: var(--c-ink-soft); }
 .q-dim__u { font-weight: var(--w-medium); color: var(--c-ink-soft); }
 .q-dim__h { margin: 0; }
+/* medida que se sale de lo que se fabrica (p. ej. 790 cm de alto): se pide revisarla, sin alarma */
+.q-warn { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-control); background: var(--c-warn-bg); color: var(--c-warn-ink); line-height: 1.45; }
+.q-warn[hidden] { display: none; }
 .q-check { display: flex; align-items: center; gap: 10px; min-height: var(--tap); font-size: var(--t-sm); cursor: pointer; }
 /* casilla de 22 px dentro de un área táctil de 44 px */
 .q-check input { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -11px; border: 0; border-radius: 10px; cursor: pointer;

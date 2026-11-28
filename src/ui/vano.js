@@ -2,7 +2,7 @@
 // mide tu vano (en cm o en metros), ves la puerta a escala junto a una persona de 1.70 m, y desde ahí la agregas a tu
 // solicitud con esa medida, la ves en tu espacio con la cámara o mandas la medida por WhatsApp. La medida se recuerda
 // en todo el sitio (y en Cotizar ya aparece escrita).
-import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync } from './medida.js';
+import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync, avisoMedida } from './medida.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 import { solicitud, toast, url, createSheet } from './site.js';
 import { waButton, waUpdate } from './whatsapp.js';
@@ -72,6 +72,9 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     sum.textContent = fam === 'cds' ? `Juego de ${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}"${c.acabado === 'cromo' ? ', cromo bajo pedido' : ''}`
       : known ? `Vano de ${c.ancho} × ${c.alto} cm · ${(c.ancho * c.alto / 10000).toFixed(2)} m²` : 'Escribe la medida para verla a escala.';
     host.classList.toggle('is-known', !!known);
+    // medida fuera de lo que se fabrica: el dibujo se queda en el límite y aquí se pide revisarla
+    const warn = fields.querySelector('[data-warn]');
+    if (warn) { const t = fam === 'cds' || !known ? '' : avisoMedida(fam, c); warn.textContent = t; warn.hidden = !t; }
     waUpdate($('[data-wa]'), { tipo: 'medida', fam, cfg: c });
   };
   const renderFields = () => {
@@ -87,6 +90,7 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
           <label><span class="sr-only">Alto del vano, en centímetros</span><input data-k="alto" inputmode="decimal" autocomplete="off" placeholder="Alto" value="${c.alto}"></label>
           <span class="q-dim__u">cm</span>
         </div>
+        <p class="q-warn t-small" data-warn role="status" hidden></p>
         <button type="button" class="vano__how" data-how>¿Cómo mido mi vano?</button>
       </fieldset>`);
     fields.querySelectorAll('[data-acabado]').forEach((b) => { b.onclick = () => {
