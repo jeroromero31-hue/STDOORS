@@ -40,6 +40,19 @@ const BOX = {
   travel: [-0.60, 1.70, 0.05, 2.30, 2.96, 0.57],
 };
 
+// Fase 15 · el tope de cada colgador (mallas 137/138 y 149/150 del modelo) llegaba hasta 4 mm de la tapa del riel y, con la
+// hoja levantada y separada del muro al correr, la atravesaba 2 mm por dentro: al moverse se asomaban puntitos negros en la
+// tapa. Se recorta 13 mm hacia el muro (el tope se acorta de 81 a 68 mm y su tapita se recorre lo mismo); solo se ve con la
+// tapa levantada y no cambia nada más.
+const TRIM_MM = 0.013;
+const TRIM = { 137: 'acorta', 138: 'recorre', 149: 'acorta', 150: 'recorre' };
+function trimZ(geo, how) {
+  const a = geo.attributes.position; let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k < a.count; k++) { const z = a.getZ(k); lo = Math.min(lo, z); hi = Math.max(hi, z); }
+  const f = hi - lo > TRIM_MM * 2 ? (hi - TRIM_MM - lo) / (hi - lo) : 1;
+  for (let k = 0; k < a.count; k++) a.setZ(k, how === 'acorta' ? lo + (a.getZ(k) - lo) * f : a.getZ(k) - TRIM_MM);
+}
+
 export function createCorrediza(stage) {
   const { root, nodes, slots } = createRig();
   const backdrop = createBackdrop(stage, { wallZ: WALL_Z, floorY: FLOOR_Y, centerX: CENTER_X, halfWidth: 14, height: 9, floorDepth: 18 });
@@ -51,7 +64,6 @@ export function createCorrediza(stage) {
   {
     const k = stage.key; k.target.position.set(CENTER_X, 1.1, 0.1); stage.scene.add(k.target); k.position.set(CENTER_X + 3, 6.1, 4.1);
     Object.assign(k.shadow.camera, { left: -3.5, right: 3.5, top: 3.0, bottom: -3.0, near: 0.5, far: 16 }); k.shadow.camera.updateProjectionMatrix();
-    stage.camera.near = 0.05; stage.camera.updateProjectionMatrix();
   }
 
   // ---------- geometría ----------
@@ -62,6 +74,7 @@ export function createCorrediza(stage) {
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, po, nv * 3), 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(buf, no, nv * 3), 3));
       geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, io, ni), 1));
+      if (TRIM[i]) trimZ(geo, TRIM[i]);
       const mesh = new THREE.Mesh(geo, materials[material]);
       mesh.name = `${grupo}/${material}/${i}`;
       mesh.renderOrder = i;                                   // mismo orden de dibujo que el original

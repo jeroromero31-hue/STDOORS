@@ -486,7 +486,7 @@ body:has(> main:first-child) { padding-top: var(--nav-h); }
 .is-pre.is-in .ln__in { transform: none; transition: transform 1000ms cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 90ms); }
 
 /* ---------- cursor ---------- */
-.cur { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; width: 0; height: 0; }
+.cur { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; width: 0; height: 0; will-change: transform; contain: layout style; }
 .cur__ring { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid rgba(22, 185, 203, .9); opacity: 0;
   transition: transform 320ms cubic-bezier(.2, .8, .2, 1), opacity 200ms, background 200ms, border-color 200ms; }
 .cur.is-on .cur__ring { opacity: 1; }

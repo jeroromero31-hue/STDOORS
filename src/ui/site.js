@@ -29,9 +29,9 @@ export const DOORS = [
   { id: 'cds', href: 'cds/', nombre: 'CDS Legacy', desc: 'Exhibición Reach-In, por juego' },
 ];
 // tarjetas de puerta: foto, nombre y una línea; la actual queda marcada
-export function doorCards(current = '', { cls = 'dcards', only = null } = {}) {
+export function doorCards(current = '', { cls = 'dcards', only = null, sizes = '(min-width: 641px) 240px, 50vw' } = {}) {
   return `<ul class="${cls}">${DOORS.filter((d) => !only || only.includes(d.id)).map((d, i) => `<li style="--i:${i}"><a class="dcard${d.id === current ? ' is-here' : ''}" href="${url(d.href)}"${d.id === current ? ' aria-current="page"' : ''}>
-      <span class="dcard__img"><img src="${url(`img/puertas/${d.id}-480.webp`)}" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
+      <span class="dcard__img"><img src="${url(`img/puertas/${d.id}-480.webp`)}" srcset="${url(`img/puertas/${d.id}-480.webp`)} 480w, ${url(`img/puertas/${d.id}.webp`)} 1200w" sizes="${sizes}" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
       <span class="dcard__t"><b>${d.id === 'cds' ? d.nombre : 'Puerta ' + d.nombre.toLowerCase()}</b> <span>${d.id === current ? 'Estás aquí' : d.desc}</span></span></a></li>`).join('')}</ul>`;
 }
 
@@ -218,7 +218,7 @@ export function mountSite(page) {
   const menu = document.createElement('div'); menu.className = 'menu'; menu.id = 'menu'; menu.hidden = true;
   // Fase 11 · menú «adentro de la cámara»: azul marino, la ruta de un minuto arriba, las cuatro puertas en una tira que
   // se desliza con el dedo, y lo demás en renglones grandes
-  const RUTA = { abatible: 'Cámara de frío', corrediza: 'Vanos anchos', vaiven: 'Cocinas y pasillos', cds: 'Exhibición en tienda' };
+  const RUTA = { abatible: 'Cámara de frío', corrediza: 'Vanos anchos', vaiven: 'Áreas de proceso', cds: 'Exhibición en tienda' };
   menu.innerHTML = `<div class="wrap menu__in">
       <a class="menu__route" href="${url('')}"><span class="menu__rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Baja a −20 °C</b><span>Las puertas, por dentro, la CDS y tu medida, de afuera hacia adentro</span></a>
       <p class="menu__l" id="menuDoors">Puertas</p>

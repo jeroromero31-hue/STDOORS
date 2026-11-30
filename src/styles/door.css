@@ -13,8 +13,9 @@
 @media (max-width: 640px) { .subnav__pre { display: none; } .subnav__switch { text-transform: capitalize; } }
 .dcards--sheet { margin-top: 8px; }
 .door-more { padding-block: var(--s-6) var(--section-y); display: grid; gap: var(--s-4); }
-.dcards--more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 640px) { .dcards--more { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dcards--more li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* con más peso que .dcards (components.css se carga después): en PC las otras tres puertas van en una fila */
+.door-more .dcards--more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .door-more .dcards--more { grid-template-columns: repeat(2, minmax(0, 1fr)); } .door-more .dcards--more li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 .door { --top: 121px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 36%); background: var(--c-wall); color: var(--c-ink); transition: background var(--d-mode), color var(--d-mode); }
 .door.is-inside { background: var(--c-navy); color: var(--c-on-navy); --c-ink-soft: var(--c-on-navy-soft); --c-line: var(--c-line-navy); }

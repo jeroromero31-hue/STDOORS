@@ -36,7 +36,7 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
       b.onclick = () => sh.open();
     }
     const main = $('main');
-    if (main && me) main.insertAdjacentHTML('beforeend', `<section class="wrap door-more" aria-labelledby="doorMoreT"><h2 id="doorMoreT" class="t-h3">Otras puertas</h2>${doorCards(familia, { cls: 'dcards dcards--more', only: DOORS.filter((d) => d.id !== familia).map((d) => d.id) })}</section>`);
+    if (main && me) main.insertAdjacentHTML('beforeend', `<section class="wrap door-more" aria-labelledby="doorMoreT"><h2 id="doorMoreT" class="t-h3">Otras puertas</h2>${doorCards(familia, { cls: 'dcards dcards--more', only: DOORS.filter((d) => d.id !== familia).map((d) => d.id), sizes: '(min-width: 1460px) 440px, (min-width: 641px) 31vw, 50vw' })}</section>`);
   }
   const door = $('.door'), viewerEl = $('#viewer');
   const parts = catalog.piezas.filter((p) => p.familias.includes(familia));

@@ -69,25 +69,23 @@ export function cursor() {
   c.innerHTML = '<span class="cur__ring"></span><span class="cur__label"></span>';
   document.body.append(c);
   const label = c.querySelector('.cur__label');
-  let x = innerWidth / 2, y = innerHeight / 2, sx = x, sy = y, run = false, ext = '';
-  const loop = () => {
-    sx += (x - sx) * 0.22; sy += (y - sy) * 0.22;
-    c.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
-    if (Math.abs(x - sx) + Math.abs(y - sy) > 0.3) requestAnimationFrame(loop); else run = false;
-  };
+  // el anillo va pegado al puntero: se mueve en el mismo evento del mouse (antes lo alcanzaba poco a poco en cada
+  // cuadro y se sentía lento, más en las páginas con 3D)
+  let ext = '', hover = null;
+  const move = (x, y) => { c.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    x = e.clientX; y = e.clientY; c.classList.add('is-on');
-    if (!run) { run = true; requestAnimationFrame(loop); }
+    move(e.clientX, e.clientY);
+    if (!c.classList.contains('is-on')) c.classList.add('is-on');
   }, { passive: true });
   document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
   const set = () => {
-    const t = document.querySelectorAll(':hover'); const el = t[t.length - 1];
-    const hit = el && el.closest('a, button, [data-cur], input, select, textarea, label');
+    const el = hover;
+    const hit = el && el.closest && el.closest('a, button, [data-cur], input, select, textarea, label');
     const txt = ext || (hit && (hit.dataset.cur || (hit.matches('a') ? '' : ''))) || '';
     c.classList.toggle('is-link', !!hit || !!ext); c.classList.toggle('has-label', !!txt); label.textContent = txt;
   };
-  document.addEventListener('pointerover', set, { passive: true });
+  document.addEventListener('pointerover', (e) => { hover = e.target; set(); }, { passive: true });
   // otros módulos pueden pedir una etiqueta (la puerta 3D: «Empuja»)
   addEventListener('cur:label', (e) => { ext = e.detail || ''; set(); });
   return c;

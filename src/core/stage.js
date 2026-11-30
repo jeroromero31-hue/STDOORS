@@ -223,6 +223,11 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     const dt = Math.min(0.1, interval / 1000); last = t;     // por debajo de 10 cuadros/s la animación se alarga en vez de saltar
     stage.onFrame.forEach((f) => f(dt, t));
     controls.update();
+    // plano cercano según la distancia: con 2 cm fijos, a 8 m de la puerta la profundidad no distinguía piezas a 2 cm
+    // una de otra y lo de atrás se asomaba en puntitos (los colgadores de la corrediza a través de la tapa del riel al
+    // correr la hoja). De cerca sigue en 2 cm para poder meterse a ver una pieza.
+    { const n = Math.min(0.4, Math.max(0.02, camera.position.distanceTo(controls.target) * 0.04));
+      if (Math.abs(n - camera.near) > camera.near * 0.08) { camera.near = n; camera.updateProjectionMatrix(); } }
     scene.updateMatrixWorld(); camera.updateMatrixWorld();
     stage.afterFrame.forEach((f) => f(dt, t));                // capas en pantalla que siguen al 3D: con la cámara ya final
     let s2 = signature();

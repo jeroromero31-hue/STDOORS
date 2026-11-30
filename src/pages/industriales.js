@@ -10,7 +10,7 @@ const n = (id) => data.piezas.filter((p) => p.familias.includes(id)).length;
 const PUERTAS = [
   { id: 'abatible', nombre: 'Abatible', como: 'Gira sobre sus bisagras y cierra con chapa de palanca.' },
   { id: 'corrediza', nombre: 'Corrediza', como: 'Corre colgada del riel y, al cerrar, baja para sellar contra el marco.' },
-  { id: 'vaiven', nombre: 'Vaivén', como: 'Semi aislante. Sus hojas abren hacia los dos lados y regresan solas.' },
+  { id: 'vaiven', nombre: 'Vaivén', como: 'Semi aislante, para áreas de proceso. Sus hojas abren hacia los dos lados y regresan solas.' },
 ];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -79,7 +79,8 @@ if (!reduce) {
 const ROWS = [
   ['Cómo abre', ['Gira sobre bisagras', 'Corre colgada de un riel', 'Hojas que abren hacia los dos lados']],
   ['Cómo cierra', ['Con chapa de palanca', 'Al cerrar baja y sella contra el marco', 'Regresa sola al centro']],
-  ['Aislamiento', ['Refrigeración o congelación', 'Refrigeración o congelación', 'Semi aislante']],
+  ['Dónde va', ['Cámaras de refrigeración y congelación', 'Cámaras con vano ancho', 'Entre áreas de trabajo: proceso, cocinas, pasillos']],
+  ['Aislamiento', ['Refrigeración o congelación', 'Refrigeración o congelación', 'Semi aislante: frena el paso del aire']],
   ['Espacio que pide', ['Frente al vano, para el giro', 'Muro libre a un lado', 'A los dos lados del vano']],
   ['Acabados', ['Negro, inoxidable o blanco sanitario', 'Un acabado', 'Negro, inoxidable o blanco sanitario']],
   ['Piezas en el catálogo', PUERTAS.map((d) => `<a class="link" href="${url('componentes/')}?fam=${d.id}">${n(d.id)} piezas</a>`)],

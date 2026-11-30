@@ -102,12 +102,12 @@ import('../ui/floaters.js').then(({ mountFloaters }) => {
   const stats = $('.stats');
   if (stats) mountFloaters(layer(stats), [
     { key: 'abatible-35', x: 0.95, y: 0.22, s: 0.25, r: 30, z: 0.9 }, { key: 'abatible-23', x: 0.04, y: 0.8, s: 0.2, r: -10, z: 1 },
-  ], { size: sz, dark: true, parallax: 60, edge: 0.35 });
+  ], { size: sz, dark: true, parallax: 60, edge: 0.35, avoid: () => stats.querySelectorAll('dt, dd') });
   const out = $('.out__pin');
   if (out) mountFloaters(layer(out), [
     { key: 'corrediza-40', x: 0.08, y: 0.2, s: 0.19, r: -10, z: 0.9 }, { key: 'vaiven-05', x: 0.92, y: 0.24, s: 0.19, r: 12, z: 1 },
     { key: 'corrediza-41', x: 0.9, y: 0.82, s: 0.21, r: -6, z: 1.05 },
-  ], { size: sz, parallax: 50, edge: 0.3 });
+  ], { size: sz, parallax: 50, edge: 0.3, avoid: () => out.querySelectorAll('h2, .out__lead, .btn') });
 }).catch((e) => console.error(e));
 
 // ---------- CDS ----------

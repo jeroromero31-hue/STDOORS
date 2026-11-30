@@ -19,9 +19,11 @@ export const floatPiece = (key) => {
  * items: [{ key: 'corrediza-39', x, y (0…1 del contenedor), s (ancho relativo), r (grados), z (profundidad 0.6…1.2) }]
  * opts.size(boxW) → ancho base en px; opts.edge: cuánto puede salirse una pieza del borde (fracción de su tamaño)
  * opts.onPick(item) al tocar; opts.tag: false para no mostrar la etiqueta; opts.parallax en px
+ * opts.avoid() → elementos (textos) que las piezas no deben tapar: si su lugar cae encima, se recorren al hueco libre
+ * más cercano (arriba o abajo, y si no cabe, de lado). Una pieza que la persona movió se queda donde la dejó.
  */
 export function mountFloaters(box, items, opts = {}) {
-  const { size = (w) => Math.min(w, 900), edge = 0.2, onPick = null, tag = true, parallax = 0, dark = false } = opts;
+  const { size = (w) => Math.min(w, 900), edge = 0.2, onPick = null, tag = true, parallax = 0, dark = false, avoid = null } = opts;
   box.classList.add('flo-box'); if (dark) box.classList.add('flo-box--dark');
   const list = items.map((it, i) => ({ ...it, i, ...floatPiece(it.key) })).filter((it) => it.pieza);
   const els = list.map((it) => {
@@ -45,10 +47,37 @@ export function mountFloaters(box, items, opts = {}) {
       if (it.w >= it.h) { s.w = m; s.h = m * it.h / it.w; } else { s.h = m; s.w = m * it.w / it.h; }
       s.rad = 0.36 * (s.w + s.h) / 2;
       els[k].style.width = `${s.w}px`; els[k].style.zIndex = String(Math.round((it.z || 1) * 10));
-      if (first) { s.hx = s.x = it.x * W; s.hy = s.y = it.y * H; }
+      if (first || !s.user) { s.hx = s.x = it.x * W; s.hy = s.y = it.y * H; }
       else { s.x *= kx; s.y *= ky; s.hx *= kx; s.hy *= ky; }
     });
+    if (avoid) clear(r);
     draw();
+  };
+
+  // que ninguna pieza en reposo tape un texto: se busca el lugar libre más cercano a su lugar de origen
+  const clear = (r) => {
+    const pad = 14 + parallax * 0.25;
+    const rects = [...avoid()].map((e) => e.getBoundingClientRect()).filter((q) => q.width && q.height)
+      .map((q) => ({ l: q.left - r.left - pad, t: q.top - r.top - pad, rr: q.right - r.left + pad, b: q.bottom - r.top + pad }));
+    if (!rects.length) return;
+    const placed = [];
+    S.forEach((s, k) => {
+      if (s.user) return;
+      const c = Math.abs(Math.cos(s.a)), sn = Math.abs(Math.sin(s.a));
+      const hw = 0.42 * (s.w * c + s.h * sn), hh = 0.42 * (s.w * sn + s.h * c);   // la foto trae orilla transparente
+      const mx = s.w * (0.5 - edge), my = s.h * (0.5 - edge);
+      const hits = (x, y) => rects.some((q) => x + hw > q.l && x - hw < q.rr && y + hh > q.t && y - hh < q.b)
+        || placed.some((o) => Math.hypot(o.x - x, o.y - y) < o.rad + s.rad);
+      const ok = (x, y) => x >= mx && x <= W - mx && y >= my && y <= H - my && !hits(x, y);
+      let best = null;
+      for (let d = 0; d <= Math.max(W, H) && !best; d += 6) {
+        for (const [dx, dy] of [[0, d], [0, -d], [d, 0], [-d, 0], [d, d], [-d, d], [d, -d], [-d, -d]]) {
+          if (ok(s.hx + dx, s.hy + dy)) { best = [s.hx + dx, s.hy + dy]; break; }
+        }
+      }
+      if (best) { s.hx = s.x = best[0]; s.hy = s.y = best[1]; }
+      placed.push({ x: s.hx, y: s.hy, rad: s.rad });
+    });
   };
 
   const draw = () => {
@@ -130,7 +159,7 @@ export function mountFloaters(box, items, opts = {}) {
       if (!drag || drag.k !== k || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY;
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 7) drag.moved = true;
-      const s = S[k]; s.x += dx; s.y += dy; s.hx = s.x; s.hy = s.y;
+      const s = S[k]; s.x += dx; s.y += dy; s.hx = s.x; s.hy = s.y; if (drag.moved) s.user = true;
       const now = e.timeStamp; drag.samples.push([now, e.clientX, e.clientY]);
       while (drag.samples.length > 2 && now - drag.samples[0][0] > 90) drag.samples.shift();
       s.a += (dx * 0.004 - s.a * 0.02);                      // se inclina hacia donde la llevas
