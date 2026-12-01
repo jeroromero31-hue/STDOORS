@@ -1,4 +1,11 @@
 {
-  "nota": "Fase 13 · medición de Google Ads y Analytics. gtm: la clave del contenedor de Google Tag Manager (GTM-XXXXXXX); mientras sea null no se carga nada de Google. Los eventos ya se mandan a dataLayer: whatsapp_click, llamada_click, cotizacion_enviada (principales); agregar_solicitud, ar_abrir, ficha_pieza, correo_click (secundarios).",
-  "gtm": null
+  "nota": "Fase 13/15 · medición de Google Ads y Analytics. Con Tag Manager: «gtm» (GTM-XXXXXXX) y los eventos se configuran allá. Sin Tag Manager: «ads» (AW-XXXXXXXXX, de Google Ads → Objetivos → Conversiones) con la etiqueta de cada conversión en «conversiones», y opcional «ga4» (G-XXXXXXXXXX). Mientras todo sea null no se carga nada de Google. Eventos: whatsapp_click, llamada_click, cotizacion_enviada (principales); agregar_solicitud, ar_abrir, ficha_pieza, correo_click, cotizacion_copiada, anuncio_boton (secundarios).",
+  "gtm": null,
+  "ads": null,
+  "ga4": null,
+  "conversiones": {
+    "whatsapp_click": null,
+    "llamada_click": null,
+    "cotizacion_enviada": null
+  }
 }

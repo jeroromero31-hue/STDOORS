@@ -11,6 +11,7 @@ import contacto from '../data/contacto.json';
 import { revealSpecs, revealCascade, bumpCount } from './motion.js';
 import { smoothScroll, cursor, revealOnView } from './cine.js';
 import { captureAd, loadTags, watchClicks, track, fromAd, adGroup } from './track.js';
+import { waDirect, waLink } from './whatsapp.js';
 
 const BASE = import.meta.env.BASE_URL;
 export { contacto };
@@ -156,6 +157,7 @@ function adWelcome(page, header) {
   const bar = document.createElement('aside'); bar.className = 'adw'; bar.setAttribute('aria-label', 'Para lo que buscabas'); bar.dataset.where = 'bienvenida-anuncio';
   const tel = contacto.telefono.replace(/[^+\d]/g, '');
   bar.innerHTML = `<div class="wrap adw__in"><p class="adw__t">${w.texto}</p><p class="adw__b"><a class="btn btn--sm" href="#" data-adw-go>${w.boton}</a><a class="btn btn--sm btn--line adw__call" href="tel:${tel}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 2.8 4.4 3.4c-.7.2-1.1.9-1 1.6.9 5.7 5.3 10.1 11 11 .7.1 1.4-.3 1.6-1l.6-2.2c.2-.6-.1-1.2-.7-1.5l-2.4-1c-.5-.2-1.1-.1-1.5.3l-.8.9a9 9 0 0 1-4.2-4.2l.9-.8c.4-.4.5-1 .3-1.5l-1-2.4c-.3-.6-.9-.9-1.5-.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Llamar</a></p><button type="button" class="adw__x" aria-label="Cerrar">×</button></div>`;
+  if (waDirect()) bar.querySelector('[data-adw-go]').after(waLink('bienvenida-anuncio', { cls: 'btn btn--sm btn--line wa-btn adw__wa' }));
   header.after(bar);
   bar.querySelector('[data-adw-go]').onclick = (e) => {
     e.preventDefault(); track('anuncio_boton', { grupo: g });
@@ -163,6 +165,22 @@ function adWelcome(page, header) {
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = url('cotizar/');
   };
   bar.querySelector('.adw__x').onclick = () => { bar.remove(); try { sessionStorage.setItem('st.ad.cerrado', g); } catch { /* sin almacenamiento */ } };
+}
+
+// ---------- Fase 15 · botón flotante de WhatsApp ----------
+// Abajo a la derecha en todas las páginas menos Cotizar (ahí el formulario ya manda por WhatsApp). En el celular aparece
+// al bajar media pantalla (arriba tapaba los botones de la portada; quien llega de un anuncio ya tiene WhatsApp en la
+// bienvenida y en el menú) y, en las puertas, se esconde mientras está la barra de abajo, que trae su propio WhatsApp.
+function waFab(page) {
+  if (!waDirect() || page === 'cotizar') return;
+  const a = waLink('flotante', { cls: 'wa-fab', label: 'WhatsApp' });
+  document.body.append(a);
+  const phone = matchMedia('(max-width: 760px)');
+  let raf = 0;
+  const show = () => { raf = 0; a.classList.toggle('is-on', !phone.matches || scrollY > innerHeight * 0.5); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(show); }, { passive: true });
+  phone.addEventListener('change', show);
+  requestAnimationFrame(show);
 }
 
 // ---------- marco de página ----------
@@ -211,6 +229,11 @@ export function mountSite(page) {
     </div>`;
   const skip = document.createElement('a'); skip.className = 'skip'; skip.href = '#main'; skip.textContent = 'Ir al contenido';
   document.body.prepend(skip, header);
+  if (waDirect()) {
+    const li = document.createElement('li'); li.className = 'nav__keep nav__wa';
+    li.append(waLink('encabezado', { cls: 'btn btn--sm btn--line wa-btn' }));
+    header.querySelector('.nav__links .nav__keep').before(li);
+  }
   adWelcome(page, header);
   // Fase 10I · menú del celular: las cuatro puertas con su foto (un toque para llegar a cualquiera), Componentes, Cotizar
   // con lo que llevas y el contacto. En computadora, al pasar por «Industriales» se despliegan las tres puertas.
@@ -229,8 +252,9 @@ export function mountSite(page) {
         <li><a href="${url('componentes/')}#encuentra"><b>¿Qué pieza es?</b> <span>Toca la puerta y encuéntrala</span></a></li>
         <li><a href="${url('cotizar/')}"${page === 'cotizar' ? ' aria-current="page"' : ''}><b>Cotizar</b> <span data-menu-count>Tu solicitud</span></a></li>
       </ul>
-      <p class="menu__c"><a href="mailto:${contacto.correo}">${contacto.correo}</a><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></p>
+      <p class="menu__c" data-where="menu"><a href="mailto:${contacto.correo}">${contacto.correo}</a><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></p>
     </div>`;
+  if (waDirect()) menu.querySelector('.menu__c').prepend(waLink('menu', { cls: 'wa-btn' }));
   header.append(menu);
   const menuBtn = header.querySelector('.nav__menu');
   const setMenu = (o) => {
@@ -256,7 +280,10 @@ export function mountSite(page) {
       <ul>${NAV.map((n) => `<li><a href="${url(n.href)}">${n.label}</a></li>`).join('')}<li><a href="${url('cotizar/')}">Cotizar</a></li></ul>
       <ul><li><a href="mailto:${contacto.correo}">${contacto.correo}</a></li><li><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></li><li><span class="badge badge--warn">Datos del PDF CDS, por confirmar</span></li></ul>
     </div>`;
+  if (waDirect()) { const li = document.createElement('li'); li.append(waLink('pie', { cls: 'wa-btn' })); footer.querySelector('.footer__in ul:last-child').prepend(li); }
+  footer.insertAdjacentHTML('beforeend', `<div class="wrap footer__legal"><a href="${url('privacidad/')}">Aviso de privacidad</a></div>`);
   document.body.append(footer);
+  waFab(page);
   emit();
   requestAnimationFrame(() => revealSpecs());          // tras el primer cuadro, cuando la página ya tiene su alto
   // Fase 10E: scroll suave y cursor en computadora; títulos de sección que entran por líneas y tarjetas en cascada.

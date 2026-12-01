@@ -947,3 +947,38 @@ model-viewer.in-ar .arv__xr { display: grid; }
 .surface-navy .chip:disabled:hover { border-color: rgba(255, 255, 255, .42); }
 .surface-navy .chip__tag { background: rgba(249, 162, 27, .22); color: #ffd28a; }
 .surface-navy .chip[aria-pressed=true] .chip__tag { background: rgba(249, 162, 27, .2); color: #7a4a05; }
+
+/* ---------- Fase 15 · WhatsApp directo (con el número de ST; ver src/ui/whatsapp.js) ---------- */
+/* verde de WhatsApp oscurecido lo necesario para que el texto blanco se lea (contraste 5:1) */
+.wa-fab { --wa: #12803e; position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+  display: inline-flex; align-items: center; gap: 8px; height: 56px; min-width: 56px; padding: 0 20px 0 16px; border-radius: 999px;
+  background: var(--wa); color: #fff; text-decoration: none; font-weight: var(--w-bold); font-size: var(--t-base, 16px);
+  box-shadow: 0 10px 28px rgba(5, 30, 50, .3), 0 2px 6px rgba(5, 30, 50, .2);
+  opacity: 0; transform: translateY(12px) scale(.96); visibility: hidden; pointer-events: none;
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), background-color 160ms, visibility 0s linear 260ms; }
+.wa-fab.is-on { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.wa-fab .wa-ic { width: 26px; height: 26px; color: #fff; }
+.wa-fab:hover { background: #0e6e35; }
+.wa-fab:focus-visible { outline: 3px solid var(--c-tech); outline-offset: 3px; }
+html.menu-open .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (max-width: 760px) {
+  .wa-fab { padding: 0; width: 56px; justify-content: center; }
+  .wa-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.cta-bar-on .wa-fab { opacity: 0; transform: translateY(12px) scale(.96); visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-fab { transition: none; } }
+/* encabezado: solo en computadora (en el celular está el botón flotante) */
+.nav__wa .btn { gap: 6px; }
+@media (max-width: 900px) { .nav__links li.nav__wa { display: none; } }
+/* barra del celular de las puertas */
+.cta-bar__wa { flex: none; width: 52px; display: grid; place-items: center; border-radius: 999px; background: #12803e; color: #fff; box-shadow: 0 12px 30px rgba(5, 30, 50, .28); }
+.cta-bar__wa .wa-ic { width: 26px; height: 26px; color: #fff; }
+/* aviso de privacidad en el pie */
+.footer__legal { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--c-line); font-size: var(--t-xs, 13px); }
+/* aviso de privacidad */
+.legal__in { max-width: 68ch; }
+.legal__in h1 { margin-bottom: var(--s-3); }
+.legal__in h2 { margin: var(--s-7, 40px) 0 var(--s-2); font-size: var(--t-h4, 1.25rem); }
+.legal__in p, .legal__in li { line-height: 1.6; }
+.legal__in ul { padding-left: 1.2em; display: grid; gap: 4px; }
+.legal__date { font-size: var(--t-sm); color: var(--c-ink-soft); }

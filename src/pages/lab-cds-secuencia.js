@@ -8,6 +8,8 @@ import { frameBox } from '../core/cameraRig.js';
 
 const params = new URLSearchParams(location.search), layout = params.get('formato') || 'ancho';
 const stage = createStage(document.getElementById('viewer'), { quality: 'alta', fov: 30 });
+// Fase 15 · ?escala=1: densidad fija del lienzo (para el video «grande» de 2560 × 1600 sin pasar de 4 millones de píxeles)
+if (+params.get('escala') > 0) stage.cap = +params.get('escala');
 const cds = createCDS(stage);
 // ?poster=1: la imagen fija de la página de CDS (sin 3D): muro blanco y la vista general de la página
 const poster = params.get('poster') === '1';

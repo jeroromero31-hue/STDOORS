@@ -218,7 +218,7 @@ export function mountQuote() {
       return;
     }
     if (via === 'whatsapp') {
-      api.open(`https://wa.me/${contacto.whatsapp || ''}?text=${encodeURIComponent(t)}`);
+      api.open(`https://wa.me/${String(contacto.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(t)}`);
       status.textContent = 'Se abrió WhatsApp con tu solicitud. Envíala desde ahí; tu lista se queda aquí por si la necesitas.';
       return;
     }

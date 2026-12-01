@@ -11,6 +11,7 @@ import { mountPasillo } from '../home/pasillo.js';
 import fotos from '../data/inicio-fotos.json';
 import catalog from '../data/components.json';
 import { mountFrio } from '../home/frio.js';
+import { waDirect, waLink } from '../ui/whatsapp.js';
 
 mountSite('inicio');
 const $ = (s, r = document) => r.querySelector(s);
@@ -134,6 +135,8 @@ import('../home/scanner.js').then(({ mountScanner }) => mountScanner($('#escaner
 // ---------- salida ----------
 $('#homeMail').href = `mailto:${contacto.correo}?subject=${encodeURIComponent('Consulta desde el sitio')}`;
 $('#homeMail').textContent = `Escribir a ${contacto.correo}`;
+// Fase 15 · al final del Inicio, WhatsApp junto a cotizar (con el número de ST)
+if (waDirect()) $('#homeMail').before(waLink('inicio-final', { cls: 'btn btn--line wa-btn', label: 'Escribir por WhatsApp' }));
 
 // ---------- Fase 10J · a la medida de tu vano (se arma al acercarse) ----------
 {

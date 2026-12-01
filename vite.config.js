@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, readFileSync } from 'node:fs';
+const contacto = JSON.parse(readFileSync(new URL('./src/data/contacto.json', import.meta.url), 'utf8'));
 
 // Sitio estático multipágina. Cada index.html / *.html fuera de node_modules, public y dist es una entrada.
 function htmlEntries(dir = '.', out = {}) {
@@ -39,8 +40,18 @@ function seo() {
       ];
       if (SITE && !internal) {
         const abs = SITE + BASE + route;
+        // Fase 15 · imagen para compartir (WhatsApp, Facebook, etc.): JPG de 1200 × 630, el formato que todos leen
         tags.push({ tag: 'link', attrs: { rel: 'canonical', href: abs } }, { tag: 'meta', attrs: { property: 'og:url', content: abs } },
-          { tag: 'meta', attrs: { property: 'og:image', content: SITE + BASE + 'img/inicio/vaiven-frente-1280.webp' } });
+          { tag: 'meta', attrs: { property: 'og:image', content: SITE + BASE + 'img/compartir.jpg' } },
+          { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } }, { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+          { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Puerta vaivén de acero inoxidable de ST Doors' } },
+          { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } });
+        // datos de la empresa para Google (solo en el Inicio): nombre, sitio, logo y contacto
+        if (route === '') tags.push({ tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'Organization', name: 'ST Doors', url: SITE + BASE, logo: SITE + BASE + 'img/marca/st-logo-azul.png',
+          email: contacto.correo, telephone: contacto.telefono,
+          contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', telephone: contacto.telefono, email: contacto.correo, areaServed: 'MX', availableLanguage: 'es' }],
+        }) });
       }
       // enlaces escritos como "/ruta/" en el HTML: con VITE_BASE se les antepone la subcarpeta
       if (BASE !== '/') html = html.replace(/(<a\b[^>]*\shref=")\/(?!\/)/g, `$1${BASE}`);

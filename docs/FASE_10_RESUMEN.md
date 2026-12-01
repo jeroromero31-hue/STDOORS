@@ -824,3 +824,39 @@ Se adaptaron `f10/home.py`, `f10/hero_sizes.py`, `f11/flow11b.py` (9 capítulos 
 - Se quedan los arreglos que no eran del modo: el Inicio sin pasillo tras los cristales, «Baja para entrar» sin
   encimarse, el título a la medida en pantallas horizontales bajas, los efectos que se quitan al bajar y la vaivén de
   una hoja.
+
+## Fase 15 · listo para Google Ads: WhatsApp directo, aviso de privacidad, etiqueta de Google y video grande de la CDS
+
+- **Video de la CDS en computadora** (`scripts/render-cds-video.py --solo grande`): nuevo formato «grande» de
+  2560 × 1600 (mismo encuadre que «ancho», dibujado a su tamaño con `?escala=1`, H.264 nivel 5.1). Se usa con pantalla
+  retina desde 900 px o con más de 1700 px (`src/home/cdsSequence.js`); antes el de 1280 × 800 se estiraba al doble y
+  las etiquetas de los productos se veían borrosas.
+- **WhatsApp directo** (`src/ui/whatsapp.js`: `waDirect`, `waLink`, `waContactText`): botón flotante (abajo a la
+  derecha; en el celular aparece al bajar media pantalla y se esconde con la barra de las puertas y con el menú
+  abierto; no va en Cotizar), encabezado en computadora, bienvenida del anuncio, barra del celular de cada puerta,
+  menú, pie y final del Inicio. El mensaje cambia según la página (puerta abatible/corrediza/vaivén, CDS, componentes)
+  y termina con «Vengo de: anuncio de Google · …» si la visita vino de un anuncio. Cada clic manda `whatsapp_click`
+  con su lugar (`flotante`, `encabezado`, `bienvenida-anuncio`, `barra-celular`, `menu`, `pie`, `inicio-final`).
+  **Solo aparecen con el número** en `src/data/contacto.json` («whatsapp», p. ej. 5233xxxxxxxx). Vista previa sin
+  número: cualquier página con `?wa=prueba` (`?wa=0` lo quita).
+- **Etiqueta de Google sin Tag Manager** (`src/ui/track.js`, `src/data/marketing.json`): con «gtm» se usa Tag Manager
+  como antes; sin él, «ads» (AW-…) y la etiqueta de cada conversión en «conversiones» (`whatsapp_click`,
+  `llamada_click`, `cotizacion_enviada`) mandan la conversión directo a Google Ads, y «ga4» (G-…) manda los eventos a
+  Analytics. Sin claves no se carga nada de Google.
+- **Aviso de privacidad** (`/privacidad/`, ley de 2025; autoridad: Secretaría Anticorrupción y Buen Gobierno): lo que
+  el sitio hace de verdad (el formulario arma un correo o un WhatsApp, no guarda nada en un servidor), finalidades,
+  cookies de Google, derechos y cambios. Razón social y domicilio salen de `contacto.json` («razon_social»,
+  «domicilio»); mientras falten dice «por confirmar». Enlazado en el pie de todas las páginas y junto a enviar en Cotizar.
+- **Al compartir el enlace** (WhatsApp, Facebook): imagen `img/compartir.jpg` (1200 × 630), `og:image`, canónico y los
+  datos de la empresa para Google (JSON-LD, solo en el Inicio). Se generan al construir con `SITE_URL`.
+
+Prueba: `/home/claude/f15w/flow15.py` (sin número, con `?wa=prueba` en computadora y celular, anuncio, aviso con axe y
+el video que toca a cada pantalla).
+
+### Falta de ST para lanzar la campaña
+1. Número de WhatsApp → `contacto.json` «whatsapp».
+2. Tag Manager (GTM-…) → `marketing.json` «gtm»; o Google Ads (AW-…) y las etiquetas de conversión → «ads» y
+   «conversiones» (en Google Ads, contar «Una» conversión por clic de contacto).
+3. Razón social y domicilio → `contacto.json` (aviso de privacidad); que ST revise el texto del aviso.
+4. Confirmar teléfono y correo (el pie aún dice «Datos del PDF CDS, por confirmar»).
+5. Dominio propio (recomendado para el anuncio): construir con `SITE_URL=https://www.dominio.mx`.

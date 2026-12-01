@@ -16,6 +16,9 @@ const angleAt = (t, d) => 90 * ease(seg(t / (d || data.segundos), 0.18, 0.64));
 
 export function mountSequence(section, media) {
   const wideQ = matchMedia('(min-width: 900px)'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // Fase 15 · computadora con pantalla retina o de más de 1700 px: el video de 2560 × 1600 (con el de 1280 × 800 la toma
+  // se estiraba al doble y las etiquetas de los productos se veían borrosas)
+  const bigQ = matchMedia('(min-width: 900px) and (min-resolution: 1.5dppx), (min-width: 1700px)');
   const v = document.createElement('video');
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'none'; v.disablePictureInPicture = true;
   ['muted', 'playsinline', 'disableremoteplayback'].forEach((a) => v.setAttribute(a, ''));
@@ -48,7 +51,7 @@ export function mountSequence(section, media) {
   v.addEventListener('canplaythrough', markReady);
   v.addEventListener('loadeddata', () => { if (blobUrl) markReady(); });
   const setSrc = () => {
-    const f = wideQ.matches ? 'ancho' : 'alto';
+    const f = wideQ.matches ? (bigQ.matches ? 'grande' : 'ancho') : 'alto';
     if (f === fmt) return; fmt = f; ready = false;
     // con movimiento reducido (o antes de reproducir) se ve un cuadro fijo
     v.poster = url(`img/inicio/cds/${f}-${reduce.matches || played ? 'fin' : 'inicio'}.webp`);
@@ -82,7 +85,7 @@ export function mountSequence(section, media) {
   v.addEventListener('ended', () => { showAngle(); again.hidden = false; again.textContent = 'Ver abrir otra vez'; });
   v.addEventListener('play', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
   again.addEventListener('click', () => { if (!ready) { setSrc(); } want = true; play(); });
-  wideQ.addEventListener('change', setSrc);
+  wideQ.addEventListener('change', setSrc); bigQ.addEventListener('change', setSrc);
 
   // se descarga en segundo plano poco después de abrir el Inicio (o antes, si la sección se acerca); con «ahorro de
   // datos» solo cuando ya está cerca

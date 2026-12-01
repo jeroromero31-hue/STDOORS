@@ -15,6 +15,12 @@
    "alto": 800,
    "bytes": 375592,
    "bytes_webm": 646496
+  },
+  "grande": {
+   "ancho": 2560,
+   "alto": 1600,
+   "bytes": 1714147,
+   "bytes_webm": 2699060
   }
  }
 }
