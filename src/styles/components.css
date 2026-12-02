@@ -982,3 +982,52 @@ html.menu-open .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
 .legal__in p, .legal__in li { line-height: 1.6; }
 .legal__in ul { padding-left: 1.2em; display: grid; gap: 4px; }
 .legal__date { font-size: var(--t-sm); color: var(--c-ink-soft); }
+
+/* ---------- Fase 16 · Cotizar: permisos y confirmación ---------- */
+.q-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.q-consent { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
+.q-check--top { align-items: flex-start; font-weight: var(--w-regular); line-height: 1.45; }
+.q-check--top input { margin-top: -10px; }
+.q-check--top span { padding-top: 2px; }
+.q-check input[aria-invalid=true] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1' y='1' width='20' height='20' rx='5' fill='%23fff' stroke='%23B3261E' stroke-width='2'/%3E%3C/svg%3E"); }
+/* correos de ST: tarjeta con un sobre que se cierra con un copo de nieve y un interruptor; dice a qué correo llegarán */
+.q-news { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: var(--s-3);
+  padding: var(--s-3) var(--s-4); border: 1.5px dashed var(--c-line-strong); border-radius: var(--r-surface); background: var(--c-wall); cursor: pointer;
+  transition: border-color 200ms, background-color 200ms; }
+.q-news input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.q-news:has(input:focus-visible) { outline: 2px solid var(--c-tech); outline-offset: 2px; }
+.q-news__env { width: 48px; height: 36px; overflow: visible; }
+.q-news__body { fill: var(--c-white); stroke: var(--c-line-strong); stroke-width: 2; transition: fill 240ms, stroke 240ms; }
+.q-news__flap { fill: none; stroke: var(--c-line-strong); stroke-width: 2; stroke-linejoin: round; transition: stroke 240ms, transform 320ms var(--ease-out); transform-origin: 24px 8px; transform: scaleY(-.35); }
+.q-news__flake { fill: none; stroke: var(--c-cyan); stroke-width: 2; stroke-linecap: round; opacity: 0; transform: translateY(6px) scale(.6); transform-origin: 24px 6px; transition: opacity 240ms, transform 320ms var(--ease-out); }
+.q-news__txt { display: grid; gap: 2px; min-width: 0; }
+.q-news__t { font-weight: var(--w-bold); font-size: var(--t-sm); }
+.q-news__d { color: var(--c-ink-soft); line-height: 1.4; }
+.q-news__to { color: var(--c-navy); font-weight: var(--w-medium); overflow-wrap: anywhere; }
+.q-news__sw { position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--c-line-strong); transition: background-color 200ms; }
+.q-news__sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(5, 30, 50, .3); transition: transform 220ms var(--ease-out); }
+.q-news.is-on { border-style: solid; border-color: var(--c-tech); background: var(--c-ice); }
+.q-news.is-on .q-news__body { fill: var(--c-tech); stroke: var(--c-tech); }
+.q-news.is-on .q-news__flap { stroke: #fff; transform: none; }
+.q-news.is-on .q-news__flake { opacity: 1; transform: none; }
+.q-news.is-on .q-news__sw { background: var(--c-tech); }
+.q-news.is-on .q-news__sw::after { transform: translateX(18px); }
+/* angosto: el sobre y el interruptor arriba, el texto completo abajo */
+@media (max-width: 420px) {
+  .q-news { grid-template-columns: 40px 1fr; grid-template-areas: 'env sw' 'txt txt'; row-gap: var(--s-2); }
+  .q-news__env { grid-area: env; width: 40px; } .q-news__sw { grid-area: sw; justify-self: end; } .q-news__txt { grid-area: txt; }
+}
+@media (prefers-reduced-motion: reduce) { .q-news *, .q-news { transition: none !important; } }
+/* confirmación con folio */
+.q-done { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-surface); background: var(--c-ice); border: 1.5px solid var(--c-tech); }
+.q-done[hidden] { display: none; }
+.q-done:focus { outline: none; }
+.q-done:focus-visible { outline: 2px solid var(--c-tech); outline-offset: 2px; }
+.q-done__ic { width: 48px; height: 48px; }
+.q-done__ic circle { fill: var(--c-tech); }
+.q-done__ic path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 32; stroke-dashoffset: 32; animation: q-done-check 420ms var(--ease-out) 120ms forwards; }
+@keyframes q-done-check { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .q-done__ic path { animation: none; stroke-dashoffset: 0; } }
+.q-done__f { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+/* ya enviada: solo la confirmación (se vuelve a mostrar con «Hacer otra solicitud») */
+.q-form.is-done #qHow, .q-form.is-done .q-send > .row, .q-form.is-done .q-preview { display: none; }

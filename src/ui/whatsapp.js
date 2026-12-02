@@ -80,7 +80,8 @@ export function waContactText() {
 export function waLink(where, { cls = '', label = 'WhatsApp', aria = 'Escribir a ST por WhatsApp', text = null } = {}) {
   const a = document.createElement('a');
   a.className = cls; a.target = '_blank'; a.rel = 'noopener'; a.dataset.where = where;
-  a.setAttribute('aria-label', aria);
+  // el nombre accesible empieza con lo que se ve (para quien navega por voz)
+  a.setAttribute('aria-label', label ? `${label}: escribir a ST` : aria);
   a.innerHTML = `${ICON}${label ? `<span>${label}</span>` : ''}`;
   a.href = waHref(text || waContactText());
   return a;

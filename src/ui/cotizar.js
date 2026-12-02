@@ -1,7 +1,12 @@
-// Cotizar: la solicitud se edita aquí y se envía por un canal real (correo o WhatsApp) que abre el propio usuario.
-// No hay servidor configurado, así que la página no finge un envío: abre el programa con el texto listo o lo copia.
+// Cotizar: la solicitud se edita aquí y se envía.
+// Fase 16 · con la base de datos de ST configurada (src/data/leads.json) «Enviar solicitud» la guarda directo, con folio,
+// y muestra la confirmación; WhatsApp y correo también la guardan (sin esperar) antes de abrir su app. Sin base de datos,
+// como antes: abre el correo o WhatsApp con el texto listo, o lo copia. El correo es obligatorio (ahí va la cotización),
+// el aviso de privacidad se acepta para cotizar y los correos de ST son aparte y opcionales.
 import { solicitud, contacto, toast, url } from './site.js';
 import { track, adRef } from './track.js';
+import { ENDPOINT, folio as newFolio, sendLead, beaconLead } from './leads.js';
+import { WA_NUMBER, ICON as WA_ICON } from './whatsapp.js';
 import catalog from '../data/components.json';
 import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, avisoMedida } from './medida.js';
 import { vano } from './vano.js';
@@ -15,10 +20,26 @@ export function mountQuote() {
   const list = $('#qItems'), form = $('#qForm');
   // Fase 10J · WhatsApp siempre: directo al chat de ST cuando su número esté confirmado; mientras, con el mensaje listo
   const wa = $('[data-via=whatsapp]', form);
-  wa.hidden = false; wa.textContent = contacto.whatsapp ? 'Enviar por WhatsApp' : 'Mandar por WhatsApp';
-  $('#qHow').textContent = contacto.whatsapp
-    ? 'Elige cómo enviarla. Se abre tu correo o WhatsApp con todo escrito; la envías tú desde ahí.'
-    : `Elige cómo enviarla: por correo (dirigido a ${contacto.correo}) o por WhatsApp, con todo escrito; la envías tú desde ahí. También puedes copiar el texto.`;
+  wa.hidden = false; wa.textContent = WA_NUMBER ? 'Enviar por WhatsApp' : 'Mandar por WhatsApp';
+  if (ENDPOINT) { $('[data-via=registro]', form).hidden = false; $('[data-via=correo]', form).hidden = true; }
+  $('#qHow').textContent = ENDPOINT
+    ? 'Tu solicitud llega directo a ST y te respondemos a tu correo. Si prefieres, mándala por WhatsApp.'
+    : WA_NUMBER
+      ? 'Elige cómo enviarla. Se abre tu correo o WhatsApp con todo escrito; la envías tú desde ahí.'
+      : `Elige cómo enviarla: por correo (dirigido a ${contacto.correo}) o por WhatsApp, con todo escrito; la envías tú desde ahí. También puedes copiar el texto.`;
+  // tiempo desde que se abrió la página (no desde la primera tecla: el autocompletado llena todo de golpe)
+  let folio = newFolio(), started = Date.now();
+
+  // casilla de correos de ST: dice a qué correo llegarán, con el que la persona escribió
+  const news = $('[data-news]', form), newsBox = form.acepta_correos;
+  const paintNews = () => {
+    const on = newsBox.checked, mail = form.correo.value.trim();
+    news.classList.toggle('is-on', on);
+    $('[data-news-to]', news).hidden = !on || !mail;
+    $('[data-news-mail]', news).textContent = mail;
+  };
+  newsBox.addEventListener('change', paintNews); form.correo.addEventListener('input', paintNews);
+  const newsText = () => `${$('[data-news-t]', news).textContent.trim()}: ${$('[data-news-d]', news).textContent.trim()}`;
 
   // miniatura de una pieza: su foto del catálogo
   function thumb(x) {
@@ -170,9 +191,9 @@ export function mountQuote() {
   const val = (n) => form[n].value.trim();
   function text() {
     const items = solicitud.all();
-    const lines = ['Solicitud de cotización — ST Doors', ''];
+    const lines = [`Solicitud de cotización — ST Doors · folio ${folio}`, ''];
     lines.push(`Nombre: ${val('nombre') || '—'}`);
-    for (const [k, l] of [['empresa', 'Empresa'], ['ciudad', 'Ciudad'], ['telefono', 'Teléfono'], ['correo', 'Correo']]) if (val(k)) lines.push(`${l}: ${val(k)}`);
+    for (const [k, l] of [['empresa', 'Empresa'], ['ciudad', 'Ciudad'], ['telefono', 'WhatsApp o teléfono'], ['correo', 'Correo']]) if (val(k)) lines.push(`${l}: ${val(k)}`);
     lines.push('', items.length ? 'Productos:' : 'Productos: ninguno agregado (consulta general)');
     items.forEach((x) => {
       const fam = famOf(x.id), d = fam ? describe(fam, { ...defaults(fam, x), ...(x.cfg || {}) }) : '';
@@ -181,14 +202,20 @@ export function mountQuote() {
       lines.push(`- ${x.cantidad || 1} × ${fam === 'cds' ? FAM_NAME.cds : x.nombre}${suf}${d ? ' — ' + d : ''}`);
     });
     if (val('mensaje')) lines.push('', 'Detalles:', val('mensaje'));
+    lines.push('', `Correos de ST: ${form.acepta_correos.checked ? 'sí quiero recibirlos' : 'no'}`);
     return lines.join('\n');
   }
+  // solo la lista de productos (para la base de datos)
+  const productos = () => solicitud.all().map((x) => {
+    const fam = famOf(x.id), d = fam ? describe(fam, { ...defaults(fam, x), ...(x.cfg || {}) }) : '';
+    return `${x.cantidad || 1} × ${fam === 'cds' ? FAM_NAME.cds : x.nombre}${d ? ' — ' + d : ''}`;
+  }).join('\n');
   const paintText = () => { $('#qText').textContent = text(); };
   form.addEventListener('input', paintText);
 
   // ---------- validación ----------
-  const err = (name, msg) => {
-    const el = $('#e-' + name), f = form[name];
+  const err = (name, msg, f = form[name]) => {
+    const el = $('#e-' + name);
     el.hidden = !msg; el.textContent = msg || ''; f.setAttribute('aria-invalid', !!msg);
     return !msg;
   };
@@ -196,21 +223,64 @@ export function mountQuote() {
     const okN = err('nombre', val('nombre') ? '' : 'Escribe tu nombre.');
     const tel = val('telefono'), mail = val('correo');
     const digits = tel.replace(/\D/g, '').length;
-    const okT = err('telefono', tel && digits < 10 ? 'Revisa el teléfono: debe tener al menos 10 dígitos.' : (!tel && !mail ? 'Escribe al menos uno de los dos.' : ''));
-    const okM = err('correo', mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? 'Revisa el correo: falta algo como nombre@empresa.com.' : '');
-    return okN && okT && okM;
+    const okM = err('correo', !mail ? 'Escribe tu correo: ahí te mandamos la cotización.' : (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? 'Revisa el correo: falta algo como nombre@empresa.com.' : ''));
+    const okT = err('telefono', tel && digits < 10 ? 'Revisa el número: debe tener al menos 10 dígitos.' : '');
+    const okA = err('aviso', form.acepta_aviso.checked ? '' : 'Para cotizar, acepta el aviso de privacidad.', form.acepta_aviso);
+    return okN && okM && okT && okA;
   }
   ['nombre', 'telefono', 'correo'].forEach((n) => form[n].addEventListener('blur', () => { if (form.dataset.tried) check(); }));
+  form.acepta_aviso.addEventListener('change', () => { if (form.dataset.tried) check(); });
+  // lo que va a la base de datos
+  const leadData = () => ({
+    folio, nombre: val('nombre'), empresa: val('empresa'), ciudad: val('ciudad'), telefono: val('telefono'), correo: val('correo'),
+    productos: productos(), partidas: solicitud.all().length, detalles: val('mensaje'), mensaje: text(),
+    acepta_correos: form.acepta_correos.checked, texto_correos: newsText(),
+    hp: form.sitio_web.value, ms: Date.now() - started,
+  });
+  // confirmación después de guardar en la base de datos
+  function done(res, data) {
+    const box = $('#qDone');
+    const waText = `Hola, acabo de enviar la solicitud de cotización ${res.folio} en su página.`;
+    box.innerHTML = `
+      <svg class="q-done__ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 24.5l7 7L34.5 17"/></svg>
+      <div class="stack" style="--stack:8px">
+        <h3 class="t-h4">Recibimos tu solicitud</h3>
+        <p>Tu folio es <b class="q-done__f">${res.folio}</b>. Te respondemos a <b>${data.correo.replace(/[<>&"]/g, '')}</b>.</p>
+        ${data.acepta_correos ? '<p class="t-small t-soft">También te llegarán las novedades de ST, máximo dos correos al mes.</p>' : ''}
+        <div class="row">
+          ${WA_NUMBER ? `<a class="btn btn--line wa-btn" data-where="cotizar-confirmacion" target="_blank" rel="noopener" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}">${WA_ICON}<span>Seguir por WhatsApp</span></a>` : ''}
+          <button type="button" class="btn btn--ghost" data-new>Hacer otra solicitud</button>
+        </div>
+      </div>`;
+    box.hidden = false; form.classList.add('is-done'); box.focus({ preventScroll: false });
+    $('[data-new]', box).onclick = () => { box.hidden = true; form.classList.remove('is-done'); folio = newFolio(); $('#qStatus').textContent = ''; paintText(); form.nombre.focus(); };
+  }
 
   // ---------- envío ----------
   // salida a otra app: en un objeto para que las pruebas la puedan observar sin salir de la página
-  const api = { text, check, go: (u) => { location.href = u; }, open: (u) => window.open(u, '_blank', 'noopener') };
+  const api = { text, check, go: (u) => { location.href = u; }, open: (u) => window.open(u, '_blank', 'noopener'), send: sendLead, beacon: beaconLead, lead: () => leadData() };
   let via = 'correo';
   $$('[type=submit]', form).forEach((b) => b.addEventListener('click', () => { via = b.dataset.via; }));
   form.onsubmit = async (e) => {
     e.preventDefault(); form.dataset.tried = '1';
     if (!check()) { const bad = $('[aria-invalid=true]', form); bad && bad.focus(); $('#qStatus').textContent = 'Revisa los campos marcados.'; return; }
     const t = text() + adRef(), status = $('#qStatus');
+    if (via === 'registro') {
+      const btn = $('[data-via=registro]', form), data = leadData();
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); status.textContent = 'Enviando tu solicitud…';
+      const res = await api.send(data);
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+      if (res.ok) {
+        track('cotizacion_enviada', { via, partidas: data.partidas, acepta_correos: data.acepta_correos });
+        status.textContent = ''; done(res, data); folio = newFolio();
+      } else {
+        status.textContent = res.error === 'faltan-datos' ? 'Revisa tu nombre y tu correo.'
+          : `No se pudo enviar ${res.error === 'tiempo' ? '(tardó demasiado)' : '(sin conexión)'}. Inténtalo otra vez o mándala por WhatsApp${WA_NUMBER ? '' : ' o correo'}.`;
+      }
+      return;
+    }
+    // WhatsApp o correo: con base de datos se guarda también, sin esperar (la app se abre en este mismo clic)
+    if (via !== 'copiar' && ENDPOINT) api.beacon(leadData());
     track(via === 'copiar' ? 'cotizacion_copiada' : 'cotizacion_enviada', { via, partidas: solicitud.all().length });
     if (via === 'copiar') {
       try { await navigator.clipboard.writeText(t); status.textContent = `Texto copiado. Pégalo en un correo a ${contacto.correo} o en el mensaje que prefieras.`; }
@@ -218,7 +288,7 @@ export function mountQuote() {
       return;
     }
     if (via === 'whatsapp') {
-      api.open(`https://wa.me/${String(contacto.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(t)}`);
+      api.open(`https://wa.me/${WA_NUMBER || ''}?text=${encodeURIComponent(t)}`);
       status.textContent = 'Se abrió WhatsApp con tu solicitud. Envíala desde ahí; tu lista se queda aquí por si la necesitas.';
       return;
     }

@@ -9,16 +9,17 @@
 <body data-page="privacidad">
 <main id="main" class="wrap q-page legal">
   <!-- Fase 15 · aviso de privacidad integral (Ley Federal de Protección de Datos Personales en Posesión de los
-       Particulares, DOF 20-03-2025). Describe lo que el sitio hace de verdad: el formulario no guarda nada en un
-       servidor, arma un correo o un mensaje de WhatsApp que la persona manda. Razón social y domicilio salen de
+       Particulares, DOF 20-03-2025). Describe lo que el sitio hace de verdad: Fase 16, la solicitud de Cotizar se guarda
+       en la hoja de cálculo de Google de ST (scripts/leads-apps-script.gs) y los correos de ST piden permiso aparte
+       (casilla sin marcar). Versión: src/data/leads.json «aviso_version». Razón social y domicilio salen de
        src/data/contacto.json (src/pages/privacidad.js); ST debe revisarlo antes de publicarlo como definitivo. -->
   <article class="legal__in">
     <h1>Aviso de privacidad</h1>
     <p class="t-lead">Qué datos recibimos cuando nos pides una cotización, para qué los usamos y cómo puedes pedirnos que los corrijamos o los borremos.</p>
-    <p class="legal__date">Última actualización: 30 de noviembre de 2026.</p>
+    <p class="legal__date">Última actualización: 2 de diciembre de 2026.</p>
 
     <h2>Quién es responsable de tus datos</h2>
-    <p><b data-razon>ST Doors</b>, con domicilio en <span data-domicilio></span>, es responsable del tratamiento de tus datos personales. Para cualquier asunto de privacidad escríbenos a <a data-correo href="mailto:info@strefrigeracion.mx">info@strefrigeracion.mx</a>.</p>
+    <p><b data-razon>ST Doors</b>, con domicilio en <span data-domicilio></span>, es responsable del tratamiento de tus datos personales. Para cualquier asunto de privacidad escríbenos a <a data-correo href="mailto:info@stdoors.mx">info@stdoors.mx</a>.</p>
 
     <h2>Qué datos recibimos</h2>
     <p>Solo los que tú nos das al pedir una cotización o al escribirnos:</p>
@@ -37,19 +38,24 @@
       <li>Contactarte para aclarar medidas, acabados o tiempos de entrega, y darle seguimiento.</li>
       <li>Atender la venta, la entrega, la instalación o el envío de piezas, si decides comprar.</li>
     </ul>
-    <p>También los usamos para saber qué anuncio o página te trajo y así mejorar nuestra publicidad. Esto no es necesario para atenderte: si no quieres que usemos tus datos para esto, escríbenos a <a data-correo href="mailto:info@strefrigeracion.mx">info@strefrigeracion.mx</a> y no cambia en nada la atención que te damos.</p>
+    <p>Además, y solo si tú lo eliges, para otras cosas que no son necesarias para atenderte:</p>
+    <ul>
+      <li><b>Mandarte correos de ST</b> con lanzamientos, ofertas en refacciones y consejos de mantenimiento, máximo dos al mes. Solo si marcas la casilla «Quiero recibir correos de ST» al pedir tu cotización; viene sin marcar. Cada correo trae un enlace para darte de baja, y también puedes pedirlo escribiéndonos.</li>
+      <li><b>Saber qué anuncio o página te trajo</b>, para mejorar nuestra publicidad. Si no quieres que usemos tus datos para esto, escríbenos.</li>
+    </ul>
+    <p>Negarte a estos usos no cambia en nada la atención que te damos.</p>
 
     <h2>Cómo funciona el formulario de cotización</h2>
-    <p>El sitio no guarda lo que escribes en un servidor. Al terminar, el formulario arma un correo o un mensaje de WhatsApp con tu solicitud, y tú decides si lo mandas desde tu propia aplicación. La lista de productos que vas armando se guarda solo en tu navegador para que no se pierda al cambiar de página; puedes vaciarla cuando quieras.</p>
+    <p>Al enviar tu solicitud, tus datos y lo que quieres cotizar se guardan en la hoja de registro de cotizaciones de ST, en Google, con un folio, la fecha y las casillas que marcaste, y nos llega un aviso por correo para atenderte. Si eliges mandarla por WhatsApp o por correo, se abre tu aplicación con el texto listo y también queda registrada. La lista de productos que vas armando se guarda en tu navegador para que no se pierda al cambiar de página; puedes vaciarla cuando quieras.</p>
 
     <h2>Cookies y medición</h2>
     <p>El sitio puede usar herramientas de Google (Google Ads y Google Analytics) que guardan cookies para contar visitas y saber si un anuncio terminó en un contacto, por ejemplo un mensaje de WhatsApp o una llamada. Si llegaste por un anuncio, tu navegador recuerda durante 30 días de qué anuncio viniste, y eso se agrega al final de tu mensaje para que sepamos qué te interesó. Puedes borrar o bloquear las cookies desde tu navegador y elegir qué anuncios ves en <a href="https://adssettings.google.com" target="_blank" rel="noopener">la configuración de anuncios de Google</a>.</p>
 
     <h2>Con quién se comparten</h2>
-    <p>No vendemos ni rentamos tus datos. Solo los conocen las personas de ST que atienden tu solicitud y los servicios que tú eliges para escribirnos (tu correo, WhatsApp o tu compañía telefónica). Si alguna autoridad nos los pide conforme a la ley, se los daremos en los términos que esta marca.</p>
+    <p>No vendemos ni rentamos tus datos. Solo los conocen las personas de ST que atienden tu solicitud. Los guardamos con Google (hojas de cálculo y correo de ST), que solo los almacena por nuestra cuenta, y viajan por los servicios que tú eliges para escribirnos (tu correo, WhatsApp o tu compañía telefónica). Si alguna autoridad nos los pide conforme a la ley, se los daremos en los términos que esta marca.</p>
 
     <h2>Tus derechos</h2>
-    <p>Puedes pedirnos en cualquier momento <b>acceder</b> a tus datos, <b>corregirlos</b>, <b>borrarlos</b> u <b>oponerte</b> a que los usemos para algo, y también retirar tu consentimiento. Escríbenos a <a data-correo href="mailto:info@strefrigeracion.mx">info@strefrigeracion.mx</a> con tu nombre, lo que nos pides y un dato para comprobar que eres tú (por ejemplo, el teléfono o el correo con el que nos contactaste). Te respondemos en los plazos que marca la ley. Si consideras que no atendimos tu solicitud, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, la autoridad en protección de datos personales.</p>
+    <p>Puedes pedirnos en cualquier momento <b>acceder</b> a tus datos, <b>corregirlos</b>, <b>borrarlos</b> u <b>oponerte</b> a que los usemos para algo, y también retirar tu consentimiento. Escríbenos a <a data-correo href="mailto:info@stdoors.mx">info@stdoors.mx</a> con tu nombre, lo que nos pides y un dato para comprobar que eres tú (por ejemplo, el teléfono o el correo con el que nos contactaste). Te respondemos en los plazos que marca la ley. Si consideras que no atendimos tu solicitud, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, la autoridad en protección de datos personales.</p>
 
     <h2>Cambios a este aviso</h2>
     <p>Si cambiamos este aviso, lo publicamos en esta misma página con su nueva fecha.</p>

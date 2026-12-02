@@ -50,20 +50,38 @@
         <label class="field"><span>Empresa <span class="field__hint">(opcional)</span></span><input name="empresa" autocomplete="organization"></label>
         <label class="field"><span>Ciudad <span class="field__hint">(opcional)</span></span><input name="ciudad" autocomplete="address-level2"></label>
         <div class="q-pair">
-          <label class="field">Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="e-telefono"><span class="field__error" id="e-telefono" hidden></span></label>
-          <label class="field">Correo<input name="correo" type="email" autocomplete="email" aria-describedby="e-correo"><span class="field__error" id="e-correo" hidden></span></label>
+          <label class="field"><span>Correo <span class="field__hint">(ahí te llega la cotización)</span></span><input name="correo" type="email" autocomplete="email" required aria-describedby="e-correo"><span class="field__error" id="e-correo" hidden></span></label>
+          <label class="field"><span>WhatsApp o teléfono <span class="field__hint">(opcional)</span></span><input name="telefono" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="e-telefono"><span class="field__error" id="e-telefono" hidden></span></label>
         </div>
-        <p class="field__hint t-small">Déjanos al menos un teléfono o un correo.</p>
         <label class="field"><span>Detalles <span class="field__hint">(opcional)</span></span><textarea name="mensaje" rows="4" placeholder="Fecha en que lo necesitas, si es instalación nueva o reemplazo, acceso al lugar…"></textarea></label>
+        <!-- Fase 16 · campo trampa para robots: las personas no lo ven ni llegan a él con el teclado -->
+        <label class="q-hp" aria-hidden="true">Sitio web<input name="sitio_web" tabindex="-1" autocomplete="off"></label>
+        <!-- Fase 16 · permisos: el aviso es obligatorio para cotizar; los correos de ST son aparte y opcionales -->
+        <fieldset class="q-consent">
+          <legend class="sr-only">Permisos</legend>
+          <label class="q-check q-check--top"><input type="checkbox" name="acepta_aviso" required aria-describedby="e-aviso"><span>Leí el <a class="link" href="/privacidad/" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que ST use mis datos para cotizar y darme seguimiento.</span></label>
+          <span class="field__error" id="e-aviso" hidden></span>
+          <label class="q-news" data-news>
+            <input type="checkbox" role="switch" name="acepta_correos" aria-describedby="qNewsD">
+            <svg class="q-news__env" viewBox="0 0 48 36" aria-hidden="true"><rect class="q-news__body" x="2" y="6" width="44" height="28" rx="4"/><path class="q-news__flap" d="M3 8 L24 23 L45 8"/><path class="q-news__flake" d="M24 0v12M18.8 3l10.4 6M18.8 9l10.4-6"/></svg>
+            <span class="q-news__txt">
+              <span class="q-news__t" data-news-t>Quiero recibir correos de ST</span>
+              <span class="q-news__d t-small" id="qNewsD" data-news-d>Lanzamientos, ofertas en refacciones y consejos para que tu cámara no pierda frío. Máximo dos al mes y te das de baja con un clic.</span>
+              <span class="q-news__to t-small" data-news-to hidden>Llegarán a <b data-news-mail></b></span>
+            </span>
+            <span class="q-news__sw" aria-hidden="true"></span>
+          </label>
+        </fieldset>
         <div class="q-send stack" style="--stack:12px">
           <p class="t-small t-soft" id="qHow"></p>
           <div class="row">
+            <button class="btn" type="submit" data-via="registro" hidden>Enviar solicitud</button>
             <button class="btn" type="submit" data-via="correo">Abrir correo con la solicitud</button>
             <button class="btn btn--line" type="submit" data-via="whatsapp" hidden>Enviar por WhatsApp</button>
             <button class="btn btn--line" type="submit" data-via="copiar">Copiar texto</button>
           </div>
-          <p class="t-small t-soft">Usamos tus datos para cotizar y darte seguimiento. Lee el <a class="link" href="/privacidad/">aviso de privacidad</a>.</p>
           <p class="q-status t-small" id="qStatus" role="status"></p>
+          <div class="q-done" id="qDone" tabindex="-1" hidden></div>
           <details class="q-preview"><summary>Ver el texto que se enviará</summary><pre id="qText"></pre></details>
         </div>
       </form>

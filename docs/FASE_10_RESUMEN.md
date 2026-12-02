@@ -860,3 +860,21 @@ el video que toca a cada pantalla).
 3. Razón social y domicilio → `contacto.json` (aviso de privacidad); que ST revise el texto del aviso.
 4. Confirmar teléfono y correo (el pie aún dice «Datos del PDF CDS, por confirmar»).
 5. Dominio propio (recomendado para el anuncio): construir con `SITE_URL=https://www.dominio.mx`.
+
+## Fase 16 · contacto confirmado, base de datos de cotizaciones y permiso para correos
+
+- **Contacto** (`src/data/contacto.json`): correo info@stdoors.mx y WhatsApp +52 33 3496 4364 (confirmados por el
+  propietario). Con el número, los botones de WhatsApp directo de la Fase 15 ya aparecen. El teléfono sigue siendo el del
+  PDF y el pie lo dice («Teléfono del PDF CDS, por confirmar»).
+- **Base de datos** (Google Sheets + Apps Script; `docs/BASE_DE_DATOS.md`, `scripts/leads-apps-script.gs`,
+  `src/ui/leads.js`, `src/data/leads.json`): «Enviar solicitud» guarda la cotización con folio ST-AAMMDD-XXXX, origen
+  del anuncio (utm, gclid) y permisos; muestra la confirmación con el folio y «Seguir por WhatsApp». WhatsApp y correo
+  también la guardan (beacon). Sin URL configurada, Cotizar funciona como antes. Falta que ST instale el script en su
+  cuenta de Google y pegue la URL.
+- **Cotizar**: correo obligatorio (ahí va la cotización); WhatsApp o teléfono opcional; aceptar el aviso de privacidad
+  es obligatorio; «Quiero recibir correos de ST» es aparte, sin marcar, con un sobre que se cierra y dice a qué correo
+  llegarán. El texto exacto aceptado y la hora se guardan con cada solicitud.
+- **Aviso de privacidad**: los correos de ST como finalidad que no es necesaria para atender (solo con la casilla) y el
+  registro de cotizaciones en Google.
+- Pruebas: `f16/flow16.py` (50), `f16/gs-test.js` (13), `f15w/flow15.py` (45), `f12/ads13.py` (30), `f10j/flow10j.py`
+  (47), `f9/duo_pages.py`, `f14c/flow14c.py` (17).

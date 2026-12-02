@@ -1,0 +1,6 @@
+{
+  "nota": "Fase 16 · destino de las solicitudes de Cotizar. endpoint: la URL /exec del Apps Script (scripts/leads-apps-script.gs) publicado como app web; mientras sea null, Cotizar abre el correo o WhatsApp con el texto listo. aviso_version: cambia cuando cambie el aviso de privacidad o el texto de la casilla de correos (queda guardado con cada consentimiento).",
+  "plataforma": "Google Sheets (Apps Script)",
+  "endpoint": null,
+  "aviso_version": "aviso-2026-12-02"
+}

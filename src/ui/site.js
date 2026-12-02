@@ -254,7 +254,7 @@ export function mountSite(page) {
       </ul>
       <p class="menu__c" data-where="menu"><a href="mailto:${contacto.correo}">${contacto.correo}</a><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></p>
     </div>`;
-  if (waDirect()) menu.querySelector('.menu__c').prepend(waLink('menu', { cls: 'wa-btn' }));
+  if (waDirect()) menu.querySelector('.menu__c').prepend(waLink('menu', { cls: 'wa-btn', label: contacto.whatsapp_visible ? `WhatsApp ${contacto.whatsapp_visible}` : 'WhatsApp' }));
   header.append(menu);
   const menuBtn = header.querySelector('.nav__menu');
   const setMenu = (o) => {
@@ -278,9 +278,9 @@ export function mountSite(page) {
     <div class="wrap footer__in">
       <div class="stack" style="--stack:8px"><img src="${url('img/marca/st-logo-azul.webp')}" alt="ST Doors" width="74" height="30"><p>Puertas para cámaras frigoríficas y puertas de exhibición Reach-In CDS.</p></div>
       <ul>${NAV.map((n) => `<li><a href="${url(n.href)}">${n.label}</a></li>`).join('')}<li><a href="${url('cotizar/')}">Cotizar</a></li></ul>
-      <ul><li><a href="mailto:${contacto.correo}">${contacto.correo}</a></li><li><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></li><li><span class="badge badge--warn">Datos del PDF CDS, por confirmar</span></li></ul>
+      <ul><li><a href="mailto:${contacto.correo}">${contacto.correo}</a></li><li><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></li>${contacto.telefono_confirmado ? '' : '<li><span class="badge badge--warn">Teléfono del PDF CDS, por confirmar</span></li>'}</ul>
     </div>`;
-  if (waDirect()) { const li = document.createElement('li'); li.append(waLink('pie', { cls: 'wa-btn' })); footer.querySelector('.footer__in ul:last-child').prepend(li); }
+  if (waDirect()) { const li = document.createElement('li'); li.append(waLink('pie', { cls: 'wa-btn', label: contacto.whatsapp_visible ? `WhatsApp ${contacto.whatsapp_visible}` : 'WhatsApp' })); footer.querySelector('.footer__in ul:last-child').prepend(li); }
   footer.insertAdjacentHTML('beforeend', `<div class="wrap footer__legal"><a href="${url('privacidad/')}">Aviso de privacidad</a></div>`);
   document.body.append(footer);
   waFab(page);

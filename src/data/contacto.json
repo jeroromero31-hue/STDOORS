@@ -1,8 +1,10 @@
 {
-  "nota": "Datos de contacto tomados del PDF de CDS Legacy; por confirmar con ST. whatsapp: número en formato internacional sin signos (p. ej. 5233xxxxxxxx); mientras sea null el botón de WhatsApp no aparece. Fase 15 · razon_social y domicilio: los del aviso de privacidad (/privacidad/); mientras sean null ahí dice «por confirmar».",
-  "correo": "info@strefrigeracion.mx",
+  "nota": "Correo y WhatsApp confirmados por el propietario (2 dic 2026). El teléfono sigue siendo el del PDF de CDS Legacy, por confirmar con ST (telefono_confirmado). whatsapp: número en formato internacional sin signos; mientras sea null los botones de WhatsApp directo no aparecen. Fase 15 · razon_social y domicilio: los del aviso de privacidad (/privacidad/); mientras sean null ahí dice «por confirmar».",
+  "correo": "info@stdoors.mx",
   "telefono": "+52 33 3600 1376",
-  "whatsapp": null,
+  "telefono_confirmado": false,
+  "whatsapp": "523334964364",
+  "whatsapp_visible": "+52 33 3496 4364",
   "razon_social": null,
   "domicilio": null
 }
