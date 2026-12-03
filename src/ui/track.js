@@ -54,12 +54,14 @@ export function track(event, params = {}) {
   const a = adContext();
   const data = { event, ...params, ...(a && a.grupo ? { ad_grupo: a.grupo } : {}) };
   window.dataLayer = window.dataLayer || [];
+  // registro local de lo que se midió en esta visita (para pruebas y ?debug=1); no sale de la página
+  const log = (window.stEvents = window.stEvents || []); log.push(data); if (log.length > 60) log.shift();
   if (ADS || GA4) {
     // Fase 15 · sin Tag Manager: el evento va directo a Analytics y, si es una conversión con etiqueta, a Google Ads
     const { event: _e, ...rest } = data;
     if (window.gtag) {
       if (GA4) window.gtag('event', event, rest);
-      if (ADS && LABELS[event]) window.gtag('event', 'conversion', { send_to: `${ADS}/${LABELS[event]}` });
+      if (ADS && LABELS[event]) window.gtag('event', 'conversion', { send_to: `${ADS}/${LABELS[event]}`, transport_type: 'beacon' });
     }
   } else window.dataLayer.push(data);
   if (window.__stLog) window.__stLog(`evento ${event} ${JSON.stringify(params)}`);

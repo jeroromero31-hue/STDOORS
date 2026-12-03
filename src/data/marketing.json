@@ -1,11 +1,11 @@
 {
-  "nota": "Fase 13/15 · medición de Google Ads y Analytics. Con Tag Manager: «gtm» (GTM-XXXXXXX) y los eventos se configuran allá. Sin Tag Manager: «ads» (AW-XXXXXXXXX, de Google Ads → Objetivos → Conversiones) con la etiqueta de cada conversión en «conversiones», y opcional «ga4» (G-XXXXXXXXXX). Mientras todo sea null no se carga nada de Google. Eventos: whatsapp_click, llamada_click, cotizacion_enviada (principales); agregar_solicitud, ar_abrir, ficha_pieza, correo_click, cotizacion_copiada, anuncio_boton (secundarios).",
+  "nota": "Fase 13/15 · medición de Google Ads y Analytics. Con Tag Manager: «gtm» (GTM-XXXXXXX) y los eventos se configuran allá. Sin Tag Manager: «ads» (AW-XXXXXXXXX, de Google Ads → Objetivos → Conversiones) con la etiqueta de cada conversión en «conversiones», y opcional «ga4» (G-XXXXXXXXXX). Mientras todo sea null no se carga nada de Google. Eventos: whatsapp_click, llamada_click, cotizacion_enviada (principales); agregar_solicitud, ar_abrir, ficha_pieza, correo_click, cotizacion_copiada, anuncio_boton (secundarios). Cuenta de Google Ads 596-547-4129 (2 dic 2026): conversiones «Cotización enviada», «Clic en WhatsApp» y «Llamada (clic en teléfono)», principales, recuento «Una».",
   "gtm": null,
-  "ads": null,
+  "ads": "AW-1038952950",
   "ga4": null,
   "conversiones": {
-    "whatsapp_click": null,
-    "llamada_click": null,
-    "cotizacion_enviada": null
+    "whatsapp_click": "g8E_CJ6IgsQdEPbTtO8D",
+    "llamada_click": "wt0vCKGIgsQdEPbTtO8D",
+    "cotizacion_enviada": "ykE7CP64gcQdEPbTtO8D"
   }
 }
