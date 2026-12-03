@@ -188,7 +188,10 @@ export function createAbatible(stage, reg, { logoUrl } = {}) {
   {
     const bw = 0.145, bh = 0.090, bd = 0.058, zb = 0.0045;                 // caja: ancho, alto, fondo y dónde empieza (sobre la placa)
     // la lengüeta termina justo antes del empaque de la cara posterior (x = W/2 − 0.047)
-    const rel = new THREE.Group(); rel.name = 'Liberador'; rel.position.set(LK.x - 0.026, LK.y0 + LK.H * 0.6, ZB); rel.rotation.y = Math.PI; leaf.add(rel);
+    // Fase 18 · ST la pidió más grande: todo el liberador ×1.4 (caja ≈ 20 × 13 cm). Se corre hacia el centro de la hoja
+    // para que su lengüeta siga terminando antes del empaque (x = W/2 − 0.047); su borde está a 0.0955 m del centro.
+    const RS = 1.4, relX = W / 2 - 0.047 - 0.004 - 0.0955 * RS;
+    const rel = new THREE.Group(); rel.name = 'Liberador'; rel.position.set(relX, LK.y0 + LK.H * 0.6, ZB); rel.rotation.y = Math.PI; rel.scale.setScalar(RS); leaf.add(rel);
     const g2 = new THREE.MeshPhysicalMaterial({ name: 'releaseGray', color: new THREE.Color('#a9acaf'), roughness: 0.72 });
     const teal = new THREE.MeshPhysicalMaterial({ name: 'releaseTeal', color: new THREE.Color('#139c8d'), roughness: 0.45, clearcoat: 0.2 });
     // placa vertical: un lóbulo con tornillo arriba y otro abajo, que se abren hacia la caja

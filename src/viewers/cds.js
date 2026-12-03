@@ -79,40 +79,47 @@ export function createCDS(stage) {
       m.roughnessMap = c ? null : o.roughnessMap; if ('clearcoat' in m) m.clearcoat = c ? c.clearcoat : o.clearcoat;
       m.envMapIntensity = c ? c.envMapIntensity : o.envMapIntensity; m.needsUpdate = true;
     });
-    badgeMat.color.setHex(finish === 'cromo' ? 0x17202a : 0xffffff);      // tinta blanca en negro, oscura en cromo
     if (stage.invalidate) stage.invalidate(3);
   };
 
-  // ---------- Fase 18 · marca ST · CDS en cada hoja ----------
-  // Como la placa de fabricante de una puerta Reach In: en el larguero de arriba de cada hoja, centrada, el logo de ST,
-  // una línea fina y «CDS». Se dibuja aquí (logo del sitio + texto), gira con la hoja y cambia de tinta con el acabado.
-  const badgeTex = (() => {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+  // ---------- Fase 18 · etiqueta ST · CDS en cada cristal ----------
+  // Como la pide ST: una etiqueta transparente (vinil claro) arriba a la derecha de cada cristal, con los dos logos en
+  // sus colores: ST en su azul y CDS como en su catálogo (negro, azul, blanco y rojo). Se dibuja en un lienzo con los
+  // logos del sitio (img/marca) y va pegada a la cara de afuera del vidrio, así que gira con la hoja.
+  const LABEL = { w: 0.18, h: 0.18 / 3.2, inset: 0.026 };
+  const labelTex = (() => {
+    const W = 1024, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const g = c.getContext('2d');
-    const text = () => {
-      g.fillStyle = '#ffffff'; g.font = '700 84px "Outfit", "Outfit Fallback", Arial, sans-serif'; g.textBaseline = 'middle';
-      if ('letterSpacing' in g) g.letterSpacing = '10px';
-      g.fillText('CDS', 568, 68);
-      g.fillRect(522, 22, 4, 84);                                   // la línea entre las dos marcas
+    const g = c.getContext('2d'), R = 34, logos = { st: null, cds: null };
+    const draw = () => {
+      g.clearRect(0, 0, W, H);
+      // vinil transparente: un velo muy leve, borde con brillo y una esquina que refleja la luz
+      g.beginPath(); if (g.roundRect) g.roundRect(3, 3, W - 6, H - 6, R); else g.rect(3, 3, W - 6, H - 6);
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.fill();
+      g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.stroke();
+      const sh = g.createLinearGradient(0, 0, W * 0.6, H); sh.addColorStop(0, 'rgba(255,255,255,0.22)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)');
+      g.fillStyle = sh; g.fill();
+      const M = 56, SH = 150, sw = logos.st ? SH * logos.st.width / logos.st.height : 370, cx = M + sw + 63, cw = W - M - cx;
+      if (logos.st) g.drawImage(logos.st, M, (H - SH) / 2, sw, SH);
+      g.fillStyle = 'rgba(5,47,73,0.35)'; g.fillRect(M + sw + 30, 70, 3, H - 140);                // línea entre las dos marcas
+      if (logos.cds) { const h = cw * logos.cds.height / logos.cds.width; g.drawImage(logos.cds, cx, (H - h) / 2, cw, h); }
+      t.needsUpdate = true; if (stage.invalidate) stage.invalidate(2);
     };
-    const img = new Image();
-    img.onload = () => {
-      const o = document.createElement('canvas'); o.width = 444; o.height = 200; const og = o.getContext('2d');
-      og.drawImage(img, 0, 0, 444, 200); og.globalCompositeOperation = 'source-in'; og.fillStyle = '#ffffff'; og.fillRect(0, 0, 444, 200);
-      g.drawImage(o, 250, 14, 222, 100); t.needsUpdate = true; if (stage.invalidate) stage.invalidate(2);
-    };
-    img.src = url('img/marca/st-logo.svg');
-    text(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { g.clearRect(500, 0, 524, 128); text(); t.needsUpdate = true; if (stage.invalidate) stage.invalidate(2); });
+    const load = (k, src) => { const im = new Image(); im.onload = () => { logos[k] = im; draw(); }; im.src = url(src); };
+    load('st', 'img/marca/st-logo-azul.png'); load('cds', 'img/marca/cds-logo.webp'); draw();
     return t;
   })();
-  const badgeMat = new THREE.MeshStandardMaterial({ map: badgeTex, transparent: true, roughness: 0.42, metalness: 0.25, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
-  badgeMat.name = 'Marca ST CDS';
+  const labelMat = new THREE.MeshStandardMaterial({ map: labelTex, transparent: true, roughness: 0.18, metalness: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+  labelMat.name = 'Etiqueta ST CDS';
+  const ST = { STILE: 0.046, TOP_RAIL: 0.05, GLASS_FRONT: 0.014 + 0.002 };   // medidas de la hoja (legacy.js: Ne, yh)
   BAYS.forEach((b, i) => {
     const pivot = doors[i].pivot, lx0 = b.leafX0 - b.axisX, lx1 = b.leafX1 - b.axisX;
-    const w = 0.2, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), badgeMat);
-    m.name = 'MarcaST-CDS'; m.position.set((lx0 + lx1) / 2, b.leafY1 - 0.025, 0.04 / 2 + 0.0012); m.renderOrder = 6;
-    if (b.hand < 0) m.scale.x = -1;                                // la hoja se construye reflejada: la marca se lee derecha
+    const gx0 = lx0 + ST.STILE, gx1 = lx1 - ST.STILE, gy1 = b.leafY1 - ST.TOP_RAIL;
+    // la hoja se construye reflejada (mano −1): su lado izquierdo es la derecha del que la ve
+    const right = b.hand < 0 ? gx0 + LABEL.inset + LABEL.w / 2 : gx1 - LABEL.inset - LABEL.w / 2;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(LABEL.w, LABEL.h), labelMat);
+    m.name = 'EtiquetaST-CDS'; m.position.set(right, gy1 - LABEL.inset - LABEL.h / 2, ST.GLASS_FRONT + 0.0006); m.renderOrder = 6;
+    if (b.hand < 0) m.scale.x = -1;                                // que se lea derecha
     m.raycast = () => {}; pivot.add(m);
   });
 

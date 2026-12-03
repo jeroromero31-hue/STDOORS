@@ -890,3 +890,12 @@ el video que toca a cada pantalla).
   como la pieza 02: nudillos redondos con perno, contraplaca en el marco y bloque de ajuste con espárragos.
 - Corrediza: el piso sube al canto de la hoja (flotaba 13 cm) y el muro trae su vano: al abrir se ve el interior oscuro.
 - Modelos de «En tu espacio» de vaivén y Reach In exportados de nuevo (scripts/build-ar.py --solo …).
+
+### Fase 18 · segunda vuelta (3 dic 2026, tarde)
+- Reach In: la placa del larguero cambia por una etiqueta transparente arriba a la derecha de cada cristal, con el logo
+  de ST en su azul y el de CDS en sus colores (sacado en vector de 02_CATALOGOS_TECNICOS/CDS_LEGACY.pdf →
+  public/img/marca/cds-logo.webp). La etiqueta junto al título de la página usa los mismos logos.
+- Vaivén: bisagra rehecha en capas como la pieza 02 y la foto de la instalación real (placa de frente delgada con
+  tornillos de cabeza plana, base con ala, ajuste con espárragos roscados, nudillos de canto redondeado, bloque del poste
+  y contraplaca con ocho tornillos). Se quitan los tornillos del original que quedaban sobre la placa.
+- Abatible: el liberador interior ×1.4 (la bisagra de la abatible no cambia).
