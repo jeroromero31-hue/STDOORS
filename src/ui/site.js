@@ -18,8 +18,8 @@ export { contacto };
 export const url = (p) => BASE + p.replace(/^\//, '');
 
 const NAV = [
-  { href: 'industriales/', label: 'Industriales', key: 'industriales' },
-  { href: 'cds/', label: 'CDS', key: 'cds' },
+  { href: 'industriales/', label: 'Puertas frigoríficas', key: 'industriales' },
+  { href: 'cds/', label: 'Reach In', key: 'cds' },
   { href: 'componentes/', label: 'Componentes', key: 'componentes' },
 ];
 // Fase 10I · las cuatro puertas, para el menú, el cambio rápido de puerta y «otras puertas»
@@ -27,13 +27,13 @@ export const DOORS = [
   { id: 'abatible', href: 'industriales/abatible/', nombre: 'Abatible', desc: 'Gira sobre sus bisagras' },
   { id: 'corrediza', href: 'industriales/corrediza/', nombre: 'Corrediza', desc: 'Corre colgada del riel' },
   { id: 'vaiven', href: 'industriales/vaiven/', nombre: 'Vaivén', desc: 'Semi aislante, abre a los dos lados' },
-  { id: 'cds', href: 'cds/', nombre: 'CDS Legacy', desc: 'Exhibición Reach-In, por juego' },
+  { id: 'cds', href: 'cds/', nombre: 'Reach In', desc: 'Exhibición en tienda, por juego' },
 ];
 // tarjetas de puerta: foto, nombre y una línea; la actual queda marcada
 export function doorCards(current = '', { cls = 'dcards', only = null, sizes = '(min-width: 641px) 240px, 50vw' } = {}) {
   return `<ul class="${cls}">${DOORS.filter((d) => !only || only.includes(d.id)).map((d, i) => `<li style="--i:${i}"><a class="dcard${d.id === current ? ' is-here' : ''}" href="${url(d.href)}"${d.id === current ? ' aria-current="page"' : ''}>
       <span class="dcard__img"><img src="${url(`img/puertas/${d.id}-480.webp`)}" srcset="${url(`img/puertas/${d.id}-480.webp`)} 480w, ${url(`img/puertas/${d.id}.webp`)} 1200w" sizes="${sizes}" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
-      <span class="dcard__t"><b>${d.id === 'cds' ? d.nombre : 'Puerta ' + d.nombre.toLowerCase()}</b> <span>${d.id === current ? 'Estás aquí' : d.desc}</span></span></a></li>`).join('')}</ul>`;
+      <span class="dcard__t"><b>${d.id === 'cds' ? 'Puertas ' + d.nombre : 'Puerta ' + d.nombre.toLowerCase()}</b> <span>${d.id === current ? 'Estás aquí' : d.desc}</span></span></a></li>`).join('')}</ul>`;
 }
 
 // ---------- Mi solicitud: puertas y piezas para cotizar ----------
@@ -243,11 +243,11 @@ export function mountSite(page) {
   // se desliza con el dedo, y lo demás en renglones grandes
   const RUTA = { abatible: 'Cámara de frío', corrediza: 'Vanos anchos', vaiven: 'Áreas de proceso', cds: 'Exhibición en tienda' };
   menu.innerHTML = `<div class="wrap menu__in">
-      <a class="menu__route" href="${url('')}"><span class="menu__rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Baja a −20 °C</b><span>Las puertas, por dentro, la CDS y tu medida, de afuera hacia adentro</span></a>
+      <a class="menu__route" href="${url('')}"><span class="menu__rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Baja a −20 °C</b><span>Las puertas, por dentro, la Reach In y tu medida, de afuera hacia adentro</span></a>
       <p class="menu__l" id="menuDoors">Puertas</p>
       <ul class="menu__doors" aria-labelledby="menuDoors">${DOORS.map((d, i) => `<li style="--i:${i}"><a href="${url(d.href)}"${d.id === here ? ' aria-current="page"' : ''}><img src="${url(`img/inicio/ruta/${d.id}.webp`)}" alt="" width="420" height="560" loading="lazy" decoding="async"><b>${d.nombre}</b><span>${d.id === here ? 'Estás aquí' : RUTA[d.id]}</span></a></li>`).join('')}</ul>
       <ul class="menu__rows">
-        <li><a href="${url('industriales/')}"${page === 'industriales' ? ' aria-current="page"' : ''}><b>Industriales</b> <span>Compara las tres y elige</span></a></li>
+        <li><a href="${url('industriales/')}"${page === 'industriales' ? ' aria-current="page"' : ''}><b>Puertas frigoríficas</b> <span>Compara las tres y elige</span></a></li>
         <li><a href="${url('componentes/')}"${page === 'componentes' ? ' aria-current="page"' : ''}><b>Componentes</b> <span>Piezas de repuesto con su número</span></a></li>
         <li><a href="${url('componentes/')}#encuentra"><b>¿Qué pieza es?</b> <span>Toca la puerta y encuéntrala</span></a></li>
         <li><a href="${url('cotizar/')}"${page === 'cotizar' ? ' aria-current="page"' : ''}><b>Cotizar</b> <span data-menu-count>Tu solicitud</span></a></li>
@@ -276,9 +276,9 @@ export function mountSite(page) {
   footer.className = 'footer';
   footer.innerHTML = `
     <div class="wrap footer__in">
-      <div class="stack" style="--stack:8px"><img src="${url('img/marca/st-logo-azul.webp')}" alt="ST Doors" width="74" height="30"><p>Puertas para cámaras frigoríficas y puertas de exhibición Reach-In CDS.</p></div>
+      <div class="stack" style="--stack:8px"><img src="${url('img/marca/st-logo-azul.webp')}" alt="ST Doors" width="74" height="30"><p>Puertas para cámaras frigoríficas y puertas de exhibición Reach In.</p></div>
       <ul>${NAV.map((n) => `<li><a href="${url(n.href)}">${n.label}</a></li>`).join('')}<li><a href="${url('cotizar/')}">Cotizar</a></li></ul>
-      <ul><li><a href="mailto:${contacto.correo}">${contacto.correo}</a></li><li><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></li>${contacto.telefono_confirmado ? '' : '<li><span class="badge badge--warn">Teléfono del PDF CDS, por confirmar</span></li>'}</ul>
+      <ul><li><a href="mailto:${contacto.correo}">${contacto.correo}</a></li><li><a href="tel:${contacto.telefono.replace(/[^+\d]/g, '')}">${contacto.telefono}</a></li>${contacto.telefono_confirmado ? '' : '<li><span class="badge badge--warn">Teléfono del catálogo, por confirmar</span></li>'}</ul>
     </div>`;
   if (waDirect()) { const li = document.createElement('li'); li.append(waLink('pie', { cls: 'wa-btn', label: contacto.whatsapp_visible ? `WhatsApp ${contacto.whatsapp_visible}` : 'WhatsApp' })); footer.querySelector('.footer__in ul:last-child').prepend(li); }
   footer.insertAdjacentHTML('beforeend', `<div class="wrap footer__legal"><a href="${url('privacidad/')}">Aviso de privacidad</a></div>`);

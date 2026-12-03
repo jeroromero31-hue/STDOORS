@@ -22,7 +22,7 @@ export function waText(ctx) {
   }
   if (ctx.tipo === 'medida') {
     const d = describe(ctx.fam, ctx.cfg);
-    return [`Hola, quiero cotizar ${ctx.fam === 'cds' ? 'un juego de puertas CDS Legacy' : 'una ' + FAM_NAME[ctx.fam].toLowerCase() + ' a la medida'}:`, d.charAt(0).toUpperCase() + d.slice(1) + '.', `Vista en: ${here()}`].join('\n');
+    return [`Hola, quiero cotizar ${ctx.fam === 'cds' ? 'un juego de puertas Reach In' : 'una ' + FAM_NAME[ctx.fam].toLowerCase() + ' a la medida'}:`, d.charAt(0).toUpperCase() + d.slice(1) + '.', `Vista en: ${here()}`].join('\n');
   }
   if (ctx.tipo === 'foto') return [`Hola, se me descompuso esta pieza${ctx.puerta ? ` de una puerta ${ctx.puerta}` : ''}${ctx.zona ? ` (${ctx.zona})` : ''} y no sé cuál es. Les mando la foto.`].join('\n');
   return `Hola, quiero información de sus puertas. ${here()}`;
@@ -70,7 +70,7 @@ export function waContactText() {
   const b = document.body.dataset, door = b.door || '', page = b.page || '';
   const fam = { abatible: 'abatible', corrediza: 'corrediza', vaiven: 'vaivén' }[door];
   const first = fam ? `Hola, vi la puerta ${fam} en su página y quiero cotizar una.`
-    : door === 'cds' || page === 'cds' ? 'Hola, quiero cotizar un juego de puertas CDS Legacy.'
+    : door === 'cds' || page === 'cds' ? 'Hola, quiero cotizar un juego de puertas Reach In.'
     : page === 'componentes' ? 'Hola, busco una pieza de repuesto para mi puerta.'
     : page === 'industriales' ? 'Hola, quiero cotizar una puerta para cámara fría.'
     : 'Hola, quiero información de sus puertas.';

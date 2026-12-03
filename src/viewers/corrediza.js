@@ -19,7 +19,11 @@ import { Slider, attachSlideDrag, attachTap } from '../core/slider.js';
 
 // Escenografía de estudio del original (muro, piso y hueco). La sustituye el fondo común del sitio, en los mismos planos.
 const SCENERY = new Set(['studio-wall', 'studio-floor', 'studio-trim', 'cavity']);
-const WALL_Z = -0.10, FLOOR_Y = -0.495;
+// Fase 18 · el piso del original quedaba 13 cm abajo de la hoja y del marco (−0.495 contra −0.371): la puerta se veía
+// flotando. El piso sube al canto de abajo de la hoja cerrada y el muro trae el vano del original (el «hueco», ±0.919 m
+// hasta 2.376 m): al correr la hoja se ve el interior oscuro de la cámara y no el mismo blanco del panel.
+const WALL_Z = -0.10, FLOOR_Y = -0.372;
+const VANO = { left: -0.919, right: 0.919, top: 2.376 };
 const CENTER_X = 1.0;                                    // el riel va de x = −1.15 a 3.16 m
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -55,7 +59,7 @@ function trimZ(geo, how) {
 
 export function createCorrediza(stage) {
   const { root, nodes, slots } = createRig();
-  const backdrop = createBackdrop(stage, { wallZ: WALL_Z, floorY: FLOOR_Y, centerX: CENTER_X, halfWidth: 14, height: 9, floorDepth: 18 });
+  const backdrop = createBackdrop(stage, { wallZ: WALL_Z, floorY: FLOOR_Y, centerX: CENTER_X, halfWidth: 14, height: 9, floorDepth: 18, opening: VANO, interiorDepth: 1.6 });
   root.add(backdrop.group);
   const materials = buildMaterials();
   const meshes = [];

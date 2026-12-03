@@ -13,7 +13,7 @@ export const vano = {
   get: () => read(),
   set(p, from = null) { const v = { ...read(), ...p }; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* sin almacenamiento */ } dispatchEvent(new CustomEvent('st:vano', { detail: { ...v, __from: from } })); return v; },
 };
-const NOMBRE = { abatible: 'Abatible', corrediza: 'Corrediza', vaiven: 'Vaivén', cds: 'Juego CDS' };
+const NOMBRE = { abatible: 'Abatible', corrediza: 'Corrediza', vaiven: 'Vaivén', cds: 'Juego Reach In' };
 
 // ---------- ¿cómo mido mi vano? ----------
 let howSheet = null;

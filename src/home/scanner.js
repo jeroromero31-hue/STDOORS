@@ -39,7 +39,7 @@ export function mountScanner(section) {
 
   const setDoor = (i) => {
     const d = doors[i]; name.textContent = d.nombre; count.textContent = `${i + 1} de ${N}`;
-    go.href = url(d.href.replace(/^\//, '')); go.textContent = `Abrir la ${d.nombre.replace(/^Puertas? /, '').replace('CDS Legacy', 'CDS')} en 3D`;
+    go.href = url(d.href.replace(/^\//, '')); go.textContent = `Abrir la ${d.nombre.replace(/^Puertas? /, '')} en 3D`;
     figs.forEach((f, k) => { f.classList.toggle('is-on', k === i); f.setAttribute('aria-hidden', k !== i); });
   };
   // las etiquetas no se encimen: de arriba abajo, si una choca con otra del mismo lado se recorre hacia abajo

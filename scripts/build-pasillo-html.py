@@ -14,12 +14,12 @@ PUERTAS = [
     ('abatible', 'Abatible', 'Gira sobre bisagras. Cámaras de refrigeración y congelación.', 'Congelación', -18, '/industriales/abatible/?acabado=stainless', 'Ábrela en 3D'),
     ('corrediza', 'Corrediza', 'Corre colgada de un riel. Vanos anchos y paso de montacargas.', 'Refrigeración', 2, '/industriales/corrediza/', 'Ábrela en 3D'),
     ('vaiven', 'Vaivén', 'Abre hacia los dos lados y regresa sola. Áreas de proceso, cocinas y pasillos.', 'Área de proceso', 10, '/industriales/vaiven/?acabado=stainless', 'Ábrela en 3D'),
-    ('cds', 'CDS Legacy', 'Exhibición Reach-In en juego de tres. Se quedan abiertas a 90°.', 'Bebidas', 3, '/cds/', 'Ábrelas en 3D'),
+    ('cds', 'Reach In', 'Exhibición en tienda, en juego de tres. Se quedan abiertas a 90°.', 'Bebidas', 3, '/cds/', 'Ábrelas en 3D'),
 ]
 # orden de las capas (de atrás hacia adelante) y qué se mueve
 ORDEN = {'abatible': ['fijo', 'hoja'], 'corrediza': ['fijo', 'hoja', 'frente'], 'vaiven': ['izq', 'der', 'fijo'], 'cds': ['fijo', 'p0', 'p1', 'p2']}
 MUEVE = {'hoja', 'izq', 'der', 'p0', 'p1', 'p2'}
-VERBO = {'abatible': 'la puerta abatible', 'corrediza': 'la puerta corrediza', 'vaiven': 'la puerta vaivén', 'cds': 'las puertas CDS'}
+VERBO = {'abatible': 'la puerta abatible', 'corrediza': 'la puerta corrediza', 'vaiven': 'la puerta vaivén', 'cds': 'las puertas Reach In'}
 
 def srcset(img):
     return ', '.join(f'/img/pasillo/{f} {w}w' for w, f in sorted(((int(k), v) for k, v in img.items())))

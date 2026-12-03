@@ -140,7 +140,7 @@ export function doorArt(fam, c = {}) {
   const vx = Math.min(VW - 22, (fam === 'corrediza' && !left ? dx + X(W + rail) + 4 : dx + X(setW)) + 12);
   s.push(`<g class="dp-c"><line x1="${vx}" x2="${vx}" y1="${top}" y2="${G}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${top}" y2="${top}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${G}" y2="${G}"/></g>`);
   s.push(`<text class="dp-t${known ? '' : ' is-q'}" transform="translate(${vx + 12} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
-  const nom = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego CDS Legacy' }[fam];
+  const nom = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego Reach In' }[fam];
   const label = cds ? `${nom} ${CDS_MOD[c.modelo] || ''}: ${n} puertas de ${c.ancho || 26} por ${c.alto || 73} pulgadas${c.acabado === 'cromo' ? ', acabado cromo' : ''}, junto a una persona de 1.70 m`
     : `${nom}${c.acabado ? `, ${ACABADO_NOMBRE[c.acabado].toLowerCase()}` : ''}${known ? (hojas === 2 ? `, de dos hojas iguales de ${LW} por ${H} centímetros cada una` : `, de ${W} por ${H} centímetros`) : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="dprev" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;

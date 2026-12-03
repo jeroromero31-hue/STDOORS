@@ -20,7 +20,7 @@ const CHAPTERS = [
   { sel: '.ch[data-door=vaiven]', name: 'Vaivén', t: 1, cap: 'Vaivén: áreas de proceso y pasillos; abre a los dos lados.', seg: 2, hold: 2.4 },
   { sel: '#escaner', name: 'Por dentro', t: -3, cap: 'Bajo cero. Rayos X: cada pieza, con su número.', seg: 6.5, hold: 0.8, through: true },
   { sel: '.sys', name: 'Cada pieza', t: -8, cap: 'Más de 70 piezas de repuesto, con foto y número.', seg: 3, hold: 2.2 },
-  { sel: '#cdsSeq', name: 'CDS Legacy', t: -12, cap: 'CDS Legacy: la puerta de exhibición se abre sola.', seg: 6.5, hold: 0.8, through: true },
+  { sel: '#cdsSeq', name: 'Reach In', t: -12, cap: 'Reach In: la puerta de exhibición se abre sola.', seg: 6.5, hold: 0.8, through: true },
   { sel: '#medida', name: 'A tu medida', t: -16, cap: 'Hecha a la medida de tu vano: escribe la tuya.', seg: 2, hold: 3 },
   { sel: '#out', name: 'Cotiza', t: -20, cap: '−20 °C. Llegaste: cotiza tu puerta.', seg: 2, hold: 2 },
 ];

@@ -23,7 +23,7 @@ import { describe, defaults, RANGO, rangoOf, porHoja } from './medida.js';
 import { resizeGlb, mapPoint, ONE_LEAF } from './arResize.js';
 import { track } from './track.js';
 
-const NOMBRE = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego CDS Legacy' };
+const NOMBRE = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego Reach In' };
 // acabados que se pueden ver en la cámara (los mismos de la página de cada puerta)
 export const ACABADOS = { abatible: ['hygienicWhite', 'stainless', 'blackMetal'], vaiven: ['blackMetal', 'stainless', 'hygienicWhite'], cds: ['negro', 'cromo'] };
 const ACABADO_LABEL = { hygienicWhite: 'Blanco sanitario', stainless: 'Inoxidable', blackMetal: 'Negro', negro: 'Negro', cromo: 'Cromo · bajo pedido' };

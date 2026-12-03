@@ -4,7 +4,7 @@
 // estándar (Fase 14C, datos de ST): ancho 23", 26" o 30" y alto 73"; la Legacy Plus solo en 23" y 26". Acabado negro,
 // o cromo bajo pedido.
 
-export const FAM_NAME = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego CDS Legacy' };
+export const FAM_NAME = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego Reach In' };
 export const famOf = (id) => (id.match(/^puerta-(abatible|corrediza|vaiven|cds)/) || [])[1] || null;
 export const CDS_W = [23, 26, 30], CDS_H = [73], CDS_MOD = { advanced: 'Advanced', plus: 'Plus', lt: 'LT' };
 export const CDS_ANCHOS = { advanced: [23, 26, 30], plus: [23, 26], lt: [23, 26, 30] };
@@ -172,7 +172,7 @@ export function plano(fam, c) {
   const vx = Math.min(VW - 26, (fam === 'corrediza' && !left ? dx + X(W + rail) + 4 : dx + X(setW)) + 14);
   s.push(`<g class="pl-c"><line x1="${vx}" x2="${vx}" y1="${top}" y2="${G}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${top}" y2="${top}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${G}" y2="${G}"/></g>`);
   s.push(`<text class="pl-t${known ? '' : ' is-q'}" transform="translate(${vx + 13} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
-  const label = cds ? `Plano: juego de ${n} puertas CDS de ${c.ancho} por ${c.alto} pulgadas, junto a una persona de 1.70 m`
+  const label = cds ? `Plano: juego de ${n} puertas Reach In de ${c.ancho} por ${c.alto} pulgadas, junto a una persona de 1.70 m`
     : `Plano: ${FAM_NAME[fam].toLowerCase()}${known ? (porHoja(fam, c) ? ` de dos hojas iguales de ${c.ancho} por ${c.alto} centímetros cada una` : ` de ${c.ancho} por ${c.alto} centímetros`) : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="plano" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;
 }

@@ -112,7 +112,7 @@ export function createAbatible(stage, reg, { logoUrl } = {}) {
     add(leaf, rbox(W - 0.06, gw, gd, 0.005), R.rubber, 0, YB + 0.035, gz);
   }
 
-  // ---------- bumper: inox diamante (único) con remate de aluminio ----------
+  // ---------- protección de aluminio antiderrapante (así le dice ST) con remate de aluminio ----------
   {
     const y0 = YB + PW - 0.002, w = W - 2 * PW + 0.002, h = BUMPER_TOP - y0, tile = 0.12;
     const plate = scaleUV(new THREE.BoxGeometry(w, h, 0.003), w / tile, h / tile);

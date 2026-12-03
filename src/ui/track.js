@@ -15,7 +15,7 @@ const KEY = 'st.ad.v1', DAYS = 30;
 const GRUPOS = {
   camara: { nombre: 'puertas para cámara fría', match: /camara|cámara|frigor|industrial|abatible|corrediza/i },
   refacciones: { nombre: 'refacciones', match: /refacc|pieza|componente|bisagra|chapa|empaque/i },
-  cds: { nombre: 'puertas de exhibición CDS', match: /cds|exhib|reach/i },
+  cds: { nombre: 'puertas Reach In', match: /cds|exhib|reach/i },
   vaiven: { nombre: 'puertas vaivén', match: /vaiven|vaivén|cocina/i },
 };
 

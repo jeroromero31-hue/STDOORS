@@ -573,7 +573,7 @@ function xh(i) {
    F = V.leafY1,
    K = ce(t, Xi(.056, .04, .05, .004), i.hardware, hx(V.axisX - .006), F + .0225, .025, "TopHinge");
   ce(t, new Me(.0055, .0055, .008, 18), i.chrome, hx(V.axisX), F + .001, V.axisZ);
-  for (let st of [-.018, .01]) ce(t, new Me(.0035, .0035, .002, 12).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .006 + st), F + .026, .0505);
+  for (let st of [-.018, .01]) ce(t, new Me(.0035, .0035, .002, 12).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .006 + st), F + .026, .0505, "TopHingeScrew");
   u.topHinges.push(K);
   let G = ce(t, Xi(.06, .064, .05, .004), i.hardware, hx(V.axisX - .008), V.leafY0 - .034, .025, "BottomHinge");
   ce(t, new Me(.0055, .0055, .008, 18), i.chrome, hx(V.axisX), V.leafY0 - .001, V.axisZ), ce(t, new Me(.0045, .0045, .002, 16).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .008), V.leafY0 - .034, .0505), u.bottomHinges.push(G)

@@ -878,3 +878,15 @@ el video que toca a cada pantalla).
   registro de cotizaciones en Google.
 - Pruebas: `f16/flow16.py` (50), `f16/gs-test.js` (13), `f15w/flow15.py` (45), `f12/ads13.py` (30), `f10j/flow10j.py`
   (47), `f9/duo_pages.py`, `f14c/flow14c.py` (17).
+
+## Fase 18 · correcciones de ST (3 dic 2026)
+- Nombres: «Industriales» → «Puertas frigoríficas» y «CDS» → «Reach In» en menú, títulos, textos, mensajes de WhatsApp,
+  cotizador y datos (las direcciones /industriales/ y /cds/ no cambian). La marca de la hoja dice «ST | CDS».
+- Reach In: placa «ST | CDS» en el larguero de arriba de cada hoja (3D, cambia de tinta con el acabado) y la misma placa
+  junto al título en su página y en el Inicio. Kwik Level va por dentro: ya no se ve; en su paso se muestra en rayos X.
+  «Tomar un producto» y «Regresarlo» quedaban fuera de la tarjeta del paso y, en computadora, el clic se iba al visor.
+- Abatible: la protección se llama «Protección de aluminio antiderrapante» (antes «bumper inox diamante»).
+- Vaivén: bumper de lado a lado con su curva en el canto de en medio y el corte de la bisagra (piezas 06–08); bisagra
+  como la pieza 02: nudillos redondos con perno, contraplaca en el marco y bloque de ajuste con espárragos.
+- Corrediza: el piso sube al canto de la hoja (flotaba 13 cm) y el muro trae su vano: al abrir se ve el interior oscuro.
+- Modelos de «En tu espacio» de vaivén y Reach In exportados de nuevo (scripts/build-ar.py --solo …).

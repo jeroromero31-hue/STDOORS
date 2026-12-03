@@ -8,7 +8,7 @@ import {
 } from './cds/legacy.js';
 import { createBackdrop } from '../core/backdrop.js';
 import { frameBox } from '../core/cameraRig.js';
-import { toast } from '../ui/site.js';
+import { toast, url } from '../ui/site.js';
 
 const ROWS = { alta: 6, media: 3, baja: 2 };            // filas de producto por carril según la calidad
 const W = DIM.TOTAL_W, H = DIM.TOTAL_H;
@@ -59,6 +59,14 @@ export function createCDS(stage) {
   // Kwik Torque (bisagra de abajo) y la tapa de abajo del eje de cada puerta: también van en cromo. Llevan su propia copia
   // del material de herraje; Kwik Level (arriba) se queda como está.
   const torque = M.hardware.clone(); torque.name = 'cds-acabado'; finMats.push(torque);
+  // Fase 18 · Kwik Level va por dentro, en la parte alta (así lo pide ST: no se ve). El bloque y sus dos tornillos se
+  // ocultan; en su paso de la historia se muestra en «rayos X», un fantasma cian encima de todo, y nada más.
+  const kwik = [];
+  frame.root.traverse((o) => { if (o.isMesh && /^TopHinge(Screw)?$/.test(o.name)) kwik.push(o); });
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0x29c4d8, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
+  kwik.forEach((m) => { m.visible = false; m.castShadow = false; m.userData.oculto = true; });
+  const kwikGhosts = kwik.map((m) => { const g = new THREE.Mesh(m.geometry, ghostMat); g.name = 'KwikLevelRayosX'; g.position.copy(m.position); g.quaternion.copy(m.quaternion); g.scale.copy(m.scale); g.renderOrder = 20; g.visible = false; g.raycast = () => {}; m.parent.add(g); return g; });
+  const showKwik = (on) => { kwikGhosts.forEach((g) => { g.visible = !!on; }); if (stage.invalidate) stage.invalidate(3); };
   frame.parts.bottomHinges.forEach((m) => { m.material = torque; });
   doors.forEach((d) => d.pivot.traverse((o) => { if (o.isMesh && o.material === M.hardware && o.position.y < 1) o.material = torque; }));
   const finOrig = finMats.map((m) => ({ color: m.color.getHex(), metalness: m.metalness, roughness: m.roughness, roughnessMap: m.roughnessMap, clearcoat: m.clearcoat || 0, envMapIntensity: m.envMapIntensity }));
@@ -71,8 +79,42 @@ export function createCDS(stage) {
       m.roughnessMap = c ? null : o.roughnessMap; if ('clearcoat' in m) m.clearcoat = c ? c.clearcoat : o.clearcoat;
       m.envMapIntensity = c ? c.envMapIntensity : o.envMapIntensity; m.needsUpdate = true;
     });
+    badgeMat.color.setHex(finish === 'cromo' ? 0x17202a : 0xffffff);      // tinta blanca en negro, oscura en cromo
     if (stage.invalidate) stage.invalidate(3);
   };
+
+  // ---------- Fase 18 · marca ST · CDS en cada hoja ----------
+  // Como la placa de fabricante de una puerta Reach In: en el larguero de arriba de cada hoja, centrada, el logo de ST,
+  // una línea fina y «CDS». Se dibuja aquí (logo del sitio + texto), gira con la hoja y cambia de tinta con el acabado.
+  const badgeTex = (() => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const g = c.getContext('2d');
+    const text = () => {
+      g.fillStyle = '#ffffff'; g.font = '700 84px "Outfit", "Outfit Fallback", Arial, sans-serif'; g.textBaseline = 'middle';
+      if ('letterSpacing' in g) g.letterSpacing = '10px';
+      g.fillText('CDS', 568, 68);
+      g.fillRect(522, 22, 4, 84);                                   // la línea entre las dos marcas
+    };
+    const img = new Image();
+    img.onload = () => {
+      const o = document.createElement('canvas'); o.width = 444; o.height = 200; const og = o.getContext('2d');
+      og.drawImage(img, 0, 0, 444, 200); og.globalCompositeOperation = 'source-in'; og.fillStyle = '#ffffff'; og.fillRect(0, 0, 444, 200);
+      g.drawImage(o, 250, 14, 222, 100); t.needsUpdate = true; if (stage.invalidate) stage.invalidate(2);
+    };
+    img.src = url('img/marca/st-logo.svg');
+    text(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { g.clearRect(500, 0, 524, 128); text(); t.needsUpdate = true; if (stage.invalidate) stage.invalidate(2); });
+    return t;
+  })();
+  const badgeMat = new THREE.MeshStandardMaterial({ map: badgeTex, transparent: true, roughness: 0.42, metalness: 0.25, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+  badgeMat.name = 'Marca ST CDS';
+  BAYS.forEach((b, i) => {
+    const pivot = doors[i].pivot, lx0 = b.leafX0 - b.axisX, lx1 = b.leafX1 - b.axisX;
+    const w = 0.2, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), badgeMat);
+    m.name = 'MarcaST-CDS'; m.position.set((lx0 + lx1) / 2, b.leafY1 - 0.025, 0.04 / 2 + 0.0012); m.renderOrder = 6;
+    if (b.hand < 0) m.scale.x = -1;                                // la hoja se construye reflejada: la marca se lee derecha
+    m.raycast = () => {}; pivot.add(m);
+  });
 
   // ---------- Fase 10F · «Prueba de humedad»: vaho sobre el vidrio exterior de cada puerta ----------
   // Una capa delante del vidrio de afuera (el lado tibio y húmedo). Su mapa marca dónde se empaña primero: orillas,
@@ -292,6 +334,7 @@ export function createCDS(stage) {
     step(d) {
       if (d.open !== undefined) { const a = String(d.open).split(',').map(Number); ctrls.forEach((c, i) => open(c, a[i] ?? a[0])); }
       if (d.led !== undefined) setLED(d.led === '1');
+      showKwik(d.kwik === '1');                                  // Kwik Level: solo en su paso, en rayos X
     },
   };
 
@@ -327,7 +370,7 @@ export function createCDS(stage) {
     anchors: [
       { label: 'Puerta a 90°', text: 'Al abrir la puerta por completo se queda abierta a 90°, sin brazo. Si se suelta antes, regresa sola.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.08, 1.5, 0.03) },
       { label: 'Kwik Torque', text: 'Ajusta la velocidad de cierre de la puerta con 3 o 4 clics.', parent: root, position: V(mx(b1.axisX - 0.008), b1.leafY0 - 0.034, 0.05) },
-      { label: 'Kwik Level', text: 'Alineación de la puerta en la parte alta: facilita nivelar una puerta con otra.', parent: root, position: V(mx(b1.axisX - 0.006), b1.leafY1 + 0.0225, 0.05) },
+      { label: 'Kwik Level', text: 'Va por dentro, en la parte alta de la puerta: no se ve y facilita nivelar una puerta con otra.', parent: root, position: V(mx(b1.axisX - 0.006), b1.leafY1 + 0.0225, 0.05) },
       { label: 'Mullion Design', text: 'Columna tipo "T" entre puertas: un marco resistente, pensado para durar.', parent: root, position: V(mull, 1.2, 0.005) },
       { label: 'Triple sello', text: 'El empaque de triple sello envuelve el marco por dentro y trabaja con un imán integrado para sellar la puerta.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.012, 0.7, -0.022) },
       { label: 'KeyLED', text: 'Iluminación sin balastro, con conexión eléctrica en un solo extremo y protección de vinilo.', parent: root, position: V(mull, 1.8, -DIM.FRAME_DEPTH - 0.01) },

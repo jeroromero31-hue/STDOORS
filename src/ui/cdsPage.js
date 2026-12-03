@@ -230,7 +230,9 @@ export function mountCdsExtras({ viewer, live, door }) {
     box.innerHTML = `<div class="row"><button type="button" class="btn" data-take-one>Tomar un producto</button><button type="button" class="btn btn--line" data-give hidden>Regresarlo</button></div>
       <p class="take__now" aria-live="polite"></p>
       <div class="take__basket" hidden><span class="t-small t-soft">Ya tomaste</span><ul></ul></div>`;
-    step.append(box);
+    // Fase 18 · va dentro de la tarjeta del paso: fuera de ella, en computadora, la columna deja pasar los clics al visor
+    // 3D (pointer-events: none) y «Tomar un producto» y «Regresarlo» no respondían
+    ($('.door__card', step) || step).append(box);
     const now = $('.take__now', box), give = $('[data-give]', box), basket = $('.take__basket', box), seen = new Set();
     viewer.motion.onProduct((i) => {
       if (i) {

@@ -64,9 +64,10 @@ export function createFinishRegistry(renderer) {
       clearcoat: 0.5, clearcoatRoughness: 0.2, normalMap: tex.peel, normalScale: new THREE.Vector2(0.18, 0.18),
       clearcoatNormalMap: tex.peel, clearcoatNormalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 1.0,
     }),
-    // Bumper: inoxidable con relieve diamante (único bumper de la abatible)
+    // Protección de aluminio antiderrapante de la abatible (así le dice ST; antes «bumper inox diamante»): lámina de
+    // aluminio con relieve de diamante, un poco más blanca y más mate que el inoxidable
     stainlessDiamond: new THREE.MeshPhysicalMaterial({
-      name: 'stainlessDiamond', color: new THREE.Color('#d2d6d9'), metalness: 1, roughness: 0.22,
+      name: 'stainlessDiamond', color: new THREE.Color('#dadee1'), metalness: 1, roughness: 0.27,
       roughnessMap: tex.diamond.roughness, normalMap: tex.diamond.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.5,
     }),
     // Perfil perimetral de aluminio anodizado natural
