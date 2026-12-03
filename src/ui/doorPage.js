@@ -299,15 +299,18 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
       $('.door__ctl').insertAdjacentHTML('beforeend', chips);
       const stepCard = $$('[data-view]').find((b) => b.dataset.view === cfg.view && b.classList.contains('door__step'));
       if (stepCard) stepCard.querySelector('.door__card').insertAdjacentHTML('beforeend', chips);
-      const pick = (id, user) => {
+      const pick = (id, user, fromVano = false) => {
         cfg.set(id); state.cfg[cfg.key] = cfg.items.find((x) => x.id === id); keep(cfg.key, id);
+        if (cfg.key === 'hojas' && !fromVano) vano.set({ hojas: +id }, 'puerta');   // el dibujo de «A tu medida» y la solicitud, con las mismas hojas
         $$(`.chip[data-k="${cfg.key}"]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === id));
         refreshPieces();
         if (user) { live.textContent = state.cfg[cfg.key].detail; if (cfg.cota !== false) cotaUntil = performance.now() + 4500; if (cfg.view && !state.inside) setTimeout(() => rig.go(cfg.view, 1.1), 60); }   // reencuadra a la nueva medida
       };
       $$(`.chip[data-k="${cfg.key}"]`).forEach((b) => { b.onclick = () => { if (state.cfg[cfg.key] && state.cfg[cfg.key].id === b.dataset.v) return; cfg.fade ? crossfade(() => pick(b.dataset.v, true)) : pick(b.dataset.v, true); }; });
-      const q0 = new URLSearchParams(location.search).get(cfg.key);
-      pick(cfg.items.some((x) => x.id === q0) ? q0 : cfg.current(), false);
+      const q0 = new URLSearchParams(location.search).get(cfg.key), v0 = cfg.key === 'hojas' && vano.get().hojas ? String(vano.get().hojas) : null;
+      pick(cfg.items.some((x) => x.id === q0) ? q0 : cfg.items.some((x) => x.id === v0) ? v0 : cfg.current(), false);
+      // vaivén: si las hojas se eligen abajo, en «A tu medida», la puerta 3D también cambia
+      if (cfg.key === 'hojas') addEventListener('st:vano', (e) => { const h = String(vano.get().hojas || ''); if (e.detail?.__from !== 'puerta' && cfg.items.some((x) => x.id === h) && h !== state.cfg.hojas?.id) pick(h, false, true); });
     });
 
     // ---------- Fase 10E · «Ver el frío»: vista térmica ilustrativa ----------
@@ -461,8 +464,10 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
         const f = state.finish ? FINISH_LABEL[state.finish].toLowerCase() : state.option ? state.option.title || state.option.label : '';
         const key = state.finish || (state.option && state.option.id);
         const cfg = Object.entries(state.cfg || {});
-        const cfgId = cfg.map(([k, v]) => `-${k}${v.id}`).join(''), cfgName = cfg.map(([, v]) => `, ${v.detail.toLowerCase()}`).join('');
-        return { id: `puerta-${familia}${key ? '-' + key : ''}${cfgId}`, nombre: `${nombre}${f ? ', ' + f : ''}${cfgName}`, tipo: 'Puerta', ...(familia === 'cds' && state.option ? { cfg: { modelo: state.option.id } } : {}) };
+        // las hojas no van en el nombre: van en la medida («dos hojas iguales de …»), que se puede cambiar en Cotizar
+        const cfgId = cfg.map(([k, v]) => `-${k}${v.id}`).join(''), cfgName = cfg.filter(([k]) => k !== 'hojas').map(([, v]) => `, ${v.detail.toLowerCase()}`).join('');
+        const hojas = state.cfg && state.cfg.hojas ? { hojas: +state.cfg.hojas.id } : null;
+        return { id: `puerta-${familia}${key ? '-' + key : ''}${cfgId}`, nombre: `${nombre}${f ? ', ' + f : ''}${cfgName}`, tipo: 'Puerta', ...(familia === 'cds' && state.option ? { cfg: { modelo: state.option.id } } : hojas ? { cfg: hojas } : {}) };
       },
     })).catch((e) => console.error(e));
     // celular: botón fijo abajo hasta llegar a la sección de cotizar
@@ -489,8 +494,8 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
     const f = state.finish ? FINISH_LABEL[state.finish].toLowerCase() : state.option ? state.option.title || state.option.label : '';
     const key = state.finish || (state.option && state.option.id);
     const cfg = Object.entries(state.cfg || {});            // opciones del modelo (bumper)
-    const cfgId = cfg.map(([k, v]) => `-${k}${v.id}`).join(''), cfgName = cfg.map(([, v]) => `, ${v.detail.toLowerCase()}`).join('');
-    solicitud.add({ id: `puerta-${familia}${key ? '-' + key : ''}${cfgId}`, nombre: `${nombre}${f ? ', ' + f : ''}${cfgName}`, tipo: 'Puerta' });
+    const cfgId = cfg.map(([k, v]) => `-${k}${v.id}`).join(''), cfgName = cfg.filter(([k]) => k !== 'hojas').map(([, v]) => `, ${v.detail.toLowerCase()}`).join('');
+    solicitud.add({ id: `puerta-${familia}${key ? '-' + key : ''}${cfgId}`, nombre: `${nombre}${f ? ', ' + f : ''}${cfgName}`, tipo: 'Puerta', ...(state.cfg && state.cfg.hojas ? { cfg: { hojas: +state.cfg.hojas.id } } : {}) });
     add.textContent = 'Agregada a tu solicitud';
     toast(familia === 'cds' ? 'Agregada. En Cotizar eliges cuántas puertas lleva el juego' : 'Agregada. En Cotizar escribes la medida de tu vano');
   };

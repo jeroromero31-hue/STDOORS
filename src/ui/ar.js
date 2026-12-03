@@ -19,7 +19,7 @@
 // - Android y vista previa: tocar la puerta misma (no solo el punto) la abre o la cierra.
 import ar from '../data/ar.json';
 import { createSheet, url, toast } from './site.js';
-import { describe, defaults, RANGO, rangoOf } from './medida.js';
+import { describe, defaults, RANGO, rangoOf, porHoja } from './medida.js';
 import { resizeGlb, mapPoint, ONE_LEAF } from './arResize.js';
 import { track } from './track.js';
 
@@ -138,8 +138,9 @@ export async function buildUSDZ(bytes, meta, fam, opts = {}) {
 function sizeFor(fam, cfg) {
   const v = metaOf(fam, cfg && cfg.hojas).vano;
   if (fam === 'cds' || !cfg || !cfg.ancho || !cfg.alto || cfg.sinMedida) return { w: v.w, h: v.h, known: fam === 'cds', cm: null };
-  const R = rangoOf(fam, cfg.hojas), w = clamp(+cfg.ancho, R.w[0], R.w[1]), h = clamp(+cfg.alto, R.h[0], R.h[1]);
-  return { w: w / 100, h: h / 100, known: true, cm: { w, h }, adjusted: w !== +cfg.ancho || h !== +cfg.alto };
+  // vaivén de dos hojas (Fase 17): la medida es la de una hoja; el modelo mide el doble de ancho
+  const R = rangoOf(fam), k = porHoja(fam, cfg) ? 2 : 1, w = clamp(+cfg.ancho, R.w[0], R.w[1]), h = clamp(+cfg.alto, R.h[0], R.h[1]);
+  return { w: k * w / 100, h: h / 100, known: true, cm: { w, h }, adjusted: w !== +cfg.ancho || h !== +cfg.alto };
 }
 const link = (fam, size, hojas) => {
   const u = new URL(location.href); u.hash = '';
@@ -156,8 +157,8 @@ export async function openAR(fam, cfg0 = {}) {
   const meta = metaOf(fam, cfg.hojas);
   if (!sheet) { sheet = createSheet('Verla en tu espacio'); sheet.el.classList.add('sheet--ar'); }
   let size = sizeFor(fam, cfg);
-  const R = rangoOf(fam, cfg.hojas), v = meta.vano;
-  const cmW = size.cm ? size.cm.w : Math.round(v.w * 100), cmH = size.cm ? size.cm.h : Math.round(v.h * 100);
+  const R = rangoOf(fam), v = meta.vano, k = porHoja(fam, cfg) ? 2 : 1;          // k: hojas que mide el ancho escrito
+  const cmW = size.cm ? size.cm.w : Math.round(v.w * 100 / k), cmH = size.cm ? size.cm.h : Math.round(v.h * 100);
   const prods = meta.productos || [];
   const fins = ACABADOS[fam] || [];
   let acabado = fins.includes(cfg0.acabado) ? cfg0.acabado : null;
@@ -176,8 +177,8 @@ export async function openAR(fam, cfg0 = {}) {
         ${fins.length ? `<div class="arv__fin" role="group" aria-label="Acabado">${fins.map((f) => `<button type="button" class="arv__sw arv__sw--${f}" data-fin="${f}" aria-pressed="${f === (acabado || fins[0])}"><i aria-hidden="true"></i><span>${ACABADO_LABEL[f]}</span></button>`).join('')}</div>` : ''}
         ${fam === 'cds' ? `<p class="arv__hint t-small">Toca un <b>+</b> sobre un producto para tomarlo: la puerta se abre, el producto viene hacia ti y regresa a su parrilla.</p>` : `
         <fieldset class="arv__size">
-          <legend>Medida del vano</legend>
-          <label><span>Ancho</span><input type="range" min="${R.w[0]}" max="${R.w[1]}" step="5" value="${cmW}" data-k="w"><output data-o="w">${cmW} cm</output></label>
+          <legend>${k === 2 ? 'Medida de cada hoja' : 'Medida del vano'}</legend>
+          <label><span>${k === 2 ? 'Ancho de cada hoja' : 'Ancho'}</span><input type="range" min="${R.w[0]}" max="${R.w[1]}" step="5" value="${cmW}" data-k="w"><output data-o="w">${cmW} cm</output></label>
           <label><span>Alto</span><input type="range" min="${R.h[0]}" max="${R.h[1]}" step="5" value="${cmH}" data-k="h"><output data-o="h">${cmH} cm</output></label>
         </fieldset>`}
         <div class="arv__opts">
@@ -203,7 +204,7 @@ export async function openAR(fam, cfg0 = {}) {
     else desc.textContent = size.cm ? `${describe(fam, { ...cfg, ancho: size.cm.w, alto: size.cm.h })}` : 'Con la medida del modelo: muévela con las barras o escribe la de tu vano.';
   };
   setDesc();
-  if (size.adjusted) toast(`Para verla la ajustamos a ${size.cm.w} × ${size.cm.h} cm, lo más cercano a tu medida`);
+  if (size.adjusted) toast(`Para verla la ajustamos a ${size.cm.w} × ${size.cm.h} cm${k === 2 ? ' cada hoja' : ''}, lo más cercano a tu medida`);
   const state = { open: 0, busy: false, scale: 'fixed', place: 'floor', map: null };
 
   let el;
@@ -353,7 +354,7 @@ export async function openAR(fam, cfg0 = {}) {
       r.oninput = () => {
         const w = +sheet.body.querySelector('[data-k=w]').value, h = +sheet.body.querySelector('[data-k=h]').value;
         sheet.body.querySelector('[data-o=w]').textContent = `${w} cm`; sheet.body.querySelector('[data-o=h]').textContent = `${h} cm`;
-        size = { w: w / 100, h: h / 100, known: true, cm: { w, h } }; setDesc(); rebuild();
+        size = { w: k * w / 100, h: h / 100, known: true, cm: { w, h } }; setDesc(); rebuild();
       };
       r.onchange = async () => {
         // la medida es una sola para todo el sitio

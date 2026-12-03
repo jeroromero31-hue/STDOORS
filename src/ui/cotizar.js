@@ -8,7 +8,7 @@ import { track, adRef } from './track.js';
 import { ENDPOINT, folio as newFolio, sendLead, beaconLead } from './leads.js';
 import { WA_NUMBER, ICON as WA_ICON } from './whatsapp.js';
 import catalog from '../data/components.json';
-import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, avisoMedida } from './medida.js';
+import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, avisoMedida, porHoja } from './medida.js';
 import { vano } from './vano.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 
@@ -78,21 +78,23 @@ export function mountQuote() {
     const fam = famOf(x.id), c0 = { ...defaults(fam, x), ...(fam === 'cds' ? {} : { acabado: finOf(fam, x) }), ...(x.cfg || {}) }, c = fam === 'cds' ? cdsFix(c0) : c0; uid++;
     const fins = ACABADOS_DE[fam] || [];
     const finChips = fins.length ? `<div class="q-f"><span class="q-f__l" id="l-acabado-${uid}">Acabado</span><div class="chips q-fin" role="group" aria-labelledby="l-acabado-${uid}">${fins.map((f) => `<button type="button" class="chip chip--sm" data-k="acabado" data-v="${f}" aria-pressed="${c.acabado === f}"><i aria-hidden="true"></i>${ACABADO_NOMBRE[f]}</button>`).join('')}</div></div>` : '';
+    const dos = porHoja(fam, c);
     const body = fam === 'cds' ? cdsFields(c, uid, true) : `
         ${finChips}
+        ${fam === 'vaiven' ? chips('hojas', 'Hojas', [[1, 'Una'], [2, 'Dos']], c.hojas) : ''}
         <fieldset class="q-f q-dim">
-          <legend class="q-f__l">Medida del vano</legend>
+          <legend class="q-f__l" data-dim-l>${dos ? 'Medida de cada hoja' : 'Medida del vano'}</legend>
           <div class="q-dim__in">
-            <label><span class="sr-only">Ancho del vano, en centímetros</span><input data-k="ancho" inputmode="decimal" autocomplete="off" placeholder="Ancho" value="${c.ancho}"${c.sinMedida ? ' disabled' : ''}></label>
+            <label><span class="sr-only" data-dim-w>Ancho ${dos ? 'de cada hoja' : 'del vano'}, en centímetros</span><input data-k="ancho" inputmode="decimal" autocomplete="off" placeholder="Ancho" value="${c.ancho}"${c.sinMedida ? ' disabled' : ''}></label>
             <span aria-hidden="true">×</span>
-            <label><span class="sr-only">Alto del vano, en centímetros</span><input data-k="alto" inputmode="decimal" autocomplete="off" placeholder="Alto" value="${c.alto}"${c.sinMedida ? ' disabled' : ''}></label>
+            <label><span class="sr-only" data-dim-h>Alto ${dos ? 'de cada hoja' : 'del vano'}, en centímetros</span><input data-k="alto" inputmode="decimal" autocomplete="off" placeholder="Alto" value="${c.alto}"${c.sinMedida ? ' disabled' : ''}></label>
             <span class="q-dim__u">cm</span>
           </div>
-          <p class="q-dim__h t-small t-soft" data-area>${c.ancho && c.alto && !c.sinMedida ? `${(c.ancho * c.alto / 10000).toFixed(2)} m² de vano` : 'En centímetros, o en metros: 1.20 × 2.10'}</p>
+          <p class="q-dim__h t-small t-soft" data-area>${areaTxt(fam, c)}</p>
           ${warnP(fam, c)}
           <label class="q-check"><input type="checkbox" data-k="sinMedida"${c.sinMedida ? ' checked' : ''}> Aún no la tengo: que la tomen en la visita</label>
         </fieldset>
-        ${fam === 'vaiven' ? chips('hojas', 'Hojas', [[1, 'Una'], [2, 'Dos']], c.hojas) : chips('uso', 'Uso', [['refrigeracion', 'Refrigeración'], ['congelacion', 'Congelación']], c.uso)}
+        ${fam === 'vaiven' ? '' : chips('uso', 'Uso', [['refrigeracion', 'Refrigeración'], ['congelacion', 'Congelación']], c.uso)}
         ${fam === 'abatible' ? chips('mano', 'Bisagras a la', [['izquierda', 'Izquierda'], ['derecha', 'Derecha']], c.mano) : ''}
         ${fam === 'corrediza' ? chips('mano', 'Abre corriendo hacia la', [['izquierda', 'Izquierda'], ['derecha', 'Derecha']], c.mano) : ''}`;
     return `<li class="q-door" data-id="${x.id}" data-fam="${fam}">
@@ -108,6 +110,12 @@ export function mountQuote() {
         </div>
       </li>`;
   }
+  // debajo de la medida: el área, o cómo escribirla (vaivén de dos hojas: la de una hoja; la otra sale igual)
+  const areaTxt = (fam, c) => {
+    const dos = porHoja(fam, c);
+    if (c.ancho && c.alto && !c.sinMedida) return dos ? `Dos hojas iguales: ${(2 * c.ancho * c.alto / 10000).toFixed(2)} m² en total` : `${(c.ancho * c.alto / 10000).toFixed(2)} m² de vano`;
+    return dos ? 'La de una hoja: la otra sale igual. En centímetros o en metros: 1.05 × 2.10' : 'En centímetros, o en metros: 1.20 × 2.10';
+  };
   // aviso cuando la medida escrita se sale de lo que se fabrica (casi siempre es un dedo de más)
   const warnTxt = (fam, c) => (fam === 'cds' || c.sinMedida ? '' : avisoMedida(fam, c));
   const warnP = (fam, c) => { const t = warnTxt(fam, c); return `<p class="q-warn t-small" data-warn role="status"${t ? '' : ' hidden'}>${t}</p>`; };
@@ -142,7 +150,11 @@ export function mountQuote() {
         if (fam === 'cds') cdsSync(li, c);
         if (redraw) $('.q-door__plan', li).innerHTML = doorArt(fam, c);
         const area = $('[data-area]', li);
-        if (area) area.textContent = c.ancho && c.alto && !c.sinMedida ? `${(c.ancho * c.alto / 10000).toFixed(2)} m² de vano` : 'En centímetros, o en metros: 1.20 × 2.10';
+        if (area) area.textContent = areaTxt(fam, c);
+        if (fam === 'vaiven') {
+          const dos = porHoja(fam, c), l = $('[data-dim-l]', li);
+          if (l) { l.textContent = dos ? 'Medida de cada hoja' : 'Medida del vano'; $('[data-dim-w]', li).textContent = `Ancho ${dos ? 'de cada hoja' : 'del vano'}, en centímetros`; $('[data-dim-h]', li).textContent = `Alto ${dos ? 'de cada hoja' : 'del vano'}, en centímetros`; }
+        }
         paintWarn(li, fam, c);
         paintText();
       };

@@ -2,7 +2,7 @@
 // mide tu vano (en cm o en metros), ves la puerta a escala junto a una persona de 1.70 m, y desde ahí la agregas a tu
 // solicitud con esa medida, la ves en tu espacio con la cámara o mandas la medida por WhatsApp. La medida se recuerda
 // en todo el sitio (y en Cotizar ya aparece escrita).
-import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync, avisoMedida } from './medida.js';
+import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync, avisoMedida, porHoja } from './medida.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 import { solicitud, toast, url, createSheet } from './site.js';
 import { waButton, waUpdate } from './whatsapp.js';
@@ -43,7 +43,7 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     const v = vano.get();
     if (fam === 'cds') return cdsFix({ ...defaults('cds'), ...(v.cds || {}) });
     const fins = ACABADOS_DE[fam] || [];
-    return { ...defaults(fam), ancho: v.ancho || '', alto: v.alto || '', ...(fam === 'vaiven' ? { hojas: v.hojas || 1 } : {}), ...(fins.length ? { acabado: fins.includes(v.acabado) ? v.acabado : fins[0] } : {}) };
+    return { ...defaults(fam), ancho: v.ancho || '', alto: v.alto || '', ...(fam === 'vaiven' ? { hojas: +v.hojas === 2 ? 2 : 1 } : {}), ...(fins.length ? { acabado: fins.includes(v.acabado) ? v.acabado : fins[0] } : {}) };
   };
   const uid = Math.random().toString(36).slice(2, 7);
   host.classList.add('vano');
@@ -69,8 +69,10 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     // Fase 11B: la puerta dibujada con su acabado, a escala, cambia mientras escribes (antes: el plano de líneas)
     planEl.innerHTML = doorArt(fam, c);
     const known = fam === 'cds' || (c.ancho && c.alto);
+    const dos = porHoja(fam, c);
     sum.textContent = fam === 'cds' ? `Juego de ${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}"${c.acabado === 'cromo' ? ', cromo bajo pedido' : ''}`
-      : known ? `Vano de ${c.ancho} × ${c.alto} cm · ${(c.ancho * c.alto / 10000).toFixed(2)} m²` : 'Escribe la medida para verla a escala.';
+      : known ? (dos ? `Dos hojas iguales de ${c.ancho} × ${c.alto} cm · ${(2 * c.ancho * c.alto / 10000).toFixed(2)} m² en total` : `Vano de ${c.ancho} × ${c.alto} cm · ${(c.ancho * c.alto / 10000).toFixed(2)} m²`)
+      : (dos ? 'Escribe la medida de una hoja: la otra sale igual.' : 'Escribe la medida para verla a escala.');
     host.classList.toggle('is-known', !!known);
     // medida fuera de lo que se fabrica: el dibujo se queda en el límite y aquí se pide revisarla
     const warn = fields.querySelector('[data-warn]');
@@ -81,13 +83,15 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     const c = cfgOf();
     const fins = ACABADOS_DE[fam] || [];
     const finRow = fins.length ? `<div class="q-f"><span class="q-f__l" id="va-${uid}">Acabado</span><div class="chips q-fin" role="group" aria-labelledby="va-${uid}">${fins.map((f) => `<button type="button" class="chip chip--sm" data-acabado="${f}" aria-pressed="${c.acabado === f}"><i aria-hidden="true"></i>${ACABADO_NOMBRE[f]}</button>`).join('')}</div></div>` : '';
-    fields.innerHTML = finRow + (fam === 'cds' ? cdsFields(c, uid) : `
+    // vaivén: de una hoja o de dos (cambia el dibujo, la medida que se fabrica y lo que se agrega a la solicitud)
+    const hojasRow = fam === 'vaiven' ? `<div class="q-f"><span class="q-f__l" id="vh-${uid}">Hojas</span><div class="chips" role="group" aria-labelledby="vh-${uid}">${[[1, 'Una'], [2, 'Dos']].map(([n, l]) => `<button type="button" class="chip" data-hojas="${n}" aria-pressed="${c.hojas === n}">${l}</button>`).join('')}</div></div>` : '';
+    fields.innerHTML = finRow + hojasRow + (fam === 'cds' ? cdsFields(c, uid) : `
       <fieldset class="q-f q-dim">
-        <legend class="q-f__l">¿Cuánto mide tu vano?</legend>
+        <legend class="q-f__l">${porHoja(fam, c) ? '¿Cuánto mide cada hoja?' : '¿Cuánto mide tu vano?'}</legend>
         <div class="q-dim__in">
-          <label><span class="sr-only">Ancho del vano, en centímetros</span><input data-k="ancho" inputmode="decimal" autocomplete="off" placeholder="Ancho" value="${c.ancho}"></label>
+          <label><span class="sr-only">Ancho ${porHoja(fam, c) ? 'de cada hoja' : 'del vano'}, en centímetros</span><input data-k="ancho" inputmode="decimal" autocomplete="off" placeholder="Ancho" value="${c.ancho}"></label>
           <span aria-hidden="true">×</span>
-          <label><span class="sr-only">Alto del vano, en centímetros</span><input data-k="alto" inputmode="decimal" autocomplete="off" placeholder="Alto" value="${c.alto}"></label>
+          <label><span class="sr-only">Alto ${porHoja(fam, c) ? 'de cada hoja' : 'del vano'}, en centímetros</span><input data-k="alto" inputmode="decimal" autocomplete="off" placeholder="Alto" value="${c.alto}"></label>
           <span class="q-dim__u">cm</span>
         </div>
         <p class="q-warn t-small" data-warn role="status" hidden></p>
@@ -96,6 +100,11 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     fields.querySelectorAll('[data-acabado]').forEach((b) => { b.onclick = () => {
       fields.querySelectorAll('[data-acabado]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       vano.set({ acabado: b.dataset.acabado }, uid); draw();
+    }; });
+    fields.querySelectorAll('[data-hojas]').forEach((b) => { b.onclick = () => {
+      fields.querySelectorAll('[data-hojas]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      vano.set({ hojas: +b.dataset.hojas }, uid); renderFields();
+      fields.querySelector(`[data-hojas="${b.dataset.hojas}"]`)?.focus();
     }; });
     fields.querySelectorAll('input[data-k]').forEach((f) => {
       f.oninput = () => { const v = toCm(f.value); if (v >= 30) draw({ ...cfgOf(), [f.dataset.k]: v }); };
@@ -135,6 +144,8 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     const v = vano.get();
     if (fam !== 'cds') {
       fields.querySelectorAll('input[data-k]').forEach((i) => { const want = String(v[i.dataset.k] || ''); if (i !== document.activeElement && i.value !== want) i.value = want; });
+      const h = cfgOf().hojas, shown = fields.querySelector('[data-hojas][aria-pressed=true]');
+      if (shown && +shown.dataset.hojas !== h) { renderFields(); return; }       // las hojas cambiaron en la puerta 3D
       draw();
     } else { cdsSync(fields, cfgOf()); draw(); }                       // CDS: los botones se ponen al día sin rehacerse
   });

@@ -1,7 +1,7 @@
 // Fase 11 · Vista previa en vivo: la puerta dibujada de frente, a escala, con su acabado, su medida y sus opciones,
 // junto a una persona de 1.70 m. Cambia al instante mientras el cliente configura (Inicio, Cotizar). Es un dibujo
 // ligero (SVG, sin descargas); el 3D a la medida se abre con «Mírala en 3D».
-import { CDS_MOD, clampMedida } from './medida.js';
+import { CDS_MOD, clampMedida, porHoja } from './medida.js';
 
 const IN = 2.54;
 let uid = 0;
@@ -39,7 +39,10 @@ export function doorArt(fam, c = {}) {
   // Fase 14G · una medida fuera de lo que se fabrica (790 en vez de 190) se dibuja en el límite más cercano, sin deformar
   // la puerta; el aviso va junto a los campos (medida.js, avisoMedida) y las cotas dicen lo que se dibujó
   const cm = known && !cds ? clampMedida(fam, c) : null;
-  const W = cds ? (c.ancho || 26) * IN : (cm ? cm.w : tw), H = cds ? (c.alto || 73) * IN : (cm ? cm.h : th);
+  // vaivén: la medida escrita es la de una hoja (Fase 17); con dos hojas la puerta mide el doble de ancho
+  const hojas = fam === 'vaiven' ? (porHoja(fam, c) ? 2 : 1) : 1;
+  const LW = cds ? 0 : (cm ? cm.w : (fam === 'vaiven' ? tw / 2 : tw));               // ancho de una hoja
+  const W = cds ? (c.ancho || 26) * IN : LW * hojas, H = cds ? (c.alto || 73) * IN : (cm ? cm.h : th);
   const n = cds ? (c.puertas || 3) : 1, FR = cds ? 6 : 8;           // marco (cm)
   const setW = cds ? n * W + 2 * FR : W + 2 * FR, rail = fam === 'corrediza' ? W + 10 : 0;
   const left = c.mano === 'izquierda';
@@ -95,7 +98,7 @@ export function doorArt(fam, c = {}) {
     const frameFill = fam === 'vaiven' ? `url(#${id}al)` : (c.acabado === 'stainless' ? `url(#${id}s)` : `url(#${id}w)`);
     s.push(`<rect class="dp-shadow" x="${fx + 3}" y="${ft + 4}" width="${fw}" height="${G - ft - 4}"/>`);
     s.push(`<rect x="${fx}" y="${ft}" width="${fw}" height="${G - ft}" fill="${frameFill}" stroke="#aab2b7" stroke-width=".6"/>`);
-    const hojas = fam === 'vaiven' ? (c.hojas === 1 ? 1 : 2) : 1, lw = W / hojas;
+    const lw = W / hojas;
     for (let i = 0; i < hojas; i++) {
       const x = dx + X(FR + i * lw), w = X(lw), y = top, h = X(H) - 1;
       // perfil perimetral de aluminio y cara con el acabado
@@ -123,17 +126,22 @@ export function doorArt(fam, c = {}) {
       }
     }
   }
-  // cotas: ancho abajo, alto a la derecha
-  const cx0 = cds ? dx + X(FR) : dx + (fam === 'corrediza' ? 0 : X(FR)), cx1 = cx0 + X(cds ? W : W), cy = G + 16;
-  const wl = cds ? `${c.ancho || 26}"` : known ? `${W} cm` : 'ancho ?';
+  // cotas: ancho abajo (en la vaivén de dos hojas, una cota por hoja: la medida y «igual»), alto a la derecha
+  const cx0 = cds ? dx + X(FR) : dx + (fam === 'corrediza' ? 0 : X(FR)), cx1 = cx0 + X(cds || hojas === 1 ? W : LW), cy = G + 16;
+  const wl = cds ? `${c.ancho || 26}"` : known ? `${hojas === 2 ? LW : W} cm` : 'ancho ?';
   const hl = cds ? `${c.alto || 73}"` : known ? `${H} cm` : 'alto ?';
   s.push(`<g class="dp-c"><line x1="${cx0}" x2="${cx1}" y1="${cy}" y2="${cy}"/><line x1="${cx0}" x2="${cx0}" y1="${cy - 5}" y2="${cy + 5}"/><line x1="${cx1}" x2="${cx1}" y1="${cy - 5}" y2="${cy + 5}"/></g>`);
   s.push(`<text class="dp-t${known ? '' : ' is-q'}" x="${(cx0 + cx1) / 2}" y="${cy + 15}" text-anchor="middle">${wl}${cds && n > 1 ? ' c/u' : ''}</text>`);
+  if (hojas === 2) {
+    const c2 = cx1 + X(LW);
+    s.push(`<g class="dp-c"><line x1="${cx1}" x2="${c2}" y1="${cy}" y2="${cy}"/><line x1="${c2}" x2="${c2}" y1="${cy - 5}" y2="${cy + 5}"/></g>`);
+    s.push(`<text class="dp-t is-q" x="${(cx1 + c2) / 2}" y="${cy + 15}" text-anchor="middle">igual</text>`);
+  }
   const vx = Math.min(VW - 22, (fam === 'corrediza' && !left ? dx + X(W + rail) + 4 : dx + X(setW)) + 12);
   s.push(`<g class="dp-c"><line x1="${vx}" x2="${vx}" y1="${top}" y2="${G}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${top}" y2="${top}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${G}" y2="${G}"/></g>`);
   s.push(`<text class="dp-t${known ? '' : ' is-q'}" transform="translate(${vx + 12} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
   const nom = { abatible: 'Puerta abatible', corrediza: 'Puerta corrediza', vaiven: 'Puerta vaivén', cds: 'Juego CDS Legacy' }[fam];
   const label = cds ? `${nom} ${CDS_MOD[c.modelo] || ''}: ${n} puertas de ${c.ancho || 26} por ${c.alto || 73} pulgadas${c.acabado === 'cromo' ? ', acabado cromo' : ''}, junto a una persona de 1.70 m`
-    : `${nom}${c.acabado ? `, ${ACABADO_NOMBRE[c.acabado].toLowerCase()}` : ''}${known ? `, de ${W} por ${H} centímetros` : ', medida por definir'}, junto a una persona de 1.70 m`;
+    : `${nom}${c.acabado ? `, ${ACABADO_NOMBRE[c.acabado].toLowerCase()}` : ''}${known ? (hojas === 2 ? `, de dos hojas iguales de ${LW} por ${H} centímetros cada una` : `, de ${W} por ${H} centímetros`) : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="dprev" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;
 }

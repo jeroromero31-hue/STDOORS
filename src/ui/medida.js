@@ -13,20 +13,23 @@ const IN = 2.54;
 // Fase 14G · medidas que se dibujan y se ven con la cámara (cm). Una medida fuera de esto casi siempre está mal escrita
 // (790 en vez de 190): se avisa y el dibujo y la cámara la muestran en el límite más cercano, sin deformar la puerta.
 export const RANGO = { abatible: { w: [70, 180], h: [180, 300] }, corrediza: { w: [100, 400], h: [200, 450] }, vaiven: { w: [140, 320], h: [200, 350] }, vaiven1: { w: [70, 160], h: [200, 350] } };
-export const rangoOf = (fam, hojas) => (fam === 'vaiven' && +hojas === 1 ? RANGO.vaiven1 : RANGO[fam]);
-const NOMBRE = { abatible: 'abatible', corrediza: 'corrediza', vaiven: 'vaivén' };
+// Fase 17 · vaivén de dos hojas: se escribe la medida de UNA hoja y la otra sale igual, en espejo (así lo pide ST: dar
+// el vano completo de las dos es impreciso). En la vaivén, ancho × alto es siempre lo de una hoja: 70 a 160 cm de ancho.
+export const porHoja = (fam, c) => fam === 'vaiven' && +(c && c.hojas) === 2;
+export const rangoOf = (fam) => (fam === 'vaiven' ? RANGO.vaiven1 : RANGO[fam]);
+const NOMBRE = { abatible: 'una puerta abatible', corrediza: 'una puerta corrediza', vaiven: 'una puerta vaivén' };
 export const clampMedida = (fam, c) => {
-  const R = rangoOf(fam, c.hojas); if (!R) return { w: +c.ancho, h: +c.alto };
+  const R = rangoOf(fam); if (!R) return { w: +c.ancho, h: +c.alto };
   const cl = (v, [a, b]) => Math.min(b, Math.max(a, v));
   return { w: cl(+c.ancho, R.w), h: cl(+c.alto, R.h) };
 };
 export function avisoMedida(fam, c) {
-  const R = rangoOf(fam, c.hojas); if (!R || !(+c.ancho > 0) || !(+c.alto > 0) || c.sinMedida) return '';
-  const p = [];
+  const R = rangoOf(fam); if (!R || !(+c.ancho > 0) || !(+c.alto > 0) || c.sinMedida) return '';
+  const p = [], que = porHoja(fam, c) ? 'cada hoja de una vaivén' : NOMBRE[fam];
   [['ancho', 'de ancho', R.w], ['alto', 'de alto', R.h]].forEach(([k, de, [a, b]]) => {
     const v = +c[k];
-    if (v > b) p.push(`${v} cm ${de} es mucho para una puerta ${NOMBRE[fam]}; el dibujo la muestra de ${b} cm`);
-    else if (v < a) p.push(`${v} cm ${de} es poco para una puerta ${NOMBRE[fam]}; el dibujo la muestra de ${a} cm`);
+    if (v > b) p.push(`${v} cm ${de} es mucho para ${que}; el dibujo la muestra de ${b} cm`);
+    else if (v < a) p.push(`${v} cm ${de} es poco para ${que}; el dibujo la muestra de ${a} cm`);
   });
   return p.length ? `${p.join('. ')}. Revisa que la medida esté bien escrita.` : '';
 }
@@ -89,9 +92,11 @@ export function describe(fam, c) {
   if (fam === 'cds') { c = cdsFix(c); return `${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}" (${cmOf(c.ancho)} × ${cmOf(c.alto)} cm cada una), modelo ${CDS_MOD[c.modelo]}, acabado ${CDS_ACABADO[c.acabado].toLowerCase()}${CDS_PEDIDO[c.acabado] ? ' (bajo pedido)' : ''}`; }
   const parts = [];
   if (c.acabado && ACABADO[c.acabado]) parts.push(`acabado ${ACABADO[c.acabado]}`);
-  if (c.sinMedida || !c.ancho || !c.alto) parts.push(c.sinMedida ? 'medida del vano por tomar en visita' : 'medida del vano por confirmar');
+  const dos = porHoja(fam, c);
+  if (dos) parts.push(c.sinMedida || !c.ancho || !c.alto ? `dos hojas iguales, medida ${c.sinMedida ? 'por tomar en visita' : 'por confirmar'}` : `dos hojas iguales de ${c.ancho} × ${c.alto} cm cada una (${m2(2 * c.ancho, c.alto)} m² en total)`);
+  else if (c.sinMedida || !c.ancho || !c.alto) parts.push(c.sinMedida ? 'medida del vano por tomar en visita' : 'medida del vano por confirmar');
   else parts.push(`vano de ${c.ancho} × ${c.alto} cm (${m2(c.ancho, c.alto)} m²)`);
-  if (fam === 'vaiven') parts.push(c.hojas === 1 ? 'una hoja' : 'dos hojas');
+  if (fam === 'vaiven' && !dos) parts.push('una hoja');
   else parts.push(c.uso === 'congelacion' ? 'congelación' : 'refrigeración');
   if (fam === 'abatible') parts.push(`bisagras a la ${c.mano}`);
   if (fam === 'corrediza') parts.push(`abre corriendo hacia la ${c.mano}`);
@@ -103,8 +108,8 @@ const VW = 360, VH = 230, G = 188;   // ancho y alto del dibujo; línea del piso
 export function plano(fam, c) {
   const cds = fam === 'cds';
   const known = cds || (c.ancho && c.alto && !c.sinMedida);
-  const W = cds ? c.ancho * IN : (known ? +c.ancho : 100), H = cds ? c.alto * IN : (known ? +c.alto : 210);
-  const n = cds ? c.puertas : (fam === 'vaiven' ? c.hojas : 1), FR = cds ? 5 : 0;
+  const n = cds ? c.puertas : (porHoja(fam, c) ? 2 : 1), FR = cds ? 5 : 0;
+  const W = cds ? c.ancho * IN : (known ? +c.ancho * n : 100), H = cds ? c.alto * IN : (known ? +c.alto : 210);
   const setW = cds ? n * W + 2 * FR : W, rail = fam === 'corrediza' ? W + 12 : 0;
   const left = fam === 'corrediza' && c.mano === 'izquierda';
   const PERSON = 75;                           // persona (45 cm) más 30 cm de aire
@@ -160,7 +165,7 @@ export function plano(fam, c) {
   }
   // cotas: ancho abajo, alto a la derecha
   const dw = cds ? W : W, cx0 = cds ? dx + X(FR) : dx, cx1 = cx0 + X(dw), cy = G + 16;
-  const wl = cds ? `${c.ancho}"` : known ? `${c.ancho} cm` : 'ancho ?';
+  const wl = cds ? `${c.ancho}"` : known ? (n === 2 && !cds ? `2 × ${c.ancho} cm` : `${c.ancho} cm`) : 'ancho ?';
   const hl = cds ? `${c.alto}"` : known ? `${c.alto} cm` : 'alto ?';
   s.push(`<g class="pl-c"><line x1="${cx0}" x2="${cx1}" y1="${cy}" y2="${cy}"/><line x1="${cx0}" x2="${cx0}" y1="${cy - 5}" y2="${cy + 5}"/><line x1="${cx1}" x2="${cx1}" y1="${cy - 5}" y2="${cy + 5}"/></g>`);
   s.push(`<text class="pl-t${known ? '' : ' is-q'}" x="${(cx0 + cx1) / 2}" y="${cy + 15}" text-anchor="middle">${wl}</text>`);
@@ -168,6 +173,6 @@ export function plano(fam, c) {
   s.push(`<g class="pl-c"><line x1="${vx}" x2="${vx}" y1="${top}" y2="${G}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${top}" y2="${top}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${G}" y2="${G}"/></g>`);
   s.push(`<text class="pl-t${known ? '' : ' is-q'}" transform="translate(${vx + 13} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
   const label = cds ? `Plano: juego de ${n} puertas CDS de ${c.ancho} por ${c.alto} pulgadas, junto a una persona de 1.70 m`
-    : `Plano: ${FAM_NAME[fam].toLowerCase()}${known ? ` de ${c.ancho} por ${c.alto} centímetros` : ', medida por definir'}, junto a una persona de 1.70 m`;
+    : `Plano: ${FAM_NAME[fam].toLowerCase()}${known ? (porHoja(fam, c) ? ` de dos hojas iguales de ${c.ancho} por ${c.alto} centímetros cada una` : ` de ${c.ancho} por ${c.alto} centímetros`) : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="plano" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;
 }
