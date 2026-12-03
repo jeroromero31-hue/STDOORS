@@ -8,7 +8,9 @@
 import leads from '../data/leads.json';
 import { adContext } from './track.js';
 
-export const ENDPOINT = (import.meta.env.VITE_LEADS_ENDPOINT || leads.endpoint || '').trim() || null;
+// VITE_LEADS_ENDPOINT=off (pruebas): sin base de datos aunque leads.json tenga la URL, para no mandar filas de prueba
+const ENV = (import.meta.env.VITE_LEADS_ENDPOINT || '').trim();
+export const ENDPOINT = ENV === 'off' ? null : (ENV || leads.endpoint || '').trim() || null;
 export const AVISO_VERSION = leads.aviso_version;
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // sin 0/O ni 1/I: se dicta por teléfono sin confusiones
