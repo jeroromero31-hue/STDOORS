@@ -11,6 +11,12 @@ Cada solicitud llega en tiempo real a la hoja «ST Doors · Cotizaciones» y man
 - Guarda el gclid y la campaña de cada solicitud: con la columna «Estado» en «Ganada» se pueden subir las ventas a
   Google Ads como conversiones sin conexión.
 
+## Estado
+Instalada el 2 de diciembre de 2026 en la cuenta de Google de ST (la misma de Google Ads): proyecto de Apps Script
+«ST Doors · Cotizaciones del sitio», hoja «ST Doors · Cotizaciones», app web en la versión 2. La URL `/exec` ya está
+en `src/data/leads.json` y el sitio publicado manda ahí cada solicitud (probado con el folio ST-261202-745N).
+Para pruebas locales sin tocar la hoja real: `VITE_LEADS_ENDPOINT=off`.
+
 ## Instalación (una vez, ~5 minutos, en computadora, con la cuenta de Google de ST)
 1. Abrir https://script.google.com → «Nuevo proyecto». Borrar lo que trae y pegar `scripts/leads-apps-script.gs`.
 2. Arriba elegir la función `instalar` → «Ejecutar». Aceptar los permisos (hojas de cálculo y enviar correo).

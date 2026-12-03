@@ -97,6 +97,10 @@ function doPost(e) {
       return limpio(d[k]);
     });
     sh.appendRow(row);
+    // una línea por solicitud (el mensaje completo trae saltos de línea): se lee completo al abrir la celda
+    const r = sh.getLastRow();
+    sh.getRange(r, 1, 1, COLS.length).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP).setVerticalAlignment('top');
+    sh.setRowHeightsForced(r, 1, 24);
     cache.put('f:' + folio, '1', 21600);
     if (n <= 5) avisar(d, folio, sh.getParent().getUrl());
   } finally { lock.releaseLock(); }
