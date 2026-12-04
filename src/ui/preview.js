@@ -115,14 +115,14 @@ export function doorArt(fam, c = {}) {
         const hx = hingeR ? x + w : x;
         [0.1, 0.84].forEach((t) => s.push(`<rect x="${hx - X(3)}" y="${y + X(H) * t}" width="${X(6)}" height="${X(17)}" rx="${X(1.5)}" fill="#a3a8ab" stroke="#7d8488" stroke-width=".5"/>`));
       } else {
-        // vaivén: ventanilla ovalada, bumper y placa de pateo
+        // vaivén: ventanilla ovalada y bumper abajo, de su medida (150, 500 o 1000 mm), como en la instalación real
         const ow = Math.min(w * 0.34, X(28)), oh = X(H) * 0.27;
         s.push(`<rect x="${x + w / 2 - ow / 2}" y="${y + X(H) * 0.14}" width="${ow}" height="${oh}" rx="${ow / 2}" fill="url(#${id}gl)" stroke="#1d1f21" stroke-width="${Math.max(1.4, X(3))}"/>`);
-        const bt = { 150: 15, 500: 50, 1000: 100 }[c.bumper] || 15;
-        s.push(`<rect x="${x + p}" y="${G - X(H) * 0.45}" width="${w - 2 * p}" height="${Math.max(2, X(bt * 0.25 + 6))}" fill="#141516"/>`);
-        s.push(face(id, 's', x + p, G - X(28), w - 2 * p, X(28) - p));
+        const bh = Math.min(X(H) * 0.45, Math.max(2, X(({ 150: 15, 500: 50, 1000: 100 }[c.bumper] || 15))));
+        s.push(`<rect x="${x + p}" y="${G - p - bh}" width="${w - 2 * p}" height="${bh}" fill="#141516"/>`);
         const hx = i === 0 ? x : x + w;
-        [0.12, 0.84].forEach((t) => s.push(`<rect x="${hx - X(2.5)}" y="${y + X(H) * t}" width="${X(5)}" height="${X(14)}" rx="${X(1)}" fill="#3a3d40"/>`));
+        // bisagras de abrazadera, grises: arriba a 16 cm del canto de la hoja y abajo a 22–38 cm del piso
+        [y + X(16), G - X(38)].forEach((by) => s.push(`<rect x="${hx - X(2.5)}" y="${by}" width="${X(5)}" height="${X(16)}" rx="${X(1)}" fill="#8f9397" stroke="#6f7478" stroke-width=".5"/>`));
       }
     }
   }

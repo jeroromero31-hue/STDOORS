@@ -899,3 +899,16 @@ el video que toca a cada pantalla).
   tornillos de cabeza plana, base con ala, ajuste con espárragos roscados, nudillos de canto redondeado, bloque del poste
   y contraplaca con ocho tornillos). Se quitan los tornillos del original que quedaban sobre la placa.
 - Abatible: el liberador interior ×1.4 (la bisagra de la abatible no cambia).
+
+### Fase 18 · tercera vuelta (3 dic 2026, noche) · vaivén
+- Bisagra de abrazadera (pieza 02): la hoja entra en el hueco de la bisagra, con una placa en cada cara unidas por el
+  lomo que abraza el canto. Los nudillos y su perno van al centro del grueso de la hoja, entre el canto y el poste, y la
+  hoja gira sobre ese perno (`VAIVEN.axis = { toJamb: 0.008, depth: 0 }`; antes dos ejes a 78 mm de cada cara, que
+  dejaban la bisagra fuera de la hoja). Bloque angosto en el poste, con ceja atornillada. El empaque lateral se corta
+  donde van las bisagras. La bisagra de abajo baja a 22.5–38.5 cm del piso, como en la foto de la instalación real.
+- Bumper abajo, desde el perfil inferior de la hoja, como en la foto: el de 150 queda debajo de la bisagra y el de 500 y
+  el de 1000 la pasan con su corte (como las piezas 07 y 08). Se arma con piezas que solo se escalan: al cambiar de medida
+  ya no se rehace la geometría en cada cuadro (se trababa). Se quita la placa inferior (no aparece en la foto) y sus
+  tornillos; también el dibujo del cotizador pone el bumper abajo, de su medida.
+- Con la hoja abierta al máximo (63°) nada rígido entra en el poste más de 2 mm; el empaque, que es de hule, sí se recarga.
+- Modelo de «En tu espacio» de la vaivén exportado de nuevo (0.68 MB, 116 mallas).
