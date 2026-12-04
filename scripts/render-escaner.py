@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'img', 'inicio', 'escaner')
 SIZES = {'ancho': (1200, 1000), 'alto': (900, 1200)}
 PUERTAS = [('abatible', 'Puerta abatible', '/industriales/abatible/'), ('corrediza', 'Puerta corrediza', '/industriales/corrediza/'),
-           ('vaiven', 'Puerta vaivén', '/industriales/vaiven/'), ('cds', 'Puertas CDS Legacy', '/cds/')]
+           ('vaiven', 'Puerta vaivén', '/industriales/vaiven/'), ('cds', 'Puertas Reach In', '/cds/')]
 
 async def main(base, solo=None):
     os.makedirs(OUT, exist_ok=True)

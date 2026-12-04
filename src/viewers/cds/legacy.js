@@ -9,6 +9,7 @@ import {
   MeshBasicMaterial as Fn, CanvasTexture as ni, Color as Lt, Vector2 as it, Vector3 as R, Matrix4 as Zt, Quaternion as Le, Euler as $e,
   Plane as Ye, Raycaster as Mr, PointLight as ki, CatmullRomCurve3 as us, MathUtils as Ue,
   SRGBColorSpace as Be, DoubleSide as Te, RepeatWrapping as Li, DynamicDrawUsage as Wc,
+  ExtrudeGeometry as MiterExtrude, Shape as MiterShape,
 } from 'three';
 
 let hl = 4;   // anisotropía de las texturas de lienzo
@@ -651,7 +652,16 @@ function yh(i, t) {
    let Dt = new At(et, Pt);
    return Dt.position.set(zt, Bt, C), Dt.castShadow = kt, Dt.receiveShadow = !0, Dt.userData.doorIndex = i.index, e.add(Dt), f.push(Dt), Re && g.push(Dt), Dt
   },
-  m = [x(xs(s, d, n, .004), t.blackAlu, l + s / 2, c + d / 2, 0), x(xs(s, d, n, .004), t.blackAlu, a - s / 2, c + d / 2, 0), x(xs(h - 2 * s + .002, r, n, .004), t.blackAlu, (l + a) / 2, u - r / 2, 0), x(xs(h - 2 * s + .002, o, n, .004), t.blackAlu, (l + a) / 2, c + o / 2, 0)],
+  // [sitio] Fase 18 · esquinas de la hoja cortadas a 45° (inglete), como el perfil real (pedido de ST, 4 dic): cada
+  // larguero y travesaño es una pieza con las puntas cortadas desde la esquina de afuera; donde el travesaño es más alto
+  // que el larguero, la junta sigue recta. El chaflán de 1.5 mm de cada pieza marca la junta. Antes: piezas a tope.
+  miter = (pts) => {
+   let sh = new MiterShape;
+   sh.moveTo(pts[0][0], pts[0][1]), pts.slice(1).forEach(([px, py]) => sh.lineTo(px, py)), sh.closePath();
+   let bt = .0015;
+   return new MiterExtrude(sh, { depth: n - 2 * bt, bevelEnabled: !0, bevelThickness: bt, bevelSize: bt, bevelOffset: -bt, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -(n - 2 * bt) / 2)
+  },
+  m = [x(miter([[l, c], [l + s, c + s], [l + s, u - s], [l, u]]), t.blackAlu, 0, 0, 0), x(miter([[a, c], [a, u], [a - s, u - s], [a - s, c + s]]), t.blackAlu, 0, 0, 0), x(miter([[l, u], [l + s, u - s], [l + s, u - r], [a - s, u - r], [a - s, u - s], [a, u]]), t.blackAlu, 0, 0, 0), x(miter([[l, c], [a, c], [a - s, c + s], [a - s, c + o], [l + s, c + o], [l + s, c + s]]), t.blackAlu, 0, 0, 0)],
   p = l + s,
   b = a - s,
   M = c + o,

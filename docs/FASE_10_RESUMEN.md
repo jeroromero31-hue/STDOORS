@@ -923,3 +923,16 @@ el video que toca a cada pantalla).
   Así nada entra en el poste al abrir. El empaque lateral se corta completo (con sus alas) en las bisagras.
 - Inicio: se dibujaron de nuevo la vaivén de la entrada (scripts/build-umbral.py; también la fila) y la del pasillo
   (scripts/build-pasillo.py --solo vaiven y build-pasillo-html.py). Modelo de «En tu espacio» exportado de nuevo.
+
+### Fase 18 · cuarta vuelta, afinado (4 dic 2026)
+- Vaivén · bisagra: nudillos de canto redondeado como la pieza 02 (los de la hoja giran con ella), placa de 7.5 mm que
+  queda 1 mm sobre el bumper, tornillos de cabeza redonda plateada como en la foto y gris más oscuro
+  (`VAIVEN.axis.depth = 0.0295`).
+- Vaivén · bumper: nariz más redonda en el canto de en medio (llega a 5 mm del centro) y el corte de la bisagra de abajo
+  sigue el canto curvo de su placa con 3 mm de holgura, como en la instalación.
+- Reach In: las esquinas de cada hoja van cortadas a 45° (inglete) en lugar de a tope (`src/viewers/cds/legacy.js`, yh).
+- Reach In · calca: la que mandó ST: primero CDS (con «Commercial Display Systems»), una línea clara y después ST en azul
+  #045B8E con «COLD STORAGE DOORS» (`public/img/marca/st-cold-storage.png`, del logo blanco de 05_IDENTIDAD_ST), con
+  borde negro. La etiqueta junto al título de la página también va CDS primero.
+- Inicio: vaivén de la entrada, la fila, el pasillo (vaivén y Reach In) y el escáner (vaivén y Reach In) dibujados de
+  nuevo; modelos de «En tu espacio» de vaivén y Reach In exportados de nuevo.

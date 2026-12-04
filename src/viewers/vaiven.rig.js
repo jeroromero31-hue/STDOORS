@@ -7,10 +7,10 @@ export const VAIVEN = {
   hingeX: 1.145,        // ejes de giro: hoja izquierda en −x, derecha en +x
   openAngle: 1.10,      // apertura del original con «Abrir ambas» (rad) ≈ 63°
   // Fase 18 · ejes de la bisagra de abrazadera de doble acción (pieza 02 y foto de la instalación): una columna de nudillos
-  // por cara, al ras del frente de la placa (27.5 mm del centro de la hoja) y 10.5 mm hacia el poste desde el canto del
+  // por cara, al ras del frente de la placa (29.5 mm del centro de la hoja) y 10.5 mm hacia el poste desde el canto del
   // original. La hoja gira sobre la columna del lado hacia el que abre; así no entra en el poste. (Fase 3C-2: los ejes
   // iban a 78 mm de cada cara, con la bisagra fuera de la hoja; 3.ª vuelta: un solo eje al centro.)
-  axis: { toJamb: 0.0105, depth: 0.0275 },
+  axis: { toJamb: 0.0105, depth: 0.0295 },
   // Marco: el original es 59 mm más angosto que las dos hojas con su empaque. Cada poste se separa 31.5 mm y el
   // cabezal sube 6.5 mm (holgura de 2 y 3 mm). El frente del marco se pega al cuerpo (había 5.5 mm de separación).
   frame: { shift: 0.0315, lift: 0.0065, plate: 0.0055 },
