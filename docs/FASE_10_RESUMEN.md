@@ -936,3 +936,7 @@ el video que toca a cada pantalla).
   borde negro. La etiqueta junto al título de la página también va CDS primero.
 - Inicio: vaivén de la entrada, la fila, el pasillo (vaivén y Reach In) y el escáner (vaivén y Reach In) dibujados de
   nuevo; modelos de «En tu espacio» de vaivén y Reach In exportados de nuevo.
+- Video de las Reach In del Inicio dibujado de nuevo (calca CDS · ST, esquinas a 45°, Kwik Level por dentro). El
+  formato «grande» salió esta vez de los cuadros de «ancho» al doble con un enfoque leve (dibujarlo a 2560 × 1600 tarda
+  más de una hora aquí); para la versión nítida: `python3 scripts/render-cds-video.py --solo grande` con los cuadros de
+  /tmp/st-cds-video/grande borrados.
