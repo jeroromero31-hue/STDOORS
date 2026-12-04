@@ -912,3 +912,14 @@ el video que toca a cada pantalla).
   tornillos; también el dibujo del cotizador pone el bumper abajo, de su medida.
 - Con la hoja abierta al máximo (63°) nada rígido entra en el poste más de 2 mm; el empaque, que es de hule, sí se recarga.
 - Modelo de «En tu espacio» de la vaivén exportado de nuevo (0.68 MB, 116 mallas).
+
+### Fase 18 · cuarta vuelta (4 dic 2026) · vaivén
+- Bumper: lámina flexible, no plana. Se atornilla solo en el canto de la bisagra (una columna de tornillos, también
+  arriba y abajo del corte) y se va separando de la hoja hacia en medio (4 cm en el canto de en medio) hasta su nariz
+  redonda, que abraza el canto de una cara a la otra, como en la foto de la instalación. Plástico con brillo suave.
+- Bisagra como en la foto: de frente, placa gris con el canto libre en curva (esquinas abiertas) y cuatro tornillos, y
+  junto a ella la columna de nudillos al ras, con sus rendijas. Doble acción: una columna por cara con su perno; la hoja
+  gira sobre la del lado hacia el que abre y la otra la acompaña (`VAIVEN.axis = { toJamb: 0.0105, depth: 0.0275 }`).
+  Así nada entra en el poste al abrir. El empaque lateral se corta completo (con sus alas) en las bisagras.
+- Inicio: se dibujaron de nuevo la vaivén de la entrada (scripts/build-umbral.py; también la fila) y la del pasillo
+  (scripts/build-pasillo.py --solo vaiven y build-pasillo-html.py). Modelo de «En tu espacio» exportado de nuevo.
