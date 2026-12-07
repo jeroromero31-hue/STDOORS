@@ -987,3 +987,18 @@ el video que toca a cada pantalla).
   (vchk2) y las gazas del bumper siguen separadas.
 - Texto del paso «Bisagra» de la página de la vaivén al día. Inicio (entrada, fila, pasillo, escáner, foto de la puerta)
   y «En tu espacio» de la vaivén dibujados de nuevo.
+
+### Fase 18 · octava vuelta (7 dic 2026) · la bisagra de la vaivén con sus dientes
+- ST: «le faltan los dientes». Cerrada, de frente, la bisagra es una fila de dientes que se alternan (IMG_1025–1028):
+  ceja de la hoja · eslabón del poste · diente de la hoja · eslabón de en medio (dos tornillos y un barreno) · diente ·
+  eslabón de abajo (pasador chico) · ceja. Los eslabones salen de la base y llegan hasta la caja de la hoja; los dientes de
+  la hoja salen de la caja y tapan de frente su nudillo y el perno; junto a cada diente queda el hueco oscuro con el
+  tornillo de la base (cojines hundidos, `PZK`).
+- Cada diente es una C abierta hacia el poste con su resorte adentro; de la C sale un brazo hasta el nudillo.
+- El perno va del lado del frente (`VAIVEN.axis.depth = 0.031`, 7.5 mm detrás del frente de la placa). Hacia el frente
+  la hoja gira sobre el perno. Hacia atrás gira sobre el eje de atrás; base, eslabones, perno y nudillos se quedan y los
+  brazos se estiran hasta su diente (en la bisagra real se deslizan contra el resorte; con las medidas de este marco la
+  hoja no puede girar sobre el perno hacia atrás sin entrar en el poste). Entreabierta se ven el nudillo y el perno;
+  abierta, las C con su resorte y los brazos, como en IMG_1021.
+- Sin choques con el poste (vchk2), gazas del bumper separadas (vloop) y pruebas de la página bien. Inicio y «En tu
+  espacio» de la vaivén dibujados de nuevo; texto del paso «Bisagra» al día.

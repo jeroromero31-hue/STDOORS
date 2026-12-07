@@ -343,15 +343,19 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
     });
     return true;
   };
-  // ---------- Fase 18 · bisagra de doble acción de la vaivén, como en las fotos y videos de ST (7 dic, 7.ª vuelta) ----------
-  // En la hoja: una caja que abraza el canto, con una placa en cada cara (más alta del lado de la bisagra y más angosta
-  // hacia su canto libre, en curva hacia dentro): al frente tornillos de cruz y atrás tuercas hexagonales (son pasantes). La cara de la caja que mira al poste tiene dos ventanas con su resorte; de cada una sale un brazo que
-  // termina en un nudillo sobre el perno de acero. Arriba y abajo, la caja lleva una ceja en C.
-  // En el poste: una base atornillada (tres tornillos a la vista con la hoja abierta) y, sobre ella, tres eslabones
-  // (arriba, en medio con dos tornillos y un barreno, abajo) que cargan el perno; los nudillos de la hoja van entre ellos.
-  // Doble acción (VAIVEN.axis): el perno va del lado de atrás. Hacia atrás la hoja gira sobre el perno y los eslabones se
-  // quedan con la base, como en el video IMG_1021 (visto desde la cara de los tornillos de cruz, la hoja se aleja); hacia
-  // el frente giran también los eslabones con el perno, sobre el eje de la base, y se separan de ella.
+  // ---------- Fase 18 · bisagra de doble acción de la vaivén, como en las fotos y videos de ST (7 dic, 8.ª vuelta) ----------
+  // Cerrada, de frente, es una fila de dientes que se alternan entre la placa y el poste (fotos IMG_1025–1028):
+  //   ceja de la hoja · eslabón del poste · diente de la hoja con su nudillo · eslabón de en medio (dos tornillos y un
+  //   barreno) · diente con nudillo · eslabón de abajo (con su pasador chico) · ceja de la hoja.
+  // Los eslabones salen de la base del poste y llegan hasta la caja de la hoja; los dientes de la hoja salen de la caja y
+  // llegan hasta su nudillo, que va sobre el perno de acero (asoma arriba y abajo). Entre el nudillo y la base se ve el
+  // tornillo de la base, hundido. Cada diente es una C abierta hacia el poste con su resorte adentro; de la C sale un
+  // brazo hasta el nudillo. En la hoja, una caja sobre el canto y una placa en cada cara: al frente tornillos de cruz,
+  // atrás tuercas hexagonales (son pasantes).
+  // Movimiento (VAIVEN.axis): el perno va del lado del frente. Hacia el frente la hoja gira sobre el perno. Hacia atrás
+  // gira sobre el eje de atrás y los brazos, que cuelgan del perno, se estiran hasta su diente (en la bisagra real se
+  // deslizan contra el resorte): así se abre el hueco y se ven las C, los resortes y los brazos, como en el video IMG_1021.
+  // Base, eslabones, perno y nudillos no se mueven.
   let hingeShaped = false;
   const hingeGray = new THREE.MeshStandardMaterial({ name: 'Bisagra gris', color: new THREE.Color('#767a7e'), roughness: 0.6, metalness: 0 });
   const hingeGrayDark = new THREE.MeshStandardMaterial({ name: 'Bisagra gris (sombra)', color: new THREE.Color('#5d6165'), roughness: 0.65, metalness: 0 });
@@ -363,30 +367,44 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
   const domeGeo = (r) => new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.42);
   const crossGeo = [new THREE.BoxGeometry(0.0044, 0.0008, 0.0006), new THREE.BoxGeometry(0.0008, 0.0044, 0.0006)];
   const nutGeo = new THREE.CylinderGeometry(0.0048, 0.0048, 0.0032, 6).rotateX(Math.PI / 2).rotateZ(Math.PI / 6);   // tuerca de 8.3 mm entre caras
-  const springGeo = (() => {                                            // resorte acostado en la ventana: eje en z
-    const turns = 6, L = 0.017, R = 0.0031;
+  const springGeo = (() => {                                            // resorte acostado en la C: eje en z
+    const turns = 7, L = 0.024, R = 0.0029;
     const curve = new THREE.Curve(); curve.getPoint = (t, v = new THREE.Vector3()) => v.set(R * Math.cos(t * turns * 2 * Math.PI), R * Math.sin(t * turns * 2 * Math.PI), (t - 0.5) * L);
-    return new THREE.TubeGeometry(curve, 72, 0.00065, 5, false);
+    return new THREE.TubeGeometry(curve, 84, 0.0006, 5, false);
   })();
+  const armGeo = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0, 0);  // brazo: de 0 a 1 en x; se apunta y se estira cada cuadro
   const plateOutline = plateShape;
   // medidas de la hoja (izquierda; la derecha en espejo): cara del perfil, cara del panel, poste
   const FACE = 0.0315, PANEL = 0.020, JAMB = -0.031;
   const PT = 0.0075, ZF = FACE + PT;                                  // grueso de la placa y su frente (1 mm sobre el bumper)
-  const AX = HINGE.ax, AZ = -VAIVEN.axis.depth;                       // perno: hacia el poste y del lado de atrás
-  // en planta (hoja izquierda): placa desde XA; caja de la hoja de HX0 a HX1, que del lado del perno llega sólo a HZ (el
-  // nudillo va en la esquina); base en el poste de JAMB a BX, con cojines al frente (BP) entre los eslabones donde van
-  // sus tornillos, que miran al frente; eslabones de LX0 a LX1, con el perno 4.5 mm antes de su punta; el frente de los
-  // eslabones al ras del de la placa.
-  const XA = 0.003, HX0 = -0.0085, HX1 = 0.012, HZ = AZ + 0.006, BX = -0.025, BP = -0.0205, LX0 = BX + 0.0005, LX1 = AX + 0.0045, LZ = ZF - 0.0005;
-  const RK = 0.0062, RP = 0.0026;                                     // nudillo y perno
-  // alturas, de arriba abajo (para 160 mm): ceja de la caja, eslabón de arriba, nudillo, eslabón de en medio, nudillo,
-  // eslabón de abajo; el perno asoma arriba y abajo
-  const ROWS = { tab: [0, 0.016], top: [0.018, 0.040], k1: [0.0405, 0.0605], mid: [0.061, 0.085], k2: [0.0855, 0.1055], bot: [0.106, 0.130], tabB: [0.144, 0.160], pin: [0.009, 0.153] };
+  const AX = HINGE.ax, AZ = VAIVEN.axis.depth;                        // perno: 14 mm hacia el poste, 7.5 mm detrás del frente
+  // en planta (hoja izquierda), del poste a la hoja: base de JAMB a BX, con cojines hundidos (hasta BP, frente en PZK) en los
+  // renglones de los nudillos; eslabones de LX0 a LX1 (casi la caja); perno en AX; dientes de la hoja de TX a la caja (HXF);
+  // caja de HXF a HX1; placa desde XA. Los frentes de eslabones y dientes, al ras de la placa (LZ); los dientes llegan
+  // atrás hasta TZ0.
+  const XA = 0.003, HXF = 0.0015, HX1 = 0.012, BX = -0.025, BP = -0.0207, LX0 = BX + 0.0005, LX1 = HXF - 0.0006, TX = AX + 0.007, LZ = ZF - 0.0005, TZ0 = -0.004;
+  // nudillo, perno, paredes de la C; frente de los cojines de la base, hundido (PZK); la ceja de cada diente tapa de frente
+  // el nudillo y el perno hasta KX (cerrada se ve el diente y, junto, el hueco oscuro con el tornillo de la base, como en
+  // IMG_1028; al abrir aparecen el nudillo y el perno, como en IMG_1027)
+  const RK = 0.0058, RP = 0.0026, WALL = 0.003, PZK = 0.019, KX = -0.0195;
+  // alturas, de arriba abajo (para 160 mm, medidas sobre IMG_1027): ceja, eslabón, diente, eslabón de en medio, diente,
+  // eslabón, ceja; el perno asoma 4 mm de cada ceja
+  const ROWS = { tab: [0, 0.020], top: [0.0205, 0.044], k1: [0.0445, 0.0685], mid: [0.069, 0.092], k2: [0.0925, 0.1165], bot: [0.117, 0.1405], tabB: [0.141, 0.160], pin: [0.004, 0.156] };
+  const arms = { left: [], right: [] };                                 // brazos de cada hoja: se apuntan a su diente
+  const aimArms = (side) => {
+    const leaf = slots[side]; leaf.updateMatrix();
+    for (const a of arms[side]) {
+      const p = a.anchor.clone().applyMatrix4(leaf.matrix).sub(a.mesh.parent.position);   // ancla en coordenadas de la base
+      const dx = p.x - a.mesh.position.x, dz = p.z - a.mesh.position.z;
+      a.mesh.rotation.y = Math.atan2(-dz, dx); a.mesh.scale.x = Math.hypot(dx, dz);
+    }
+  };
+  hinges.forEach((h, i) => h.onChange(() => aimArms(i ? 'right' : 'left')));
   const refineHinge = (side, sx, y0, y1) => {
     const H = y1 - y0, yc = (y0 + y1) / 2, f = H / 0.160;
     const row = (k) => { const [a, b] = ROWS[k]; return { hi: y1 - a * f, lo: y1 - b * f, h: (b - a) * f, ym: y1 - ((a + b) / 2) * f }; };
-    const leaf = slots[side], hinge = hinges[side === 'left' ? 0 : 1], links = knuckles[side].back, base = jambPlates[side];
-    // Todas las piezas se juntan al final en una malla por lugar (hoja, eslabones o base) y material: pocas mallas.
+    const leaf = slots[side], hinge = hinges[side === 'left' ? 0 : 1], base = jambPlates[side];
+    // Todas las piezas se juntan al final en una malla por lugar (hoja o poste) y material: pocas mallas.
     const buckets = new Map(), T4 = new THREE.Matrix4();
     const put = (parent, geo, mat, x, y, z, pick, basis = null) => {
       const g = (geo.index ? geo.toNonIndexed() : geo.clone()); if (!g.attributes.normal) g.computeVertexNormals();
@@ -400,23 +418,23 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
       b.geos.push(g); b.pick = b.pick || !!pick; return g;
     };
     const X = (v) => sx * v;                                             // de la hoja izquierda a la de este lado
+    const box = (parent, mat, x0, x1, ya, yb, z0, z1, r, pick) => put(parent, rb(x1 - x0, yb - ya, z1 - z0, r, 1), mat, X((x0 + x1) / 2), (ya + yb) / 2, (z0 + z1) / 2, pick);
     const Y = new THREE.Vector3(0, 1, 0), toward = (a) => new THREE.Quaternion().setFromAxisAngle(Y, a);
     const at = (x, y, z, q) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
     const screwAt = (parent, x, y, z, q, r = 0.0042, pick = false) => {  // q: hacia dónde mira la cabeza
       const B = at(x, y, z, q);
       put(parent, new THREE.CylinderGeometry(r * 1.15, r * 1.15, 0.0004, 14).rotateX(Math.PI / 2), holeMat, 0, 0, 0.0002, pick, B);
       put(parent, domeGeo(r), steelMat, 0, 0, 0.0003, pick, B);        // cabeza redonda plateada con su cruz
-      crossGeo.forEach((cg) => put(parent, cg, holeMat, 0, 0, 0.0003 + r * 0.42 - 0.0001, pick, B));
+      crossGeo.forEach((cg) => put(parent, cg.clone().scale(r / 0.0042, r / 0.0042, 1), holeMat, 0, 0, 0.0003 + r * 0.42 - 0.0001, pick, B));
     };
     const nutAt = (parent, x, y, z, q) => {                              // rondana y tuerca hexagonal, plateadas
       const B = at(x, y, z, q);
       put(parent, new THREE.CylinderGeometry(0.0056, 0.0056, 0.0006, 16).rotateX(Math.PI / 2), steelMat, 0, 0, 0.0003, true, B);
       put(parent, nutGeo, steelMat, 0, 0, 0.0022, true, B);
     };
-    // --- en la hoja: caja sobre el canto (sin la esquina del perno) y placa en cada cara (con su asiento sobre el panel,
-    // 11.5 mm abajo del perfil)
-    put(leaf, rb(HX1 - HX0, H, LZ - HZ, 0.0022, 1), hingeGray, X((HX0 + HX1) / 2), yc, (LZ + HZ) / 2, true);
-    put(leaf, rb(HX1 - 0.0005, H, HZ + LZ + 0.002, 0.0018, 1), hingeGray, X((HX1 + 0.0005) / 2), yc, (HZ - LZ - 0.002) / 2, true);
+    const front = toward(0);
+    // --- en la hoja: caja sobre el canto y placa en cada cara (con su asiento sobre el panel, 11.5 mm abajo del perfil)
+    box(leaf, hingeGray, HXF, HX1, y0, y1, -LZ, LZ, 0.0018, true);
     const plate = new THREE.ExtrudeGeometry(plateOutline(XA, HINGE.xf - 0.001, y0 + 0.001, y1 - 0.001, HINGE.cut, HINGE.fl, HINGE.r), { depth: PT - 0.002, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 2, curveSegments: 20 });
     const seat = new THREE.ExtrudeGeometry(plateOutline(0.036, HINGE.xf - 0.005, y0 + 0.003, y1 - 0.003, HINGE.cut - 0.002, HINGE.fl + 0.002, HINGE.r - 0.002), { depth: FACE - PANEL, bevelEnabled: false, curveSegments: 16 });
     for (const fz of [1, -1]) {
@@ -428,49 +446,53 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
         if (fz > 0) screwAt(leaf, X(x), y, ZF, q, 0.0042, true); else nutAt(leaf, X(x), y, -ZF, q);
       });
     }
-    // cejas en C de la caja, arriba y abajo, hacia el poste (por la de arriba pasa el empaque)
+    // --- dientes de la hoja: cejas arriba y abajo (con la ranura por donde pasa el empaque) y dos C con su resorte
     for (const k of ['tab', 'tabB']) {
-      const r = row(k), z0 = HZ + 0.003, z1 = LZ - 0.008;
-      put(leaf, rb(0.006, r.h, z1 - z0, 0.0012, 1), hingeGray, X(HX0 - 0.0027), r.ym, (z0 + z1) / 2, true);
-      put(leaf, new THREE.BoxGeometry(0.0058, r.h * 0.55, z1 - z0 - 0.008), holeMat, X(HX0 - 0.0029), r.ym + (k === 'tab' ? 1 : -1) * r.h * 0.24, (z0 + z1) / 2, true);
+      const r = row(k), up = k === 'tab' ? 1 : -1;
+      box(leaf, hingeGray, TX, HXF + 0.0004, r.lo, r.hi, TZ0, LZ, 0.0012, true);
+      box(leaf, hingeGray, KX, TX + 0.0006, r.lo + 0.0006, r.hi - 0.0006, AZ + RK + 0.0004, LZ, 0.0006, true);   // ceja que tapa el perno
+      put(leaf, new THREE.BoxGeometry(HXF - TX - 0.004, 0.0075 * f, LZ - TZ0 - 0.008), holeMat, X((TX + HXF) / 2), (up > 0 ? r.hi : r.lo) - up * 0.0036 * f, (TZ0 + LZ) / 2, true);
     }
-    // ventanas con resorte en la cara de la caja; de cada una sale un brazo hasta su nudillo en el perno (giran con la hoja)
     for (const k of ['k1', 'k2']) {
-      const r = row(k), wz0 = HZ + 0.0005, wz1 = 0.003, wz = (wz0 + wz1) / 2;
-      put(leaf, rb(0.0016, r.h - 0.0012, wz1 - wz0 + 0.003, 0.0006, 1), linkGray, X(HX0 - 0.0006), r.ym, wz, true);   // marco claro
-      put(leaf, new THREE.BoxGeometry(0.0008, r.h - 0.004, wz1 - wz0), holeMat, X(HX0 - 0.0015), r.ym, wz, true);
-      put(leaf, springGeo, springMat, X(HX0 - 0.0012), r.ym + 0.0045, wz + 0.002, true);
-      put(leaf, rb(HX0 - AX - 0.0005, r.h * 0.42, wz1 - 0.004 - AZ, 0.001, 1), hingeGrayDark, X((HX0 + AX) / 2 - 0.0008), r.ym - r.h * 0.16, (wz1 - 0.004 + AZ) / 2, true);
-      put(leaf, new THREE.CylinderGeometry(RK, RK, r.h - 0.0008, 20), linkGray, X(AX), r.ym, AZ, true);
+      const r = row(k), cz0 = TZ0 + WALL, cz1 = LZ - WALL - 0.0015;
+      box(leaf, hingeGray, TX, HXF + 0.0004, r.hi - WALL, r.hi, TZ0, LZ, 0.001, true);            // pared de arriba
+      box(leaf, hingeGray, TX, HXF + 0.0004, r.lo, r.lo + WALL, TZ0, LZ, 0.001, true);            // pared de abajo
+      box(leaf, hingeGray, TX, HXF + 0.0004, r.lo + 0.001, r.hi - 0.001, cz1, LZ, 0.001, true);   // frente de la C
+      box(leaf, hingeGray, KX, TX + 0.0006, r.lo + 0.0006, r.hi - 0.0006, AZ + RK + 0.0004, LZ, 0.0006, true);   // ceja que tapa el nudillo
+      box(leaf, hingeGray, TX, HXF + 0.0004, r.lo + 0.001, r.hi - 0.001, TZ0, cz0, 0.001, true);  // fondo de la C
+      box(leaf, holeMat, HXF - 0.0035, HXF + 0.0002, r.lo + WALL, r.hi - WALL, cz0, cz1, 0.0002, true);   // adentro, oscuro
+      put(leaf, springGeo, springMat, X(HXF - 0.0065), r.ym + 0.0045 * f, (cz0 + cz1) / 2 - 0.001, true);
+      // brazo: cuelga del perno y entra en la C por abajo del resorte; ancla en la hoja
+      const m = new THREE.Mesh(armGeo, hingeGrayDark); m.name = 'BrazoBisagra'; m.castShadow = true; m.receiveShadow = true;
+      m.position.set(X(AX), r.ym - 0.003 * f, AZ - 0.001); m.scale.set(0.02, 0.0085 * f, 0.0065); base.add(m);
+      arms[side].push({ mesh: m, anchor: new THREE.Vector3(X(HXF - 0.0045), r.ym - 0.003 * f, (cz0 + cz1) / 2 + 0.002) });
+      // nudillo sobre el perno, entre las paredes de la C
+      put(base, new THREE.CylinderGeometry(RK, RK, r.h - 2 * WALL - 0.0006, 22), linkGray, X(AX), r.ym, AZ);
     }
-    // --- eslabones (se quedan con la base al abrir hacia atrás; al abrir hacia el frente acompañan a la hoja)
-    const LW = LX1 - LX0, LXc = (LX0 + LX1) / 2, front = toward(0);
-    for (const k of ['top', 'mid', 'bot']) {
+    // --- en el poste: base, cojines hundidos con su tornillo, eslabones y perno
+    box(base, hingeGray, JAMB + 0.0002, BX, y0, y1, -LZ - 0.001, LZ + 0.001, 0.0016);
+    for (const k of ['tab', 'k1', 'k2', 'tabB']) {
       const r = row(k);
-      put(links, rb(LW, r.h, 2 * LZ, 0.0018, 1), hingeGray, X(LXc), r.ym, 0);
+      const pz = PZK;
+      box(base, hingeGray, BX - 0.0004, BP, r.lo + 0.0004, r.hi - 0.0004, -LZ, pz, 0.0012);
+      if (k !== 'tabB') screwAt(base, X((BX + BP) / 2), k === 'tab' ? r.ym + 0.002 * f : r.ym, pz, front, 0.0028);
     }
-    const mid = row('mid');                                              // eslabón de en medio: dos tornillos y un barreno al frente
-    [LX1 - 0.003, LX0 + 0.003].forEach((x) => screwAt(links, X(x), mid.ym, LZ, front, 0.0028));
-    put(links, new THREE.CylinderGeometry(0.0012, 0.0012, 0.0006, 12).rotateX(Math.PI / 2), holeMat, X(LXc), mid.ym, LZ + 0.0002);
-    const bot = row('bot');                                              // pasador chico en el frente del de abajo
-    put(links, new THREE.CylinderGeometry(0.0007, 0.0007, 0.0006, 10).rotateX(Math.PI / 2), holeMat, X(LX0 + 0.004), bot.ym - bot.h * 0.15, LZ + 0.0002);
+    for (const k of ['top', 'mid', 'bot']) { const r = row(k); box(base, hingeGray, LX0, LX1, r.lo, r.hi, -LZ, LZ, 0.0016); }
+    const mid = row('mid');                                              // eslabón de en medio: dos tornillos y un barreno, del lado de la hoja
+    [LX1 - 0.0032, AX + 0.0042].forEach((x) => screwAt(base, X(x), mid.ym, LZ, front, 0.0026));
+    put(base, new THREE.CylinderGeometry(0.0012, 0.0012, 0.0006, 12).rotateX(Math.PI / 2), holeMat, X((LX1 - 0.0032 + AX + 0.0042) / 2), mid.ym, LZ + 0.0002);
+    const bot = row('bot');                                              // pasador chico del de abajo, junto a la base
+    put(base, new THREE.CylinderGeometry(0.0007, 0.0007, 0.0006, 10).rotateX(Math.PI / 2), holeMat, X(LX0 + 0.003), bot.ym - bot.h * 0.12, LZ + 0.0002);
     const pin = row('pin');
-    put(links, new THREE.CylinderGeometry(RP, RP, pin.h, 16), steelMat, X(AX), pin.ym, AZ);
-    put(links, new THREE.SphereGeometry(RP, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45, 1), steelMat, X(AX), pin.hi, AZ);
-    // --- base en el poste (fija): placa a todo lo alto y, entre los eslabones, cojines hundidos con su tornillo al frente
-    put(base, rb(LX0 - JAMB - 0.0007, H, 2 * LZ + 0.002, 0.0016, 1), hingeGray, X((JAMB + 0.0002 + LX0 - 0.0005) / 2), yc, 0);
-    const PZ = LZ - 0.0075;                                              // frente de los cojines
-    for (const k of ['tab', 'k1', 'k2']) {
-      const r = row(k), h = k === 'tab' ? 0.0175 * f : r.h - 0.001, ym = k === 'tab' ? y1 - h / 2 : r.ym;
-      put(base, rb(BP - LX0 + 0.0005, h, PZ + LZ, 0.0012, 1), hingeGray, X((BP + LX0 - 0.0005) / 2), ym, (PZ - LZ) / 2);
-      screwAt(base, X((BP + BX) / 2 - 0.0005), ym, PZ, front, 0.0034);
-    }
+    put(base, new THREE.CylinderGeometry(RP, RP, pin.h, 16), steelMat, X(AX), pin.ym, AZ);
+    for (const [y, s] of [[pin.hi, 1], [pin.lo, -1]]) put(base, new THREE.SphereGeometry(RP, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45 * s, 1), steelMat, X(AX), y, AZ);
     if (y0 > 1) put(base, new THREE.CylinderGeometry(0.0115, 0.0115, 0.0016, 24).rotateZ(Math.PI / 2), hingeGray, X(JAMB + 0.0008), y1 + 0.045, 0.006);   // tapón gris del poste
     for (const { parent, mat, geos, pick } of buckets.values()) {
       const g = mergeGeometries(geos, false); geos.forEach((x) => x.dispose());
       const m = new THREE.Mesh(g, mat); m.name = 'BisagraPieza'; m.castShadow = true; m.receiveShadow = true; parent.add(m);
       if (pick) { extraPick.push(m); m.userData.hinge = hinge; }
     }
+    aimArms(side);
   };
   // El empaque lateral corre por el canto de la bisagra; donde van las bisagras se corta (entre la ceja de arriba y la de
   // abajo): la tira se divide en tres tramos con sus tapas, del mismo perfil.
