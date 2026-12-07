@@ -94,9 +94,9 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
   // ---------- hojas: giran sobre el eje del original, hacia el frente (+) o hacia atrás (−) ----------
   const hinges = [new Hinge(slots.left, { dir: 1, min: -MAX, max: MAX, mode: 'free', axis: axisLocal(1) }), new Hinge(slots.right, { dir: -1, min: -MAX, max: MAX, mode: 'free', axis: axisLocal(-1) })];
 
-  // Mitad fija de cada bisagra: la columna de nudillos (todo el herraje que queda del lado del poste). Hay una por cara.
-  // La del lado hacia el que abre la hoja es el eje y se queda en el marco; la de la cara contraria acompaña a la hoja,
-  // como el eslabón central de una bisagra de doble acción. Cerrada, las dos están en reposo.
+  // Lo de cada bisagra que va del lado del poste. `back`: los eslabones con el perno (7.ª vuelta); se quedan en el marco
+  // cuando la hoja abre hacia atrás (gira sobre el perno) y la acompañan cuando abre hacia el frente (gira sobre el eje de
+  // la base). `front` queda para las piezas del original que se separan por cara. Cerrada, todo está en reposo.
   const knuckles = {};
   for (const [grp, h] of [['left', hinges[0]], ['right', hinges[1]]]) {
     const g = { front: new THREE.Group(), back: new THREE.Group() };
@@ -110,7 +110,7 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
       }
     });
   }
-  // Fase 18 · placa de la bisagra en el poste (la contraplaca de la pieza 02): fija al marco, una por cara
+  // Fase 18 · base de la bisagra en el poste: fija al marco
   const jambPlates = {};
   for (const grp of ['left', 'right']) { const g = new THREE.Group(); g.name = `PlacaPoste-${grp}`; g.position.copy(slots[grp].position); slots.static.add(g); jambPlates[grp] = g; }
   const isHardware = (mat) => /^hinge|^screw/.test(mat);
@@ -343,44 +343,55 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
     });
     return true;
   };
-  // ---------- Fase 18 · bisagra de doble acción de la vaivén, como en los videos de ST (7 dic) ----------
-  // De frente: una placa gris en la cara de la hoja, más alta del lado de la bisagra y más angosta hacia su canto libre,
-  // que va en curva hacia dentro, con cuatro tornillos de cabeza redonda con cruz; y al ras de ella, entre la hoja y el
-  // poste, una tira de bloques rectangulares: unos salen del lado del poste (gris claro, con su espina pegada al poste) y
-  // otros de la placa (gris de la placa), alternados, con rendijas por donde se ve el perno de acero; arriba, la leva
-  // blanca. Al abrir, los bloques de la hoja giran sobre el perno y los del poste se quedan.
-  // La hoja entra en el hueco de la bisagra (placa en cada cara unidas por el lomo). Doble acción: una tira por cara, cada
-  // una con su perno; la hoja gira sobre la del lado hacia el que abre (VAIVEN.axis) y la otra la acompaña (grupos
-  // `knuckles`). Medidas de los bloques: ningún punto de la hoja choca con los del poste ni entra en el poste al abrir.
+  // ---------- Fase 18 · bisagra de doble acción de la vaivén, como en las fotos y videos de ST (7 dic, 7.ª vuelta) ----------
+  // En la hoja: una caja que abraza el canto, con una placa en cada cara (más alta del lado de la bisagra y más angosta
+  // hacia su canto libre, en curva hacia dentro): al frente tornillos de cruz y atrás tuercas hexagonales (son pasantes). La cara de la caja que mira al poste tiene dos ventanas con su resorte; de cada una sale un brazo que
+  // termina en un nudillo sobre el perno de acero. Arriba y abajo, la caja lleva una ceja en C.
+  // En el poste: una base atornillada (tres tornillos a la vista con la hoja abierta) y, sobre ella, tres eslabones
+  // (arriba, en medio con dos tornillos y un barreno, abajo) que cargan el perno; los nudillos de la hoja van entre ellos.
+  // Doble acción (VAIVEN.axis): el perno va del lado de atrás. Hacia atrás la hoja gira sobre el perno y los eslabones se
+  // quedan con la base, como en el video IMG_1021 (visto desde la cara de los tornillos de cruz, la hoja se aleja); hacia
+  // el frente giran también los eslabones con el perno, sobre el eje de la base, y se separan de ella.
   let hingeShaped = false;
   const hingeGray = new THREE.MeshStandardMaterial({ name: 'Bisagra gris', color: new THREE.Color('#767a7e'), roughness: 0.6, metalness: 0 });
   const hingeGrayDark = new THREE.MeshStandardMaterial({ name: 'Bisagra gris (sombra)', color: new THREE.Color('#5d6165'), roughness: 0.65, metalness: 0 });
-  const linkGray = new THREE.MeshStandardMaterial({ name: 'Bisagra gris claro', color: new THREE.Color('#979b9f'), roughness: 0.58, metalness: 0 });
-  const camWhite = new THREE.MeshStandardMaterial({ name: 'Leva blanca', color: new THREE.Color('#e3e3df'), roughness: 0.5, metalness: 0 });
+  const linkGray = new THREE.MeshStandardMaterial({ name: 'Bisagra gris claro', color: new THREE.Color('#858a8f'), roughness: 0.58, metalness: 0 });
   const steelMat = new THREE.MeshStandardMaterial({ name: 'Herraje acero', color: 0xc9cdd1, metalness: 1, roughness: 0.28 });
+  const springMat = new THREE.MeshStandardMaterial({ name: 'Resorte', color: 0x2d3034, metalness: 0.6, roughness: 0.45 });
   const holeMat = new THREE.MeshStandardMaterial({ name: 'Barreno', color: 0x26292d, roughness: 0.85 });
   const rb = (w, h, d, r, seg = 1) => rbox(w, h, d, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4), seg);   // 1 = canto biselado, 2 = redondo
   const domeGeo = (r) => new THREE.SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.42);
   const crossGeo = [new THREE.BoxGeometry(0.0044, 0.0008, 0.0006), new THREE.BoxGeometry(0.0008, 0.0044, 0.0006)];
+  const nutGeo = new THREE.CylinderGeometry(0.0048, 0.0048, 0.0032, 6).rotateX(Math.PI / 2).rotateZ(Math.PI / 6);   // tuerca de 8.3 mm entre caras
+  const springGeo = (() => {                                            // resorte acostado en la ventana: eje en z
+    const turns = 6, L = 0.017, R = 0.0031;
+    const curve = new THREE.Curve(); curve.getPoint = (t, v = new THREE.Vector3()) => v.set(R * Math.cos(t * turns * 2 * Math.PI), R * Math.sin(t * turns * 2 * Math.PI), (t - 0.5) * L);
+    return new THREE.TubeGeometry(curve, 72, 0.00065, 5, false);
+  })();
   const plateOutline = plateShape;
   // medidas de la hoja (izquierda; la derecha en espejo): cara del perfil, cara del panel, poste
   const FACE = 0.0315, PANEL = 0.020, JAMB = -0.031;
   const PT = 0.0075, ZF = FACE + PT;                                  // grueso de la placa y su frente (1 mm sobre el bumper)
-  const AX = HINGE.ax, AZ = VAIVEN.axis.depth, RF = ZF - AZ;          // perno de cada tira; RF: del perno al frente
-  // en planta (hoja izquierda): placa desde XA; la tira va del poste (JAMB) a la placa. Su barra del poste llega a BAR; el
-  // perno queda en el límite entre la barra y la columna de bloques, 4 mm detrás del frente (RF), así los bloques de la
-  // hoja giran hacia fuera sin tocar la barra ni el poste.
-  const XA = 0.003, BAR = AX - 0.005, RS = 0.0045, ZB = -0.012;      // ZB: fondo de la tira, medido desde el perno
-  const SEGS = [0.028, 0.036, 0.028, 0.036, 0.026], GAP = 0.0016;     // de arriba abajo: diente del poste, bloque de la hoja…
+  const AX = HINGE.ax, AZ = -VAIVEN.axis.depth;                       // perno: hacia el poste y del lado de atrás
+  // en planta (hoja izquierda): placa desde XA; caja de la hoja de HX0 a HX1, que del lado del perno llega sólo a HZ (el
+  // nudillo va en la esquina); base en el poste de JAMB a BX, con cojines al frente (BP) entre los eslabones donde van
+  // sus tornillos, que miran al frente; eslabones de LX0 a LX1, con el perno 4.5 mm antes de su punta; el frente de los
+  // eslabones al ras del de la placa.
+  const XA = 0.003, HX0 = -0.0085, HX1 = 0.012, HZ = AZ + 0.006, BX = -0.025, BP = -0.0205, LX0 = BX + 0.0005, LX1 = AX + 0.0045, LZ = ZF - 0.0005;
+  const RK = 0.0062, RP = 0.0026;                                     // nudillo y perno
+  // alturas, de arriba abajo (para 160 mm): ceja de la caja, eslabón de arriba, nudillo, eslabón de en medio, nudillo,
+  // eslabón de abajo; el perno asoma arriba y abajo
+  const ROWS = { tab: [0, 0.016], top: [0.018, 0.040], k1: [0.0405, 0.0605], mid: [0.061, 0.085], k2: [0.0855, 0.1055], bot: [0.106, 0.130], tabB: [0.144, 0.160], pin: [0.009, 0.153] };
   const refineHinge = (side, sx, y0, y1) => {
-    const H = y1 - y0, yc = (y0 + y1) / 2, k = (H - GAP * (SEGS.length - 1)) / SEGS.reduce((a, b) => a + b, 0);
-    const leaf = slots[side], hinge = hinges[side === 'left' ? 0 : 1];
-    // Todas las piezas se juntan al final en una malla por lugar (hoja o tira) y material: pocas mallas para el teléfono.
+    const H = y1 - y0, yc = (y0 + y1) / 2, f = H / 0.160;
+    const row = (k) => { const [a, b] = ROWS[k]; return { hi: y1 - a * f, lo: y1 - b * f, h: (b - a) * f, ym: y1 - ((a + b) / 2) * f }; };
+    const leaf = slots[side], hinge = hinges[side === 'left' ? 0 : 1], links = knuckles[side].back, base = jambPlates[side];
+    // Todas las piezas se juntan al final en una malla por lugar (hoja, eslabones o base) y material: pocas mallas.
     const buckets = new Map(), T4 = new THREE.Matrix4();
-    const put = (parent, geo, mat, x, y, z, pick, base = null) => {
+    const put = (parent, geo, mat, x, y, z, pick, basis = null) => {
       const g = (geo.index ? geo.toNonIndexed() : geo.clone()); if (!g.attributes.normal) g.computeVertexNormals();
       for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a);
-      T4.makeTranslation(x, y, z); if (base) T4.premultiply(base); g.applyMatrix4(T4);
+      T4.makeTranslation(x, y, z); if (basis) T4.premultiply(basis); g.applyMatrix4(T4);
       if (T4.determinant() < 0) for (const a of ['position', 'normal']) {              // espejo horneado: se invierte el orden de cada triángulo
         const A = g.attributes[a].array; for (let i = 0; i < A.length; i += 9) for (let c = 0; c < 3; c++) { const t = A[i + 3 + c]; A[i + 3 + c] = A[i + 6 + c]; A[i + 6 + c] = t; }
       }
@@ -390,43 +401,71 @@ export function createVaiven(stage, reg, { onProgress, response, hojas: hojas0 =
     };
     const X = (v) => sx * v;                                             // de la hoja izquierda a la de este lado
     const Y = new THREE.Vector3(0, 1, 0), toward = (a) => new THREE.Quaternion().setFromAxisAngle(Y, a);
-    const screwAt = (parent, x, y, z, q, r = 0.0042) => {                // q: hacia dónde mira la cabeza
-      const B = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
-      put(parent, new THREE.CylinderGeometry(r * 1.15, r * 1.15, 0.0004, 14).rotateX(Math.PI / 2), holeMat, 0, 0, 0.0002, false, B);
-      put(parent, domeGeo(r), steelMat, 0, 0, 0.0003, false, B);       // cabeza redonda plateada con su cruz
-      crossGeo.forEach((cg) => put(parent, cg, holeMat, 0, 0, 0.0003 + r * 0.42 - 0.0001, false, B));
+    const at = (x, y, z, q) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
+    const screwAt = (parent, x, y, z, q, r = 0.0042, pick = false) => {  // q: hacia dónde mira la cabeza
+      const B = at(x, y, z, q);
+      put(parent, new THREE.CylinderGeometry(r * 1.15, r * 1.15, 0.0004, 14).rotateX(Math.PI / 2), holeMat, 0, 0, 0.0002, pick, B);
+      put(parent, domeGeo(r), steelMat, 0, 0, 0.0003, pick, B);        // cabeza redonda plateada con su cruz
+      crossGeo.forEach((cg) => put(parent, cg, holeMat, 0, 0, 0.0003 + r * 0.42 - 0.0001, pick, B));
     };
-    // --- en la hoja: placa en cada cara (con su asiento sobre el panel, que está 11.5 mm abajo del perfil) y el lomo
+    const nutAt = (parent, x, y, z, q) => {                              // rondana y tuerca hexagonal, plateadas
+      const B = at(x, y, z, q);
+      put(parent, new THREE.CylinderGeometry(0.0056, 0.0056, 0.0006, 16).rotateX(Math.PI / 2), steelMat, 0, 0, 0.0003, true, B);
+      put(parent, nutGeo, steelMat, 0, 0, 0.0022, true, B);
+    };
+    // --- en la hoja: caja sobre el canto (sin la esquina del perno) y placa en cada cara (con su asiento sobre el panel,
+    // 11.5 mm abajo del perfil)
+    put(leaf, rb(HX1 - HX0, H, LZ - HZ, 0.0022, 1), hingeGray, X((HX0 + HX1) / 2), yc, (LZ + HZ) / 2, true);
+    put(leaf, rb(HX1 - 0.0005, H, HZ + LZ + 0.002, 0.0018, 1), hingeGray, X((HX1 + 0.0005) / 2), yc, (HZ - LZ - 0.002) / 2, true);
     const plate = new THREE.ExtrudeGeometry(plateOutline(XA, HINGE.xf - 0.001, y0 + 0.001, y1 - 0.001, HINGE.cut, HINGE.fl, HINGE.r), { depth: PT - 0.002, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 2, curveSegments: 20 });
     const seat = new THREE.ExtrudeGeometry(plateOutline(0.036, HINGE.xf - 0.005, y0 + 0.003, y1 - 0.003, HINGE.cut - 0.002, HINGE.fl + 0.002, HINGE.r - 0.002), { depth: FACE - PANEL, bevelEnabled: false, curveSegments: 16 });
-    put(leaf, rb(0.010, H, 2 * ZF, 0.003), hingeGray, X(0.007), yc, 0, true);
-    [[1, knuckles[side].front], [-1, knuckles[side].back]].forEach(([fz, col]) => {
+    for (const fz of [1, -1]) {
       const M = (z) => new THREE.Matrix4().makeTranslation(0, 0, fz * z).multiply(new THREE.Matrix4().makeScale(sx, 1, fz));
       put(leaf, plate, hingeGray, 0, 0, 0.001, true, M(FACE));
       put(leaf, seat, hingeGrayDark, 0, 0, 0, true, M(PANEL));
       const q = toward(fz < 0 ? Math.PI : 0);
-      [[XA + 0.017, y1 - 0.015], [HINGE.xf - 0.016, y1 - 0.033], [XA + 0.017, y0 + 0.015], [HINGE.xf - 0.016, y0 + 0.033]].forEach(([x, y]) => screwAt(leaf, X(x), y, fz * ZF, q));
-      // --- la tira de esta cara, al ras del frente de la placa: de ZB (detrás del perno) al frente
-      const zs = fz * (AZ + (ZB + RF) / 2), ds = RF - ZB, zp = fz * AZ;
-      put(col, rb(BAR - (JAMB + 0.0005), H, ds - 0.0015, 0.0016, 1), linkGray, X((BAR + JAMB + 0.0005) / 2), yc, zs - fz * 0.00075);   // barra del poste, 1.5 mm atrás del frente
-      let y = y1;
-      SEGS.forEach((sg, i) => {
-        const h = sg * k, ym = y - h / 2; y -= h + GAP;
-        if (i % 2 === 0) {                                               // diente del poste: de la barra casi hasta la placa
-          put(col, rb(XA - 0.0015 - BAR + 0.001, h, ds, 0.0016, 1), linkGray, X((XA - 0.0015 + BAR - 0.001) / 2), ym, zs);
-        } else {                                                         // bloque de la hoja: de la placa al perno, redondo junto al perno
-          put(leaf, rb(XA + 0.003 - AX, h, ds, 0.0016, 1), hingeGray, X((XA + 0.003 + AX) / 2), ym, zs, true);
-          put(leaf, new THREE.CylinderGeometry(RS, RS, h, 18), hingeGray, X(AX), ym, zp, true);
-          // ventana del bloque: hueco oscuro con el tornillo del perno adentro, como en los videos
-          const wy = ym + (i === 1 ? h * 0.18 : -h * 0.05), wh = h * (i === 1 ? 0.42 : 0.3);
-          put(leaf, new THREE.BoxGeometry(0.0062, wh, 0.0008), holeMat, X(AX + 0.0072), wy, fz * (ZF + 0.0002), true);
-          put(leaf, new THREE.CylinderGeometry(0.0022, 0.0022, 0.0006, 12).rotateX(Math.PI / 2), steelMat, X(AX + 0.0072), wy, fz * (ZF + 0.0004), true);
-          if (i === 3) put(leaf, new THREE.CylinderGeometry(0.0009, 0.0009, 0.0006, 10).rotateX(Math.PI / 2), holeMat, X(AX + 0.012), ym - h * 0.3, fz * (ZF + 0.0002), true);
-          if (i === 1) put(leaf, new THREE.CylinderGeometry(RS + 0.0004, RS + 0.0004, 0.007, 18), camWhite, X(AX), ym + h / 2 - 0.0035, zp, true);   // leva blanca
-        }
+      [[XA + 0.017, y1 - 0.015], [HINGE.xf - 0.016, y1 - 0.033], [XA + 0.017, y0 + 0.015], [HINGE.xf - 0.016, y0 + 0.033]].forEach(([x, y]) => {
+        if (fz > 0) screwAt(leaf, X(x), y, ZF, q, 0.0042, true); else nutAt(leaf, X(x), y, -ZF, q);
       });
-      put(col, new THREE.CylinderGeometry(0.0024, 0.0024, H + 0.002, 12), steelMat, X(AX), yc, zp);   // perno
-    });
+    }
+    // cejas en C de la caja, arriba y abajo, hacia el poste (por la de arriba pasa el empaque)
+    for (const k of ['tab', 'tabB']) {
+      const r = row(k), z0 = HZ + 0.003, z1 = LZ - 0.008;
+      put(leaf, rb(0.006, r.h, z1 - z0, 0.0012, 1), hingeGray, X(HX0 - 0.0027), r.ym, (z0 + z1) / 2, true);
+      put(leaf, new THREE.BoxGeometry(0.0058, r.h * 0.55, z1 - z0 - 0.008), holeMat, X(HX0 - 0.0029), r.ym + (k === 'tab' ? 1 : -1) * r.h * 0.24, (z0 + z1) / 2, true);
+    }
+    // ventanas con resorte en la cara de la caja; de cada una sale un brazo hasta su nudillo en el perno (giran con la hoja)
+    for (const k of ['k1', 'k2']) {
+      const r = row(k), wz0 = HZ + 0.0005, wz1 = 0.003, wz = (wz0 + wz1) / 2;
+      put(leaf, rb(0.0016, r.h - 0.0012, wz1 - wz0 + 0.003, 0.0006, 1), linkGray, X(HX0 - 0.0006), r.ym, wz, true);   // marco claro
+      put(leaf, new THREE.BoxGeometry(0.0008, r.h - 0.004, wz1 - wz0), holeMat, X(HX0 - 0.0015), r.ym, wz, true);
+      put(leaf, springGeo, springMat, X(HX0 - 0.0012), r.ym + 0.0045, wz + 0.002, true);
+      put(leaf, rb(HX0 - AX - 0.0005, r.h * 0.42, wz1 - 0.004 - AZ, 0.001, 1), hingeGrayDark, X((HX0 + AX) / 2 - 0.0008), r.ym - r.h * 0.16, (wz1 - 0.004 + AZ) / 2, true);
+      put(leaf, new THREE.CylinderGeometry(RK, RK, r.h - 0.0008, 20), linkGray, X(AX), r.ym, AZ, true);
+    }
+    // --- eslabones (se quedan con la base al abrir hacia atrás; al abrir hacia el frente acompañan a la hoja)
+    const LW = LX1 - LX0, LXc = (LX0 + LX1) / 2, front = toward(0);
+    for (const k of ['top', 'mid', 'bot']) {
+      const r = row(k);
+      put(links, rb(LW, r.h, 2 * LZ, 0.0018, 1), hingeGray, X(LXc), r.ym, 0);
+    }
+    const mid = row('mid');                                              // eslabón de en medio: dos tornillos y un barreno al frente
+    [LX1 - 0.003, LX0 + 0.003].forEach((x) => screwAt(links, X(x), mid.ym, LZ, front, 0.0028));
+    put(links, new THREE.CylinderGeometry(0.0012, 0.0012, 0.0006, 12).rotateX(Math.PI / 2), holeMat, X(LXc), mid.ym, LZ + 0.0002);
+    const bot = row('bot');                                              // pasador chico en el frente del de abajo
+    put(links, new THREE.CylinderGeometry(0.0007, 0.0007, 0.0006, 10).rotateX(Math.PI / 2), holeMat, X(LX0 + 0.004), bot.ym - bot.h * 0.15, LZ + 0.0002);
+    const pin = row('pin');
+    put(links, new THREE.CylinderGeometry(RP, RP, pin.h, 16), steelMat, X(AX), pin.ym, AZ);
+    put(links, new THREE.SphereGeometry(RP, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45, 1), steelMat, X(AX), pin.hi, AZ);
+    // --- base en el poste (fija): placa a todo lo alto y, entre los eslabones, cojines hundidos con su tornillo al frente
+    put(base, rb(LX0 - JAMB - 0.0007, H, 2 * LZ + 0.002, 0.0016, 1), hingeGray, X((JAMB + 0.0002 + LX0 - 0.0005) / 2), yc, 0);
+    const PZ = LZ - 0.0075;                                              // frente de los cojines
+    for (const k of ['tab', 'k1', 'k2']) {
+      const r = row(k), h = k === 'tab' ? 0.0175 * f : r.h - 0.001, ym = k === 'tab' ? y1 - h / 2 : r.ym;
+      put(base, rb(BP - LX0 + 0.0005, h, PZ + LZ, 0.0012, 1), hingeGray, X((BP + LX0 - 0.0005) / 2), ym, (PZ - LZ) / 2);
+      screwAt(base, X((BP + BX) / 2 - 0.0005), ym, PZ, front, 0.0034);
+    }
+    if (y0 > 1) put(base, new THREE.CylinderGeometry(0.0115, 0.0115, 0.0016, 24).rotateZ(Math.PI / 2), hingeGray, X(JAMB + 0.0008), y1 + 0.045, 0.006);   // tapón gris del poste
     for (const { parent, mat, geos, pick } of buckets.values()) {
       const g = mergeGeometries(geos, false); geos.forEach((x) => x.dispose());
       const m = new THREE.Mesh(g, mat); m.name = 'BisagraPieza'; m.castShadow = true; m.receiveShadow = true; parent.add(m);

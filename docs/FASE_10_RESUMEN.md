@@ -969,3 +969,21 @@ el video que toca a cada pantalla).
     triángulos).
   - Bumper de la vaivén con material estándar en lugar del «physical» con capa de barniz.
 - Inicio (entrada, fila, pasillo, escáner) y «En tu espacio» de vaivén y abatible dibujados de nuevo.
+
+### Fase 18 · séptima vuelta (7 dic 2026) · bisagra de la vaivén con las fotos de la bisagra abierta
+- Con el video IMG_1021 y las fotos IMG_1022–1028 (puerta cerrada, abriendo y abierta) la bisagra se hizo otra vez:
+  - En la hoja, una caja sobre el canto con su placa en cada cara: al frente tornillos de cruz, atrás tuercas
+    hexagonales plateadas (son pasantes; así se ven en IMG_1013 y IMG_1014). La cara de la caja que mira al poste lleva
+    dos ventanas con marco claro y su resorte negro; de cada una sale un brazo hasta su nudillo sobre el perno. Arriba y
+    abajo, una ceja en C.
+  - En el poste, una base con tres eslabones (el de en medio con dos tornillos y un barreno al frente, el de abajo con
+    su pasador chico) que cargan el perno de acero, que asoma arriba y abajo. Entre los eslabones, cojines hundidos con
+    su tornillo al frente. Arriba de la bisagra de arriba, el tapón gris del poste.
+  - Ya no hay leva blanca ni columna de nudillos por cara.
+- Movimiento: el perno va del lado de atrás (`VAIVEN.axis.depth = 0.031`). Hacia atrás la hoja gira sobre el perno y los
+  eslabones se quedan con la base: visto de frente se abre el hueco y aparecen las ventanas, los resortes, los brazos y
+  los nudillos, como en el video. Hacia el frente gira sobre el eje de la base y los eslabones la acompañan (eso no se ve
+  en los videos; es lo que evita que la hoja entre en el poste con las medidas de este marco). Sin choques con el poste
+  (vchk2) y las gazas del bumper siguen separadas.
+- Texto del paso «Bisagra» de la página de la vaivén al día. Inicio (entrada, fila, pasillo, escáner, foto de la puerta)
+  y «En tu espacio» de la vaivén dibujados de nuevo.
