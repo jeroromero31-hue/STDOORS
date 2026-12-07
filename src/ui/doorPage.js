@@ -319,14 +319,13 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
     let thermal = null, coldAuto = false, coldBtn = null;
     let xray = null, xrayBtn = null;
     // barrido de escáner al cambiar de vista: la imagen anterior se retira de arriba abajo
+    // 7 dic · ya no se copia el lienzo 3D (dibujar y leer la imagen de la tarjeta gráfica detenía la página un momento,
+    // y pasa sola al bajar por los pasos de Rayos X y del frío): solo corre la línea del escáner sobre la vista nueva
     const scanSwap = () => {
-      const c = stage.renderer.domElement, holder = $('.door__viewer');
-      if (reduceMo || !c.width) return;
-      stage.renderer.render(stage.scene, stage.camera);
-      const ov = document.createElement('canvas'); ov.className = 'viewer__scan'; ov.width = c.width; ov.height = c.height; ov.setAttribute('aria-hidden', 'true');
-      ov.getContext('2d').drawImage(c, 0, 0); c.after(ov);
+      const holder = $('.door__viewer');
+      if (reduceMo || !holder) return;
       const ln = document.createElement('i'); ln.className = 'viewer__scanline'; ln.setAttribute('aria-hidden', 'true'); holder.append(ln);
-      setTimeout(() => { ov.remove(); ln.remove(); }, 1000);
+      setTimeout(() => ln.remove(), 1000);
     };
     // Fase 10F · «Rayos X»: la puerta transparente, con sus piezas de adentro a la vista
     const setXray = (on) => {

@@ -951,3 +951,21 @@ el video que toca a cada pantalla).
 - Sin choques: entre las gazas de las dos hojas quedan 3.7 cm o más al abrir; nada entra en el poste.
 - Inicio (entrada, fila, pasillo, escáner y fotos de puerta) y «En tu espacio» de la vaivén, al día. Dibujo del cotizador
   con el bumper de 150 a media altura.
+
+### Fase 18 · sexta vuelta (7 dic 2026) · bisagras de vaivén y abatible, y velocidad
+- Vaivén · bisagra hecha otra vez desde los videos IMG_1013/1014: junto al marco va una barra por cara con dientes
+  (gris claro) y, entre ellos, los bloques de la hoja con su ventana, su perno de acero y la leva blanca; la hoja entra
+  en el hueco y una placa por cara la abraza (angosta hacia el canto libre, 4 tornillos de cruz). Dos ejes: la hoja gira
+  sobre el perno de la cara hacia la que abre (`VAIVEN.axis = { toJamb: 0.014, depth: 0.035 }`) y los nudillos de esa
+  cara la siguen. Sin entrar en el poste en ningún ángulo (comprobado con vchk2).
+- Abatible · bisagra como la de las fotos del costado: placas con 4 tapas redondas de tornillo, brazos en C iguales,
+  barril cuadrado, perno de acero y anillos de leva en dos tonos con su corte en diagonal.
+- Velocidad (la página «se trababa»):
+  - Sombras: al mover una puerta el mapa de sombras se recalcula cada 90 ms y no en cada cuadro, con una pasada final
+    al detenerse (`src/core/stage.js`).
+  - Cambio de puerta en el escáner: ya no lee la imagen del lienzo (eso detenía el navegador); sólo la línea que barre.
+  - Reach In: las parrillas fijas se juntan en una malla por material (354 → 225 llamadas de dibujo) y en «media» y
+    «baja» las botellas y latas llevan 3/4 de los lados y «media» dos filas de producto por carril (465 k → 263 k
+    triángulos).
+  - Bumper de la vaivén con material estándar en lugar del «physical» con capa de barniz.
+- Inicio (entrada, fila, pasillo, escáner) y «En tu espacio» de vaivén y abatible dibujados de nuevo.

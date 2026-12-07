@@ -264,8 +264,12 @@ export function createAbatible(stage, reg, { logoUrl } = {}) {
   };
   const hingeYs = [0.30, 1.74];
   const hingeParts = [];
-  const hingeMat = R.plasticGray;                           // gris, como la foto de la pieza 30 (indicación de ST, 10I)
+  // gris medio, como la bisagra instalada de las fotos del 7 dic (el plasticGray de antes se veía casi blanco con esta luz)
+  const hingeMat = new THREE.MeshStandardMaterial({ name: 'Bisagra gris', color: new THREE.Color('#878c91'), roughness: 0.6 });
   const seamMat = new THREE.MeshStandardMaterial({ color: 0x55595d, roughness: 0.7 });
+  const camGray = new THREE.MeshStandardMaterial({ name: 'Leva gris claro', color: new THREE.Color('#90959a'), roughness: 0.55 });
+  const capGray = new THREE.MeshStandardMaterial({ name: 'Tapa de tornillo', color: new THREE.Color('#7c8186'), roughness: 0.5 });
+  const capGeo = new THREE.SphereGeometry(0.0046, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.38);
   // despiece en el plano de la vista «bisagra»: d = a la derecha en pantalla, u = arriba, c = hacia la cámara
   const SR = new THREE.Vector3(0.79, 0, 0.61), SC = new THREE.Vector3(-0.6, 0.2, 0.78);
   const ex = (d, u, c) => { const v = SR.clone().multiplyScalar(d).addScaledVector(SC, c); v.y += u; return [v.x, v.y, v.z]; };
@@ -276,18 +280,28 @@ export function createAbatible(stage, reg, { logoUrl } = {}) {
     // placas: la del marco sobre su cara, la de la hoja sobre la cara frontal (pegada al canto)
     part(add(fixed, plate(), hingeMat, -0.527, 0, ZF + LIP), ...ex(-0.05, 0, 0));
     part(add(moving, plate(), hingeMat, -W / 2 + 0.0255, 0, ZF + LIP), ...ex(0.075, 0, 0));
-    // cuerpo en "C": brazo superior grueso, brazo inferior delgado y la columna entre ambos
+    // cuerpo en "C" (fotos de ST, 7 dic): brazo de arriba y brazo de abajo del mismo grueso, unidos por la columna
     part(add(fixed, arm(0.032), hingeMat, 0, 0.066, 0), ...ex(0, 0.055, 0.03));
-    part(add(fixed, arm(0.016), hingeMat, 0, -0.050, 0), ...ex(0, -0.06, 0.03));
-    part(add(fixed, rbox(0.016, 0.084, PZ + RA - ZP - 0.003, 0.003), hingeMat, XL + 0.008, -0.008, (ZP + PZ + RA - 0.003) / 2), ...ex(-0.028, 0, 0.03));
-    // perno de acero: se ve entre el brazo superior y el barril
-    part(add(fixed, new THREE.CylinderGeometry(0.0042, 0.0042, 0.106, 20), R.steelHardware, PX, -0.008, PZ), ...ex(0.035, 0.15, 0.05));
-    // barril (con la hoja) y collarín (fijo), concéntricos con el eje
-    const barrel = add(moving, new THREE.CylinderGeometry(BR, BR, 0.061, 40), hingeMat, PX, -0.0025, PZ); barrel.name = 'BarrilBisagra';
+    part(add(fixed, arm(0.026), hingeMat, 0, -0.049, 0), ...ex(0, -0.06, 0.03));
+    part(add(fixed, rbox(0.016, 0.157, PZ + RA - ZP - 0.003, 0.003), hingeMat, XL + 0.008, 0.0035, (ZP + PZ + RA - 0.003) / 2), ...ex(-0.028, 0, 0.03));
+    // perno de acero: se ve entre el brazo de arriba y el barril
+    part(add(fixed, new THREE.CylinderGeometry(0.0042, 0.0042, 0.155, 20), R.steelHardware, PX, 0.0035, PZ), ...ex(0.035, 0.15, 0.05));
+    // barril de la hoja: bloque de cantos redondos (como en las fotos), unido a la placa de la hoja por su alma
+    const barrel = add(moving, rbox(0.033, 0.061, 0.033, 0.008), hingeMat, PX, -0.0025, PZ); barrel.name = 'BarrilBisagra';
     part(barrel, ...ex(0.035, 0.01, 0.06));
-    part(add(fixed, new THREE.CylinderGeometry(BR - 0.0012, BR - 0.0012, 0.0165, 40), hingeMat, PX, -0.0415, PZ), ...ex(0.035, -0.035, 0.06));
-    // filo oscuro entre barril y collarín (como en la foto): viaja con el collarín en el despiece
-    part(add(fixed, new THREE.CylinderGeometry(BR - 0.0006, BR - 0.0006, 0.0008, 40), seamMat, PX, -0.0332, PZ, { shadow: false }), ...ex(0.035, -0.035, 0.06));
+    part(add(moving, rbox(0.020, 0.055, PZ - ZP + 0.002, 0.003), hingeMat, PX + 0.006, -0.0025, (PZ + ZP) / 2), ...ex(0.045, 0.01, 0.03));
+    // levas bajo el barril: dos anillos gris claro con su corte en diagonal (la de arriba gira con la hoja)
+    part(add(moving, new THREE.CylinderGeometry(0.0155, 0.0155, 0.008, 36), camGray, PX, -0.037, PZ), ...ex(0.035, -0.02, 0.06));
+    part(add(fixed, new THREE.CylinderGeometry(0.0155, 0.0155, 0.008, 36), camGray, PX, -0.0455, PZ), ...ex(0.035, -0.035, 0.06));
+    part(add(fixed, new THREE.CylinderGeometry(0.0158, 0.0158, 0.0007, 36), seamMat, PX, -0.0413, PZ, { shadow: false }), ...ex(0.035, -0.035, 0.06));
+    const step = add(fixed, new THREE.BoxGeometry(0.0007, 0.0095, 0.0012), seamMat, PX + 0.004, -0.0413, PZ + 0.0151, { shadow: false }); step.rotation.z = 0.9;
+    part(step, ...ex(0.035, -0.035, 0.06));
+    // tapas redondas de los tornillos: cuatro por placa, en las esquinas
+    for (const [grp, x0] of [[fixed, -0.527], [moving, -W / 2 + 0.0255]]) {
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        part(add(grp, capGeo, capGray, x0 + sx * (HP.w / 2 - 0.0095), sy * (HP.h / 2 - 0.0125), ZF + LIP + HP.t, { shadow: false }), ...ex(grp === fixed ? -0.05 : 0.075, 0, 0));
+      }
+    }
   });
 
   // despiece de la bisagra de arriba: 0 = armada, 1 = separada (las piezas salen hacia la cámara, con un pequeño retraso entre ellas)

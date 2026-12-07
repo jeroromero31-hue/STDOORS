@@ -1119,6 +1119,8 @@ var oi = {
   ["lager", "ambar", "verde", "ambar", "lager"]
  ];
 
+// [sitio, 7 dic] lados de cada botella o lata: en «media» y «baja» se usan 3/4 (el sitio pone __stLatheK antes de armar los productos)
+const LK = (n) => Math.max(12, Math.round(n * (globalThis.__stLatheK || 1)));
 function Ur(i, t = globalThis.__stLathe || 48) {   // [sitio, Fase 10K] el exportador de RA pide menos segmentos
  let e = new mr(i.map(([n, s]) => new it(n, s)), t, Math.PI, Math.PI * 2);
  return e.computeVertexNormals(), e
@@ -1208,7 +1210,7 @@ function Nr(i, t) {
   s;
  if (e.kind === "can") {
   let o = e.tall ? .157 : .122,
-   a = hg(Ur(ug(o), 26), 0, o),
+   a = hg(Ur(ug(o), LK(26)), 0, o),
    l = Cr(e, {
     can: !0
    }),
@@ -1233,8 +1235,8 @@ function Nr(i, t) {
   }
  } else if (e.kind === "pet") {
   let o = dg(),
-   a = Ur(o, 24),
-   l = Ur([...pg(o, .955, .004, .178), [0, .178]], 18),
+   a = Ur(o, LK(24)),
+   l = Ur([...pg(o, .955, .004, .178), [0, .178]], LK(18)),
    h = new Je({
     color: e.liquid.color,
     roughness: .15,
@@ -1283,7 +1285,7 @@ function Nr(i, t) {
   }
  } else if (e.kind === "glass") {
   let o = fg(),
-   a = Ur(o, 24),
+   a = Ur(o, LK(24)),
    l = new Je({
     color: e.glass,
     roughness: .04,

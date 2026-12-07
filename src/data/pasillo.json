@@ -31,14 +31,14 @@
     },
     "hoja": {
      "rect": [
-      0.05219,
+      0.05428,
       0.03452,
-      0.88309,
+      0.881,
       0.95282
      ],
      "img": {
-      "212": "abatible-hoja-212.webp",
-      "423": "abatible-hoja-423.webp"
+      "211": "abatible-hoja-211.webp",
+      "422": "abatible-hoja-422.webp"
      }
     }
    }

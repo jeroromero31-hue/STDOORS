@@ -10,7 +10,8 @@ export const VAIVEN = {
   // por cara, al ras del frente de la placa (29.5 mm del centro de la hoja) y 10.5 mm hacia el poste desde el canto del
   // original. La hoja gira sobre la columna del lado hacia el que abre; así no entra en el poste. (Fase 3C-2: los ejes
   // iban a 78 mm de cada cara, con la bisagra fuera de la hoja; 3.ª vuelta: un solo eje al centro.)
-  axis: { toJamb: 0.0105, depth: 0.0295 },
+  // 5.ª vuelta (7 dic, videos de ST): el perno de cada cara va 4 mm detrás del frente de la placa y 14 mm hacia el poste.
+  axis: { toJamb: 0.014, depth: 0.035 },
   // Marco: el original es 59 mm más angosto que las dos hojas con su empaque. Cada poste se separa 31.5 mm y el
   // cabezal sube 6.5 mm (holgura de 2 y 3 mm). El frente del marco se pega al cuerpo (había 5.5 mm de separación).
   frame: { shift: 0.0315, lift: 0.0065, plate: 0.0055 },

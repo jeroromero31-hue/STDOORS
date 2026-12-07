@@ -2,6 +2,7 @@
 // El núcleo (geometría, autocierre, retención a 90°, productos) es el del modelo aprobado: ./cds/legacy.js.
 // Aquí solo se monta sobre el escenario común del sitio: muro, piso, luz, cámara y controles de la página.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   DIM, BAYS, HOLD, MODELS, createMaterials, buildFrame, buildDoor, buildShelves, SKUS, PLANOGRAM,
   Products, DoorController, DoorState, Interaction, setTextureAnisotropy,
@@ -10,7 +11,7 @@ import { createBackdrop } from '../core/backdrop.js';
 import { frameBox } from '../core/cameraRig.js';
 import { toast, url } from '../ui/site.js';
 
-const ROWS = { alta: 6, media: 3, baja: 2 };            // filas de producto por carril según la calidad
+const ROWS = { alta: 6, media: 2, baja: 2 };            // filas de producto por carril según la calidad (7 dic: «media» 2; la tercera casi no se ve)
 const W = DIM.TOTAL_W, H = DIM.TOTAL_H;
 // La caja cerrada incluye cabezal y jaladeras (medidos: ±1.279 m de ancho, 0.093 m al frente) y el fondo del gabinete,
 // que se ve por el vidrio: en pantallas angostas la esquina trasera quedaba fuera del cuadro.
@@ -43,7 +44,32 @@ export function createCDS(stage) {
   // parrillas y productos
   const shelves = buildShelves(M, PLANOGRAM.map((row) => row.map((k) => SKUS[k]))); root.add(shelves.root);
   root.updateMatrixWorld(true);
+  // 7 dic · rendimiento: las 15 parrillas eran 135 mallas (una llamada de dibujo cada una). No se mueven: se juntan en una
+  // malla por material (con su sombra y orden de dibujo). Los grupos de cada parrilla se quedan (los productos se acomodan
+  // con ellos).
+  {
+    const sr = shelves.root, inv = new THREE.Matrix4().copy(sr.matrixWorld).invert(), groups = new Map(), drop = [];
+    sr.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh) return;
+      const key = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder].join('|');
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+      (groups.get(key) || groups.set(key, { o, geos: [] }).get(key)).geos.push(g); drop.push(o);
+    });
+    drop.forEach((o) => o.parent.remove(o));
+    for (const { o, geos } of groups.values()) {
+      const m = new THREE.Mesh(mergeGeometries(geos, false), o.material); geos.forEach((g) => g.dispose());
+      m.name = 'Parrillas'; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; sr.add(m);
+    }
+    sr.updateMatrixWorld(true);
+  }
+  // botellas y latas con menos lados fuera de «alta» (3/4: a su tamaño no se nota y son la mayor parte de los triángulos)
+  const prevK = globalThis.__stLatheK;
+  if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : 0.75;
   const products = new Products(root, shelves.trays, M, ctrls);
+  if (prevK === undefined) delete globalThis.__stLatheK;
   products.setMaxRows(ROWS[stage.quality] || 3);
 
   // modelo: Advanced y Plus llevan dos vidrios; LT, tres (brief §3 y PDF). Lo demás no cambia por fuera.

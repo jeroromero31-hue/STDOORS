@@ -175,7 +175,10 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     shadowCast = sh;
     return camSig * 3 + h;
   };
-  let shadowCast = 0, shadowSig = NaN, shadowDirty = true;
+  let shadowCast = 0, shadowSig = NaN, shadowDirty = true, shadowPending = false, lastShadowT = -1e9;
+  // 7 dic · mientras algo se mueve (una puerta abriendo) el mapa de sombras se vuelve a dibujar a lo más cada 90 ms y no
+  // en cada cuadro: es una pasada completa de todo lo que proyecta sombra. Al detenerse se dibuja una vez más, al día.
+  const SHADOW_EVERY = 90;
   renderer.shadowMap.autoUpdate = false;
   stage.shadowsDirty = () => { shadowDirty = true; };
   stage.shadowsPaused = false;                                  // la vista térmica no usa luces: no hace falta el mapa de sombras
@@ -243,8 +246,14 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     if (warm > 0 && !compiling) warm--;
     if (draw) {
       if (prevDrawn && !sharp) adapt(interval, t);
-      if (renderer.shadowMap.enabled && !stage.shadowsPaused && (shadowDirty || shadowCast !== shadowSig)) { renderer.shadowMap.needsUpdate = true; shadowSig = shadowCast; shadowDirty = false; stage.shadowDraws = (stage.shadowDraws || 0) + 1; }
+      if (renderer.shadowMap.enabled && !stage.shadowsPaused && (shadowDirty || shadowCast !== shadowSig || shadowPending)) {
+        if (!shadowDirty && t - lastShadowT < SHADOW_EVERY) shadowPending = true;
+        else { renderer.shadowMap.needsUpdate = true; shadowSig = shadowCast; shadowDirty = false; shadowPending = false; lastShadowT = t; stage.shadowDraws = (stage.shadowDraws || 0) + 1; }
+      }
       renderer.render(scene, camera); sig = s2; lastDraw = performance.now(); stage.frames++;   // desde que terminó de dibujar
+    } else if (shadowPending && !compiling && t - lastShadowT >= SHADOW_EVERY && renderer.shadowMap.enabled && !stage.shadowsPaused) {
+      renderer.shadowMap.needsUpdate = true; shadowSig = shadowCast; shadowPending = false; lastShadowT = t; stage.shadowDraws = (stage.shadowDraws || 0) + 1;
+      renderer.render(scene, camera); lastDraw = performance.now(); stage.frames++; stage.whyDrawn.sombra = (stage.whyDrawn.sombra || 0) + 1;
     }
     prevDrawn = draw; skipped = draw ? 0 : skipped + 1;   // con GPU muy lenta el intervalo pasa de 1 s aunque no se dibuje
   });
