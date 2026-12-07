@@ -18,24 +18,24 @@
    "2306": "vaiven-marco-2306.webp"
   },
   "izqRect": [
-   0.0503,
-   0.04705,
-   0.44926,
-   0.93228
+   0.05681,
+   0.05321,
+   0.44276,
+   0.91953
   ],
   "izq": {
-   "518": "vaiven-izq-518.webp",
-   "1036": "vaiven-izq-1036.webp"
+   "510": "vaiven-izq-510.webp",
+   "1021": "vaiven-izq-1021.webp"
   },
   "derRect": [
    0.50043,
-   0.04705,
-   0.44926,
-   0.93228
+   0.05321,
+   0.44276,
+   0.91953
   ],
   "der": {
-   "518": "vaiven-der-518.webp",
-   "1036": "vaiven-der-1036.webp"
+   "510": "vaiven-der-510.webp",
+   "1021": "vaiven-der-1021.webp"
   }
  },
  "fila": {

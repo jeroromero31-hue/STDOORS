@@ -118,8 +118,10 @@ export function doorArt(fam, c = {}) {
         // vaivén: ventanilla ovalada y bumper abajo, de su medida (150, 500 o 1000 mm), como en la instalación real
         const ow = Math.min(w * 0.34, X(28)), oh = X(H) * 0.27;
         s.push(`<rect x="${x + w / 2 - ow / 2}" y="${y + X(H) * 0.14}" width="${ow}" height="${oh}" rx="${ow / 2}" fill="url(#${id}gl)" stroke="#1d1f21" stroke-width="${Math.max(1.4, X(3))}"/>`);
-        const bh = Math.min(X(H) * 0.45, Math.max(2, X(({ 150: 15, 500: 50, 1000: 100 }[c.bumper] || 15))));
-        s.push(`<rect x="${x + p}" y="${G - p - bh}" width="${w - 2 * p}" height="${bh}" fill="#141516"/>`);
+        // (7 dic) el de 150 mm va a media altura, de 82.5 a 97.5 cm, como en la vaivén instalada; el de 500 y el de 1000 desde abajo
+        const bmm = { 150: 15, 500: 50, 1000: 100 }[c.bumper] || 15, bh = Math.min(X(H) * 0.45, Math.max(2, X(bmm)));
+        const by = bmm === 15 ? G - X(97.5) : G - p - bh;
+        s.push(`<rect x="${x + p}" y="${by}" width="${w - 2 * p}" height="${bh}" rx="${X(1)}" fill="#141516"/>`);
         const hx = i === 0 ? x : x + w;
         // bisagras de abrazadera, grises: arriba a 16 cm del canto de la hoja y abajo a 22–38 cm del piso
         [y + X(16), G - X(38)].forEach((by) => s.push(`<rect x="${hx - X(2.5)}" y="${by}" width="${X(5)}" height="${X(16)}" rx="${X(1)}" fill="#8f9397" stroke="#6f7478" stroke-width=".5"/>`));

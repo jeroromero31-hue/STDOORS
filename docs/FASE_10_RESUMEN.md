@@ -940,3 +940,14 @@ el video que toca a cada pantalla).
   formato «grande» salió esta vez de los cuadros de «ancho» al doble con un enfoque leve (dibujarlo a 2560 × 1600 tarda
   más de una hora aquí); para la versión nítida: `python3 scripts/render-cds-video.py --solo grande` con los cuadros de
   /tmp/st-cds-video/grande borrados.
+
+### Fase 18 · quinta vuelta (7 dic 2026) · vaivén, con fotos y videos de una vaivén instalada
+- Bumper: banda negra flexible por cara. Plana del lado de la bisagra con tornillos de cabeza hexagonal y rondana; se
+  separa de la hoja y antes del canto da la vuelta en una gaza (≈10 cm) que regresa a la hoja, donde su punta queda bajo
+  una placa negra atornillada. El de 150 mm va a media altura (82.5–97.5 cm, como en las fotos); el de 500 y el de 1000
+  desde abajo, con el corte de la bisagra siguiendo el contorno de su placa. La transición mueve y escala piezas fijas.
+- Bisagra: la placa se angosta 12 mm arriba y abajo hacia el canto libre, ese canto va más hondo (≈2 cm) y los tornillos
+  son de cabeza redonda con cruz (plateShape en vaiven.js, compartida con el corte del bumper).
+- Sin choques: entre las gazas de las dos hojas quedan 3.7 cm o más al abrir; nada entra en el poste.
+- Inicio (entrada, fila, pasillo, escáner y fotos de puerta) y «En tu espacio» de la vaivén, al día. Dibujo del cotizador
+  con el bumper de 150 a media altura.
