@@ -11,10 +11,10 @@ D = json.load(open(os.path.join(ROOT, 'src', 'data', 'pasillo.json')))['puertas'
 # texto de cada puerta; la temperatura es de ejemplo (el cuarto que cierra cada una). El enlace abre la página con el
 # mismo acabado que se ve en el pasillo (inoxidable en la abatible y la vaivén)
 PUERTAS = [
-    ('abatible', 'Abatible', 'Gira sobre bisagras. Cámaras de refrigeración y congelación.', 'Congelación', -18, '/industriales/abatible/?acabado=stainless', 'Ábrela en 3D'),
-    ('corrediza', 'Corrediza', 'Corre colgada de un riel. Vanos anchos y paso de montacargas.', 'Refrigeración', 2, '/industriales/corrediza/', 'Ábrela en 3D'),
-    ('vaiven', 'Vaivén', 'Abre hacia los dos lados y regresa sola. Áreas de proceso, cocinas y pasillos.', 'Área de proceso', 10, '/industriales/vaiven/?acabado=stainless', 'Ábrela en 3D'),
-    ('cds', 'Reach In', 'Exhibición en tienda, en juego de tres. Se quedan abiertas a 90°.', 'Bebidas', 3, '/cds/', 'Ábrelas en 3D'),
+    ('abatible', 'Abatible', 'Refrigeración y congelación. Cierra con chapa de palanca.', 'Congelación', -18, '/industriales/abatible/?acabado=stainless', 'Ábrela en 3D'),
+    ('corrediza', 'Corrediza', 'Vanos anchos y montacargas. No necesita espacio para girar.', 'Refrigeración', 2, '/industriales/corrediza/', 'Ábrela en 3D'),
+    ('vaiven', 'Vaivén', 'Áreas de proceso. Abre a los dos lados y regresa sola.', 'Área de proceso', 10, '/industriales/vaiven/?acabado=stainless', 'Ábrela en 3D'),
+    ('cds', 'Reach In', 'Exhibición en tienda. Se quedan abiertas a 90° para surtir.', 'Bebidas', 3, '/cds/', 'Ábrelas en 3D'),
 ]
 # orden de las capas (de atrás hacia adelante) y qué se mueve
 ORDEN = {'abatible': ['fijo', 'hoja'], 'corrediza': ['fijo', 'hoja', 'frente'], 'vaiven': ['izq', 'der', 'fijo'], 'cds': ['fijo', 'p0', 'p1', 'p2']}
@@ -68,8 +68,8 @@ html = f'''<!-- pasillo:inicio -->
            ejemplo). En el teléfono se recorre con el dedo; en la computadora se ve el pasillo a lo largo. -->
       <div class="hx__in" id="adentro">
         <div class="wrap pas__head">
-          <h2 id="adentroT">Un solo trabajo: que el frío no se escape.</h2>
-          <p>Cuatro puertas, cuatro maneras de abrir. Tócalas y mira cómo sube la temperatura si se quedan abiertas.</p>
+          <h2 id="adentroT">Cada acceso, su puerta.</h2>
+          <p>Ábrelas y mira cuánto sube la temperatura si se quedan abiertas.</p>
         </div>
         <div class="pas__track" tabindex="-1">
           <ul class="pas__row" aria-labelledby="adentroT">

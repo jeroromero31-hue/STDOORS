@@ -400,12 +400,12 @@ export function createCDS(stage) {
     views,
     // "ver por dentro": funciones del PDF señaladas sobre la puerta central
     anchors: [
-      { label: 'Puerta a 90°', text: 'Al abrir la puerta por completo se queda abierta a 90°, sin brazo. Si se suelta antes, regresa sola.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.08, 1.5, 0.03) },
-      { label: 'Kwik Torque', text: 'Ajusta la velocidad de cierre de la puerta con 3 o 4 clics.', parent: root, position: V(mx(b1.axisX - 0.008), b1.leafY0 - 0.034, 0.05) },
-      { label: 'Kwik Level', text: 'Va por dentro, en la parte alta de la puerta: no se ve y facilita nivelar una puerta con otra.', parent: root, position: V(mx(b1.axisX - 0.006), b1.leafY1 + 0.0225, 0.05) },
+      { label: 'Puerta a 90°', text: 'Abierta por completo, se queda a 90° sin brazo. Si se suelta antes, regresa sola.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.08, 1.5, 0.03) },
+      { label: 'Kwik Torque', text: 'Velocidad de cierre ajustable con 3 o 4 clics.', parent: root, position: V(mx(b1.axisX - 0.008), b1.leafY0 - 0.034, 0.05) },
+      { label: 'Kwik Level', text: 'Oculto en la parte alta de la puerta. Nivela una puerta con la de al lado.', parent: root, position: V(mx(b1.axisX - 0.006), b1.leafY1 + 0.0225, 0.05) },
       { label: 'Mullion Design', text: 'Columna tipo "T" entre puertas: un marco resistente, pensado para durar.', parent: root, position: V(mull, 1.2, 0.005) },
-      { label: 'Triple sello', text: 'El empaque de triple sello envuelve el marco por dentro y trabaja con un imán integrado para sellar la puerta.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.012, 0.7, -0.022) },
-      { label: 'KeyLED', text: 'Iluminación sin balastro, con conexión eléctrica en un solo extremo y protección de vinilo.', parent: root, position: V(mull, 1.8, -DIM.FRAME_DEPTH - 0.01) },
+      { label: 'Triple sello', text: 'Envuelve el marco por dentro y, con su imán, sella la puerta al cerrar.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.012, 0.7, -0.022) },
+      { label: 'KeyLED', text: 'Sin balastro. Conexión en un solo extremo y protección de vinilo.', parent: root, position: V(mull, 1.8, -DIM.FRAME_DEPTH - 0.01) },
     ],
   };
 }

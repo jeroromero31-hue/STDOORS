@@ -10,7 +10,7 @@ const n = (id) => data.piezas.filter((p) => p.familias.includes(id)).length;
 const PUERTAS = [
   { id: 'abatible', nombre: 'Abatible', como: 'Gira sobre sus bisagras y cierra con chapa de palanca.' },
   { id: 'corrediza', nombre: 'Corrediza', como: 'Corre colgada del riel y, al cerrar, baja para sellar contra el marco.' },
-  { id: 'vaiven', nombre: 'Vaivén', como: 'Semi aislante, para áreas de proceso. Sus hojas abren hacia los dos lados y regresan solas.' },
+  { id: 'vaiven', nombre: 'Vaivén', como: 'Semi aislante, para áreas de proceso. Abre a los dos lados y regresa sola.' },
 ];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

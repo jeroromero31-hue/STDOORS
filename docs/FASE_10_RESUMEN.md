@@ -1002,3 +1002,12 @@ el video que toca a cada pantalla).
   abierta, las C con su resorte y los brazos, como en IMG_1021.
 - Sin choques con el poste (vchk2), gazas del bumper separadas (vloop) y pruebas de la página bien. Inicio y «En tu
   espacio» de la vaivén dibujados de nuevo; texto del paso «Bisagra» al día.
+
+### Fase 19 · textos (8 dic 2026) · decir más con menos
+- Brief de ST (tono B2B, sin exageraciones) y luego «entre menos palabras, mejor», con referencia a Apple: se
+  reescribieron títulos, descripciones, fichas, botones y metadescripciones de Inicio, Puertas frigoríficas (y sus tres
+  páginas), Componentes y Reach In, más los textos de las tarjetas «Ver por dentro» y del pasillo
+  (`scripts/build-pasillo-html.py`, para que no se pierdan al regenerarlo).
+- Sin datos nuevos: se conservan medidas, números de pieza y modelos. Reach In se presenta como puertas de CDS
+  comercializadas por ST Doors; Kwik Torque se atribuye a CDS. «Medidas de hoja: pendiente» pasa a «A la medida de tu
+  vano». Inicio: «Para lo que no puede detenerse.»; llamados: «Solicitar cotización» y «Escríbenos».

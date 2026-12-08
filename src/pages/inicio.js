@@ -77,7 +77,7 @@ $$('.ch').forEach((ch) => {
 const PIEZAS = [['30', 'abatible'], ['27', 'abatible'], ['21', 'abatible'], ['37', 'corrediza'], ['39', 'corrediza'], ['47', 'corrediza'], ['02', 'vaiven'], ['03', 'vaiven']];
 const PUERTA = { abatible: 'Abatible', corrediza: 'Corrediza', vaiven: 'Vaivén' };
 const piezas = PIEZAS.map(([n, fam]) => ({ fam, p: catalog.piezas.find((x) => x.numero === n && x.familias.includes(fam)) })).filter((x) => x.p);
-$('#sysLead').textContent = `${catalog.piezas.length} piezas de repuesto con fotografía y número de catálogo. Cada una se señala sobre su puerta en 3D.`;
+$('#sysLead').textContent = `${catalog.piezas.length} piezas de repuesto con foto y número de catálogo, señaladas en su puerta 3D.`;
 const fig = $('#sysFig'), list = $('#sysList');
 list.innerHTML = piezas.map(({ p, fam }, i) => `<li><a class="sys__row${i ? '' : ' is-on'}" href="${url('componentes/')}?id=${p.id}" data-i="${i}">
     <span class="sys__thumb" aria-hidden="true">${partPicture(p, { sizes: '72px' })}</span>

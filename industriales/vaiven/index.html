@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puerta vaivén — ST Doors</title>
-<meta name="description" content="Puerta vaivén semi aislante para áreas de proceso, cocinas y pasillos, de una o de dos hojas que abren hacia los dos lados. Negro, inoxidable o blanco sanitario.">
+<meta name="description" content="Puerta vaivén semi aislante para áreas de proceso, cocinas y pasillos. Una o dos hojas. Negro, inoxidable o blanco sanitario.">
 <link rel="icon" href="/favicon.png">
 </head>
 <body>
@@ -23,7 +23,7 @@
     <div class="door__col">
       <section class="door__hero" data-view="general" data-open="0">
         <h1>Puerta vaivén</h1>
-        <p class="t-lead">Semi aislante, de una o de dos hojas que abren hacia los dos lados. Para áreas de proceso, cocinas y pasillos.</p>
+        <p class="t-lead">Semi aislante. Una o dos hojas que abren a los dos lados y regresan solas.</p>
         <div class="door__ctl">
           <button class="btn" id="openBtn">Abrir</button>
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
@@ -33,31 +33,31 @@
       </section>
       <section class="door__step" data-view="dosLados" data-open="-63,63">
         <h2>Abre hacia los dos lados</h2>
-        <p class="t-soft">La hoja gira hacia el frente o hacia atrás, según de qué lado se empuje. Con dos hojas, cada una es independiente.</p>
+        <p class="t-soft">Se cruza empujando hacia cualquier lado. Con dos hojas, cada una abre por su cuenta.</p>
       </section>
       <section class="door__step" data-view="bisagra" data-open="0">
         <h2>Dos bisagras por hoja</h2>
-        <p class="t-soft">Cada hoja gira sobre dos bisagras de doble acción, una arriba y otra abajo. Sobre el canto de la hoja va una caja con una placa por cada cara. Junto al marco se ve una fila de dientes: los de la hoja y los eslabones del marco se alternan sobre un perno de acero. Cada diente de la hoja lleva su resorte y un brazo que gira sobre el perno. Abre la puerta para verlo.</p>
+        <p class="t-soft">Bisagras de doble acción, arriba y abajo. Los dientes de la hoja y los eslabones del marco se alternan sobre un perno de acero; el resorte de cada diente regresa la hoja al centro.</p>
       </section>
       <section class="door__step" data-view="empaque" data-open="49,0">
         <h2>Empaque lateral</h2>
-        <p class="t-soft">El empaque lateral corre por los cantos verticales de cada hoja. En catálogo mide 2.415 m.</p>
+        <p class="t-soft">Corre por los cantos verticales de cada hoja y frena el paso del aire. 2.415 m en catálogo.</p>
       </section>
       <section class="door__step" data-view="mirilla" data-open="0">
         <h2>Ventanilla</h2>
-        <p class="t-soft">Cada hoja lleva una ventanilla para ver quién viene del otro lado. La de catálogo es de 40 mm y mide 250 × 750 mm.</p>
+        <p class="t-soft">Para ver quién viene del otro lado. De 40 mm, 250 × 750 mm.</p>
       </section>
       <section class="door__step" data-view="bumper" data-open="0">
         <h2>Bumper</h2>
-        <p class="t-soft">El bumper es una banda flexible en cada cara de la hoja: se atornilla del lado de la bisagra, se va separando de la hoja y, antes del canto, da la vuelta en una gaza que regresa a la hoja con su placa. El de 150 mm va a media altura; el de 500 y el de 1000 mm van desde abajo y pasan por la bisagra con su corte. En catálogo hay bumper de 150, 500 y 1000 mm: elige la medida y míralo en la puerta.</p>
+        <p class="t-soft">Banda flexible en cada cara de la hoja, con su gaza antes del canto. El de 150 mm va a media altura; el de 500 y el de 1000 mm, desde abajo. Elige la medida y míralo en la puerta.</p>
       </section>
       <section class="door__step" data-view="frontal" data-open="0">
         <h2>Marco perimetral</h2>
-        <p class="t-soft">El marco metálico rodea el vano por los lados y por arriba. Entre el marco y cada hoja corre el empaque.</p>
+        <p class="t-soft">Rodea el vano por los lados y por arriba. Entre el marco y cada hoja corre el empaque.</p>
       </section>
       <section class="door__step door__step--frio" data-view="frio" data-open="0" data-termica="1">
         <h2>Semi aislante: frena el frío al paso</h2>
-        <p class="t-soft">Así lo vería una cámara térmica. La vaivén no sella como una puerta de cámara: frena el paso del aire entre dos áreas y deja pasar rápido. Empújala y regresa sola al centro, así el frío sale solo un momento.</p>
+        <p class="t-soft">Así lo vería una cámara térmica. No sella como una puerta de cámara: frena el aire entre dos áreas.</p>
         <div class="row"><button class="btn btn--line" data-paso-btn data-cur="Pasar">Simular paso</button></div>
       </section>
     </div>
@@ -84,7 +84,7 @@
         <div><dt>Perfil de hoja</dt><dd>Aluminio vaivén de 40 mm</dd></div>
         <div><dt>Empaque</dt><dd>Lateral para vaivén, 2.415 m</dd></div>
         <div><dt>Piezas en catálogo</dt><dd id="specCount"></dd></div>
-        <div><dt>Medidas de hoja</dt><dd><span class="badge badge--warn">Pendiente: falta la fuente técnica</span></dd></div>
+        <div><dt>Medidas de hoja</dt><dd>A la medida de tu vano</dd></div>
       </dl>
       <p class="t-small t-soft" style="max-width:640px">El modelo 3D es una reconstrucción a partir de fotografías y del catálogo. No sustituye medidas ni planos de fabricación.</p>
     </div>
@@ -93,7 +93,7 @@
   <section class="surface-navy section" id="cotizar">
     <div class="wrap stack">
       <h2>Tu puerta vaivén, a la medida de tu vano</h2>
-      <p class="t-lead">Escribe cuánto mide y mírala a escala, o con la cámara en tu espacio. Se agrega a tu solicitud con el acabado y las opciones que elegiste.</p>
+      <p class="t-lead">Escribe las medidas del vano y mírala a escala o en tu espacio. Se agrega a tu solicitud con lo que elegiste.</p>
       <div class="row" style="margin-top:8px"><button class="btn" id="addDoor">Agregar a mi solicitud</button><a class="btn btn--line" href="/cotizar/">Ir a mi solicitud</a></div>
     </div>
   </section>

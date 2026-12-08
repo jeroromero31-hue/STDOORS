@@ -48,7 +48,7 @@ export function mountCatalog() {
   const q = $('#q'), grid = $('#catGrid'), start = $('#catStart'), empty = $('#catEmpty'), count = $('#catCount');
   let list = [];
 
-  $('#catLead').textContent = `${piezas.length} piezas de las puertas frigoríficas ST con fotografía real, con el número y el nombre del catálogo impreso.`;
+  $('#catLead').textContent = `${piezas.length} refacciones de las puertas ST, con foto, número y nombre de catálogo.`;
 
   // puertas: tarjetas de entrada (estado inicial) y chips de filtro
   start.innerHTML = data.familias.map((f, i) => `<button class="cat-fam" data-f="${f.id}" style="--i:${i * 3}">
