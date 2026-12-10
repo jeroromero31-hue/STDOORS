@@ -8,7 +8,7 @@ import { track, adRef } from './track.js';
 import { ENDPOINT, folio as newFolio, sendLead, beaconLead } from './leads.js';
 import { WA_NUMBER, ICON as WA_ICON } from './whatsapp.js';
 import catalog from '../data/components.json';
-import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, avisoMedida, porHoja } from './medida.js';
+import { FAM_NAME, famOf, defaults, toCm, describe, cdsFix, cdsFields, cdsSync, onMarcos, avisoMedida, porHoja } from './medida.js';
 import { vano } from './vano.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 
@@ -169,6 +169,7 @@ export function mountQuote() {
       });
       const no = $('input[data-k=sinMedida]', li);
       if (no) no.onchange = () => { $$('input[data-k=ancho], input[data-k=alto]', li).forEach((f) => { f.disabled = no.checked; }); save({ sinMedida: no.checked }); };
+      if (fam === 'cds') onMarcos(li, (marcos) => save({ marcos }));
       $$('[data-n]', li).forEach((b) => { b.onclick = () => {
         save({ puertas: cur().puertas + +b.dataset.n });
       }; });

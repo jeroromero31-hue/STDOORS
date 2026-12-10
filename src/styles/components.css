@@ -1032,3 +1032,10 @@ html.menu-open .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
 .cobrand img { display: block; height: 21px; width: auto; }
 .cobrand img.cobrand__cds { height: 24px; }            /* CDS va primero (calca de ST, 4 dic) */
 .cobrand__rule { width: 1px; align-self: stretch; margin: 2px 0; background: rgba(5,47,73,.28); }
+
+/* 10 dic · marcos CDS de hasta 4 puertas: cada opción dibuja sus marcos con sus puertas */
+.q-f__s { font-weight: var(--w-regular); color: var(--c-ink-soft); font-size: var(--t-xs); }
+.chip--marco { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.chip--marco .mk { display: inline-flex; gap: 3px; }
+.chip--marco .mk i { display: inline-flex; gap: 1px; padding: 2px; border: 1.5px solid currentColor; border-radius: 2px; }
+.chip--marco .mk b { width: 4px; height: 12px; border-radius: 1px; background: currentColor; opacity: .35; }

@@ -34,11 +34,31 @@ export function avisoMedida(fam, c) {
   return p.length ? `${p.join('. ')}. Revisa que la medida esté bien escrita.` : '';
 }
 
+// 10 dic · ST: los marcos CDS son de 1 a 4 puertas. Un juego de más puertas se arma con varios marcos y el cliente
+// decide cómo (6 puertas: 4 + 2, 3 + 3 o 2 + 2 + 2). Opciones: menos marcos primero, sin marcos de una puerta si se
+// puede, y los marcos grandes primero (4 + 2 antes que 3 + 3). Se guardan como texto: "4+2".
+export const CDS_MAX_MARCO = 4;
+export function marcosOpciones(n, max = 6) {
+  const out = [], walk = (left, cap, acc) => {
+    if (!left) { out.push(acc); return; }
+    for (let k = Math.min(cap, left); k >= 1; k--) walk(left - k, k, [...acc, k]);
+  };
+  walk(n, CDS_MAX_MARCO, []);
+  const ones = (a) => a.filter((x) => x === 1).length;
+  out.sort((a, b) => a.length - b.length || (ones(a) > 0) - (ones(b) > 0) || b[0] - a[0]);
+  return out.filter((a) => n <= 2 || ones(a) <= 1).slice(0, max);   // sin opciones llenas de marcos sueltos
+}
+export const marcosDe = (c) => String(c.marcos || '').split('+').map(Number);
+const marcosOk = (txt, n) => { const a = String(txt || '').split('+').map(Number); return a.every((x) => Number.isInteger(x) && x >= 1 && x <= CDS_MAX_MARCO) && a.reduce((t, x) => t + x, 0) === n; };
+export const marcosTxt = (c) => { const a = marcosDe(c); return a.length === 1 ? `1 marco de ${a[0]} ${a[0] === 1 ? 'puerta' : 'puertas'}` : `${a.length} marcos: ${a.join(' + ')}`; };
+
 // una configuración CDS siempre válida: alto 73", un ancho que exista para ese modelo (la Plus de 30" pasa a 26")
 export function cdsFix(c = {}) {
   const modelo = CDS_MOD[c.modelo] ? c.modelo : 'advanced', anchos = CDS_ANCHOS[modelo];
   const w = +c.ancho, ancho = anchos.includes(w) ? w : anchos.filter((a) => a <= (w || 26)).pop() || anchos[0];
-  return { ...c, puertas: Math.max(1, Math.min(12, Math.round(+c.puertas) || 3)), ancho, alto: CDS_H[0], modelo, acabado: CDS_ACABADO[c.acabado] ? c.acabado : 'negro' };
+  const puertas = Math.max(1, Math.min(12, Math.round(+c.puertas) || 3));
+  const marcos = marcosOk(c.marcos, puertas) ? String(c.marcos) : marcosOpciones(puertas)[0].join('+');
+  return { ...c, puertas, marcos, ancho, alto: CDS_H[0], modelo, acabado: CDS_ACABADO[c.acabado] ? c.acabado : 'negro' };
 }
 
 export function defaults(fam, item = {}) {
@@ -58,6 +78,8 @@ export function cdsFields(c, uid, sm = false) {
   return `
     <div class="q-f"><span class="q-f__l" id="cn-${uid}">Puertas en el juego</span>
       <div class="q-qty" role="group" aria-labelledby="cn-${uid}"><button type="button" data-n="-1" aria-label="Una puerta menos">−</button><output data-out="puertas">${c.puertas}</output><button type="button" data-n="1" aria-label="Una puerta más">+</button></div></div>
+    <div class="q-f"><span class="q-f__l" id="cm-${uid}">Marcos <small class="q-f__s">de hasta 4 puertas</small></span>
+      <div class="chips" role="group" aria-labelledby="cm-${uid}" data-marcos="${c.puertas}" data-sm="${sm ? 1 : 0}">${marcosChips(c, ch)}</div></div>
     ${row('modelo', 'Modelo', Object.entries(CDS_MOD).map(([v, t]) => `<button type="button" class="${ch}" data-k="modelo" data-v="${v}" aria-pressed="${c.modelo === v}">${t}</button>`).join(''))}
     ${row('ancho', 'Ancho de cada puerta', CDS_W.map((w) => `<button type="button" class="${ch} chip--in" data-k="ancho" data-v="${w}" aria-pressed="${c.ancho === w}"${anchos.includes(w) ? '' : ' disabled'}>${w}"<small>${cmOf(w)} cm</small></button>`).join(''),
       `<p class="q-note t-small" data-cds-note${c.modelo === 'plus' ? '' : ' hidden'}>La Plus se fabrica en 23" y 26".</p>`)}
@@ -65,8 +87,19 @@ export function cdsFields(c, uid, sm = false) {
     ${row('acabado', 'Acabado', Object.entries(CDS_ACABADO).map(([v, t]) => `<button type="button" class="${ch}" data-k="acabado" data-v="${v}" aria-pressed="${c.acabado === v}"><i aria-hidden="true"></i>${t}${CDS_PEDIDO[v] ? '<small class="chip__tag">Bajo pedido</small>' : ''}</button>`).join(''),
       `<p class="q-note t-small" data-cds-pedido${c.acabado === 'cromo' ? '' : ' hidden'}>El cromo se fabrica bajo pedido.</p>`)}`;
 }
+function marcosChips(c, ch) {
+  return marcosOpciones(c.puertas).map((a) => `<button type="button" class="${ch} chip--marco" data-marco="${a.join('+')}" aria-pressed="${c.marcos === a.join('+')}" aria-label="${a.length === 1 ? `Un marco de ${a[0]}` : `${a.length} marcos: ${a.join(', ')}`}"><span class="mk" aria-hidden="true">${a.map((x) => `<i style="--d:${x}">${'<b></b>'.repeat(x)}</i>`).join('')}</span>${a.join(' + ')}</button>`).join('');
+}
+// los botones de marcos cambian con el número de puertas: quien monta los campos escucha los clics en [data-marcos]
+export function onMarcos(root, put) {
+  root.querySelectorAll('[data-marcos]').forEach((box) => box.addEventListener('click', (e) => { const b = e.target.closest('[data-marco]'); if (b) put(b.dataset.marco); }));
+}
 export function cdsSync(root, c) {
   const anchos = CDS_ANCHOS[c.modelo];
+  root.querySelectorAll('[data-marcos]').forEach((box) => {
+    if (box.dataset.marcos !== String(c.puertas)) { box.dataset.marcos = c.puertas; box.innerHTML = marcosChips(c, box.dataset.sm === '1' ? 'chip chip--sm' : 'chip'); }
+    box.querySelectorAll('[data-marco]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.marco === c.marcos)));
+  });
   root.querySelectorAll('.chip[data-k][data-v]').forEach((b) => {
     const k = b.dataset.k; if (!(k in c)) return;
     b.setAttribute('aria-pressed', String(String(c[k]) === b.dataset.v));
@@ -89,7 +122,7 @@ const ACABADO = { hygienicWhite: 'blanco sanitario', stainless: 'inoxidable', bl
 // una línea de texto para el mensaje de la solicitud
 export function describe(fam, c) {
   if (!c) return '';
-  if (fam === 'cds') { c = cdsFix(c); return `${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}" (${cmOf(c.ancho)} × ${cmOf(c.alto)} cm cada una), modelo ${CDS_MOD[c.modelo]}, acabado ${CDS_ACABADO[c.acabado].toLowerCase()}${CDS_PEDIDO[c.acabado] ? ' (bajo pedido)' : ''}`; }
+  if (fam === 'cds') { c = cdsFix(c); return `${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}" (${cmOf(c.ancho)} × ${cmOf(c.alto)} cm cada una), en ${marcosTxt(c)}, modelo ${CDS_MOD[c.modelo]}, acabado ${CDS_ACABADO[c.acabado].toLowerCase()}${CDS_PEDIDO[c.acabado] ? ' (bajo pedido)' : ''}`; }
   const parts = [];
   if (c.acabado && ACABADO[c.acabado]) parts.push(`acabado ${ACABADO[c.acabado]}`);
   const dos = porHoja(fam, c);
@@ -108,9 +141,10 @@ const VW = 360, VH = 230, G = 188;   // ancho y alto del dibujo; línea del piso
 export function plano(fam, c) {
   const cds = fam === 'cds';
   const known = cds || (c.ancho && c.alto && !c.sinMedida);
-  const n = cds ? c.puertas : (porHoja(fam, c) ? 2 : 1), FR = cds ? 5 : 0;
+  const n = cds ? c.puertas : (porHoja(fam, c) ? 2 : 1), FR = cds ? 5 : 0, GAP = 3;
   const W = cds ? c.ancho * IN : (known ? +c.ancho * n : 100), H = cds ? c.alto * IN : (known ? +c.alto : 210);
-  const setW = cds ? n * W + 2 * FR : W, rail = fam === 'corrediza' ? W + 12 : 0;
+  const grupos = cds ? marcosDe(cdsFix(c)) : [n];                       // puertas por marco
+  const setW = cds ? n * W + grupos.length * 2 * FR + (grupos.length - 1) * GAP : W, rail = fam === 'corrediza' ? W + 12 : 0;
   const left = fam === 'corrediza' && c.mano === 'izquierda';
   const PERSON = 75;                           // persona (45 cm) más 30 cm de aire
   const k = Math.min(150 / Math.max(H + 16, 190), (VW - 56) / (PERSON + setW + rail + 20));
@@ -122,9 +156,15 @@ export function plano(fam, c) {
   s.push(`<g class="pl-p"><circle cx="${x0 + X(22)}" cy="${G - X(159)}" r="${X(11)}"/><rect x="${x0}" y="${G - X(146)}" width="${X(44)}" height="${X(146)}" rx="${X(18)}"/></g>`);
   s.push(`<text class="pl-s" x="${x0 + X(22)}" y="${G - X(176)}" text-anchor="middle">1.70 m</text>`);
   if (cds) {
-    s.push(`<rect class="pl-f" x="${dx}" y="${top - X(FR)}" width="${X(setW)}" height="${X(H + FR)}"/>`);
+    const doorX = [];                                                   // x de cada puerta, marco por marco
+    let fx = 0;
+    grupos.forEach((g) => {
+      s.push(`<rect class="pl-f" x="${dx + X(fx)}" y="${top - X(FR)}" width="${X(g * W + 2 * FR)}" height="${X(H + FR)}"/>`);
+      for (let j = 0; j < g; j++) doorX.push(fx + FR + j * W);
+      fx += g * W + 2 * FR + GAP;
+    });
     for (let i = 0; i < n; i++) {
-      const x = dx + X(FR + i * W), gl = X(6);
+      const x = dx + X(doorX[i]), gl = X(6);
       s.push(`<rect class="pl-d" x="${x}" y="${top}" width="${X(W)}" height="${X(H)}"/>`);
       s.push(`<rect class="pl-glass" x="${x + gl}" y="${top + gl}" width="${X(W) - 2 * gl}" height="${X(H) - 2 * gl}"/>`);
       for (let r = 1; r <= 5; r++) s.push(`<line class="pl-sh" x1="${x + gl}" x2="${x + X(W) - gl}" y1="${top + gl + (X(H) - 2 * gl) * r / 6}" y2="${top + gl + (X(H) - 2 * gl) * r / 6}"/>`);
@@ -172,7 +212,7 @@ export function plano(fam, c) {
   const vx = Math.min(VW - 26, (fam === 'corrediza' && !left ? dx + X(W + rail) + 4 : dx + X(setW)) + 14);
   s.push(`<g class="pl-c"><line x1="${vx}" x2="${vx}" y1="${top}" y2="${G}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${top}" y2="${top}"/><line x1="${vx - 5}" x2="${vx + 5}" y1="${G}" y2="${G}"/></g>`);
   s.push(`<text class="pl-t${known ? '' : ' is-q'}" transform="translate(${vx + 13} ${(top + G) / 2}) rotate(-90)" text-anchor="middle">${hl}</text>`);
-  const label = cds ? `Plano: juego de ${n} puertas Reach In de ${c.ancho} por ${c.alto} pulgadas, junto a una persona de 1.70 m`
+  const label = cds ? `Plano: juego de ${n} puertas Reach In de ${c.ancho} por ${c.alto} pulgadas, en ${marcosTxt(cdsFix(c))}, junto a una persona de 1.70 m`
     : `Plano: ${FAM_NAME[fam].toLowerCase()}${known ? (porHoja(fam, c) ? ` de dos hojas iguales de ${c.ancho} por ${c.alto} centímetros cada una` : ` de ${c.ancho} por ${c.alto} centímetros`) : ', medida por definir'}, junto a una persona de 1.70 m`;
   return `<svg class="plano" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${s.join('')}</svg>`;
 }

@@ -1,7 +1,7 @@
 // Fase 11 · Vista previa en vivo: la puerta dibujada de frente, a escala, con su acabado, su medida y sus opciones,
 // junto a una persona de 1.70 m. Cambia al instante mientras el cliente configura (Inicio, Cotizar). Es un dibujo
 // ligero (SVG, sin descargas); el 3D a la medida se abre con «Mírala en 3D».
-import { CDS_MOD, clampMedida, porHoja } from './medida.js';
+import { CDS_MOD, clampMedida, porHoja, cdsFix, marcosDe } from './medida.js';
 
 const IN = 2.54;
 let uid = 0;
@@ -43,8 +43,9 @@ export function doorArt(fam, c = {}) {
   const hojas = fam === 'vaiven' ? (porHoja(fam, c) ? 2 : 1) : 1;
   const LW = cds ? 0 : (cm ? cm.w : (fam === 'vaiven' ? tw / 2 : tw));               // ancho de una hoja
   const W = cds ? (c.ancho || 26) * IN : LW * hojas, H = cds ? (c.alto || 73) * IN : (cm ? cm.h : th);
-  const n = cds ? (c.puertas || 3) : 1, FR = cds ? 6 : 8;           // marco (cm)
-  const setW = cds ? n * W + 2 * FR : W + 2 * FR, rail = fam === 'corrediza' ? W + 10 : 0;
+  const n = cds ? (c.puertas || 3) : 1, FR = cds ? 6 : 8, GAP = 3;   // marco (cm); entre marcos CDS, 3 cm
+  const grupos = cds ? marcosDe(cdsFix({ ...c, puertas: n })) : [1];  // 10 dic · marcos de hasta 4 puertas
+  const setW = cds ? n * W + grupos.length * 2 * FR + (grupos.length - 1) * GAP : W + 2 * FR, rail = fam === 'corrediza' ? W + 10 : 0;
   const left = c.mano === 'izquierda';
   const PERSON = 78;
   const k = Math.min(178 / Math.max(H + FR + 22, 200), (VW - 70) / (PERSON + setW + rail + 16));
@@ -63,12 +64,17 @@ export function doorArt(fam, c = {}) {
   s.push(`<text class="dp-s" x="${x0 + X(22)}" y="${G - X(178)}" text-anchor="middle">1.70 m</text>`);
   if (cds) {
     // juego CDS: marco negro (o cromo, bajo pedido), puertas de vidrio con parrillas y productos
-    const fx = dx, fw = X(setW), ft = top - X(FR), cr = c.acabado === 'cromo', mk = cr ? 'cr' : 'k';
-    s.push(`<rect class="dp-shadow" x="${fx + 3}" y="${ft + 4}" width="${fw}" height="${G - ft - 4}"/>`);
-    s.push(`<rect x="${fx}" y="${ft}" width="${fw}" height="${G - ft}" fill="url(#${id}${mk})"/>`);
+    const ft = top - X(FR), cr = c.acabado === 'cromo', mk = cr ? 'cr' : 'k';
+    const doorX = [], frames = [];
+    let fx0 = 0;
+    grupos.forEach((g) => { frames.push([fx0, g * W + 2 * FR]); for (let j = 0; j < g; j++) doorX.push(fx0 + FR + j * W); fx0 += g * W + 2 * FR + GAP; });
+    frames.forEach(([fx, fw]) => {
+      s.push(`<rect class="dp-shadow" x="${dx + X(fx) + 3}" y="${ft + 4}" width="${X(fw)}" height="${G - ft - 4}"/>`);
+      s.push(`<rect x="${dx + X(fx)}" y="${ft}" width="${X(fw)}" height="${G - ft}" fill="url(#${id}${mk})"/>`);
+    });
     const COLORS = ['#c8423b', '#e2a33a', '#3f8f4e', '#2f6fa8', '#d9d2c4', '#7a4a2e'];
     for (let i = 0; i < n; i++) {
-      const x = dx + X(FR + i * W), w = X(W), gx = x + X(3.5), gw = w - X(7), gy = top + X(3.5), gh = X(H) - X(7);
+      const x = dx + X(doorX[i]), w = X(W), gx = x + X(3.5), gw = w - X(7), gy = top + X(3.5), gh = X(H) - X(7);
       s.push(`<rect x="${x}" y="${top}" width="${w}" height="${X(H)}" fill="url(#${id}${mk})" stroke="${cr ? '#8d959b' : '#0d0e0f'}" stroke-width=".6"/>`);
       s.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="url(#${id}gl)"/>`);
       for (let r = 1; r <= 5; r++) {
@@ -80,7 +86,7 @@ export function doorArt(fam, c = {}) {
       s.push(`<rect x="${gx}" y="${gy}" width="${gw * 0.35}" height="${gh}" fill="#fff" opacity=".18"/>`);
       s.push(`<rect x="${x + w - X(5)}" y="${top + X(H) * 0.32}" width="${X(2.4)}" height="${X(H) * 0.36}" rx="1" fill="${cr ? '#c9cfd3' : '#0a0b0c'}"${cr ? ' stroke="#7f878d" stroke-width=".5"' : ''}/>`);
     }
-    s.push(`<rect x="${fx}" y="${ft}" width="${fw}" height="${X(FR) * 0.9}" fill="${cr ? '#aeb5ba' : '#111214'}"/>`);
+    frames.forEach(([fx, fw]) => s.push(`<rect x="${dx + X(fx)}" y="${ft}" width="${X(fw)}" height="${X(FR) * 0.9}" fill="${cr ? '#aeb5ba' : '#111214'}"/>`));
   } else if (fam === 'corrediza') {
     const ext = X(6), rx = left ? dx - X(rail) : dx;
     s.push(`<rect class="dp-hole" x="${dx}" y="${top}" width="${X(W)}" height="${X(H)}"/>`);
