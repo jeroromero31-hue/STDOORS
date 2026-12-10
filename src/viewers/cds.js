@@ -68,13 +68,43 @@ export function createCDS(stage) {
   // botellas y latas con menos lados fuera de «alta» (3/4: a su tamaño no se nota y son la mayor parte de los triángulos)
   const prevK = globalThis.__stLatheK;
   if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : 0.75;
-  const products = new Products(root, shelves.trays, M, ctrls);
+  const bebidas = new Products(root, shelves.trays, M, ctrls);
   if (prevK === undefined) delete globalThis.__stLatheK;
-  products.setMaxRows(ROWS[stage.quality] || 3);
+  bebidas.setMaxRows(ROWS[stage.quality] || 3);
+  let products = bebidas;
+
+  // 10 dic · la LT es para congelación: sus parrillas llevan botes de helado y cajas de congelados (ST). Cada bebida
+  // tiene su congelado del mismo ancho de carril, así que las parrillas no cambian; se arman la primera vez que se pide.
+  const FROZEN = { cola: 'hChoc', lima: 'hLimon', mineral: 'hVainilla', lager: 'hFresa', agua: 'cVerduras', naranja: 'cPapas', te: 'cBrocoli', ambar: 'cCarne', verde: 'cNuggets', jugo: 'hMango', leche: 'hNapo' };
+  let congelados = null;
+  const productHooks = [];
+  const useProducts = (next) => {
+    if (next === products) return;
+    if (products.held) products.returnHeld();
+    products.resetAll(); products.root.visible = false;
+    next.root.visible = true; next.setMaxRows(products.maxRows); products = next;
+    if (interaction) interaction.products = next;
+    if (stage.invalidate) stage.invalidate(3);
+  };
+  const frozenProducts = () => {
+    if (congelados) return congelados;
+    const key = (sku) => Object.keys(SKUS).find((k) => SKUS[k] === sku);
+    const trays = shelves.trays.map((t) => ({ ...t, sku: SKUS[FROZEN[key(t.sku)]] || t.sku }));
+    if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : 0.75;
+    congelados = new Products(root, trays, M, ctrls);
+    if (prevK === undefined) delete globalThis.__stLatheK;
+    congelados.root.name = 'ProductosCongelados'; congelados.root.visible = false;
+    productHooks.forEach((f) => f(congelados));
+    return congelados;
+  };
 
   // modelo: Advanced y Plus llevan dos vidrios; LT, tres (brief §3 y PDF). Lo demás no cambia por fuera.
-  let model = 'advanced';
-  const setModel = (id) => { if (!MODELS[id]) throw new Error(`Modelo CDS desconocido: ${id}`); model = id; doors.forEach((d) => { d.panes.middle.visible = MODELS[id].panes === 3; }); };
+  let model = 'advanced', interaction = null;
+  const setModel = (id) => {
+    if (!MODELS[id]) throw new Error(`Modelo CDS desconocido: ${id}`); model = id;
+    doors.forEach((d) => { d.panes.middle.visible = MODELS[id].panes === 3; });
+    useProducts(id === 'lt' ? frozenProducts() : bebidas);
+  };
   setModel(model);
 
   // ---------- Fase 14C · acabado del marco, las puertas y las jaladeras: negro (estándar) o cromo (bajo pedido) ----------
@@ -112,7 +142,7 @@ export function createCDS(stage) {
   };
 
   // ---------- Fase 18 · etiqueta CDS · ST en cada cristal ----------
-  // Como la mandó ST (4 dic): calca transparente arriba a la derecha de cada cristal, con borde negro; primero CDS (su
+  // Como la mandó ST (4 dic): calca transparente arriba de cada cristal (a la izquierda desde el 10 dic), con borde negro; primero CDS (su
   // logo de catálogo: negro, gris, azul, blanco y rojo, con «Commercial Display Systems»), una línea clara y después ST en
   // su azul con «COLD STORAGE DOORS». Se dibuja en un lienzo con los logos del sitio (img/marca) y va pegada a la cara de
   // afuera del vidrio, así que gira con la hoja.
@@ -143,8 +173,9 @@ export function createCDS(stage) {
   BAYS.forEach((b, i) => {
     const pivot = doors[i].pivot, lx0 = b.leafX0 - b.axisX, lx1 = b.leafX1 - b.axisX;
     const gx0 = lx0 + ST.STILE, gx1 = lx1 - ST.STILE, gy1 = b.leafY1 - ST.TOP_RAIL;
-    // la hoja se construye reflejada (mano −1): su lado izquierdo es la derecha del que la ve
-    const right = b.hand < 0 ? gx0 + LABEL.inset + LABEL.w / 2 : gx1 - LABEL.inset - LABEL.w / 2;
+    // la hoja se construye reflejada (mano −1): su lado izquierdo es la derecha del que la ve.
+    // 10 dic · ST: la calca va arriba a la IZQUIERDA del cristal (así viene en las puertas reales)
+    const right = b.hand < 0 ? gx1 - LABEL.inset - LABEL.w / 2 : gx0 + LABEL.inset + LABEL.w / 2;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(LABEL.w, LABEL.h), labelMat);
     m.name = 'EtiquetaCDS-ST'; m.position.set(right, gy1 - LABEL.inset - LABEL.h / 2, ST.GLASS_FRONT + 0.0006); m.renderOrder = 6;
     if (b.hand < 0) m.scale.x = -1;                                // que se lea derecha
@@ -327,7 +358,6 @@ export function createCDS(stage) {
     else c.openTo(deg, { release: true, speed: 1 });             // se suelta antes de 90°: el autocierre la regresa
   };
   const all = (deg) => ctrls.forEach((c) => open(c, deg));
-  let interaction = null;
   const motion = {
     attachDrag({ onGrab } = {}) {
       interaction = new Interaction({
@@ -364,7 +394,10 @@ export function createCDS(stage) {
     },
     giveBack: () => { products.returnHeld(); if (stage.invalidate) stage.invalidate(30); },
     get holding() { return products.info(); },
-    onProduct(f) { products.on('held', (i) => f(i)); products.on('returned', () => f(null)); },
+    onProduct(f) {
+      const hook = (p) => { p.on('held', (i) => f(i)); p.on('returned', () => f(null)); };
+      hook(bebidas); if (congelados) hook(congelados); productHooks.push(hook);
+    },
     // pasos: data-open="90" (las tres) o "0,90,0" (una cifra por puerta); data-led="0|1"
     step(d) {
       if (d.open !== undefined) { const a = String(d.open).split(',').map(Number); ctrls.forEach((c, i) => open(c, a[i] ?? a[0])); }
@@ -375,12 +408,12 @@ export function createCDS(stage) {
 
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   return {
-    root, M, frame, doors, ctrls, products, shelves, motion,
+    root, M, frame, doors, ctrls, get products() { return products; }, shelves, motion,
     // «Ver el frío»: una salida por puerta (cada vano se refleja sobre su propio centro: conserva su ancho)
     thermal: {
       wallZ: -0.007, floorY: 0, openings: () => ctrls.map((c, i) => ({ x0: BAYS[i].x0, x1: BAYS[i].x1, top: BAYS[i].leafY1, amount: Math.min(1, c.angle / HOLD.HOLD_ANGLE) })),
-      // aplicación de cada modelo según strefrigeracion.com (Plus y Advanced: refrigeración −5 °C; LT: congelación −20 °C)
-      note: () => (model === 'lt' ? 'LT: congelación, −20 °C' : `${MODELS[model].name.replace('Legacy ', '')}: refrigeración, −5 °C`),
+      // aplicación de cada modelo: Advanced 2 °C (ST, 10 dic); Plus −5 °C y LT −20 °C (strefrigeracion.com)
+      note: () => (model === 'lt' ? 'LT: congelación, −20 °C' : model === 'advanced' ? 'Advanced: refrigeración, 2 °C' : 'Plus: refrigeración, −5 °C'),
     },
     fog,
     setInside: backdrop.setInside,

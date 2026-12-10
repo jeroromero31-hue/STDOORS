@@ -1149,7 +1149,29 @@ var oi = {
     sub: "Pasteurizada",
     vol: "1 L"
    }
-  }
+  },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hChoc: { kind: "tub", name: "Helado de chocolate", vol: "473 ml", lane: 0.076, rowPitch: 0.078, r: .036, rb: .031, h: .088, art: { bg: "#4a2614", ink: "#ffffff", accent: "#8a4b23", title: "HELADO", sub: "Chocolate", vol: "473 ml" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hLimon: { kind: "tub", name: "Nieve de limón", vol: "473 ml", lane: 0.076, rowPitch: 0.078, r: .036, rb: .031, h: .088, art: { bg: "#eaf7cf", ink: "#2c5a12", accent: "#7bbf2a", title: "NIEVE", sub: "Limón", vol: "473 ml" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hVainilla: { kind: "tub", name: "Helado de vainilla", vol: "473 ml", lane: 0.076, rowPitch: 0.078, r: .036, rb: .031, h: .088, art: { bg: "#fbecd3", ink: "#5b2a14", accent: "#c8742f", title: "HELADO", sub: "Vainilla", vol: "473 ml" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hFresa: { kind: "tub", name: "Helado de fresa", vol: "473 ml", lane: 0.076, rowPitch: 0.078, r: .036, rb: .031, h: .088, art: { bg: "#fbd6de", ink: "#8a1830", accent: "#e0456b", title: "HELADO", sub: "Fresa", vol: "473 ml" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  cVerduras: { kind: "box", name: "Verduras mixtas congeladas", vol: "500 g", lane: 0.077, rowPitch: 0.054, w: .07, h: .19, d: .046, art: { bg: "#2f8a3c", ink: "#ffffff", accent: "#f2c230", title: "VERDURAS", sub: "Mezcla congelada", vol: "500 g" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  cPapas: { kind: "box", name: "Papas a la francesa", vol: "1 kg", lane: 0.077, rowPitch: 0.054, w: .07, h: .19, d: .046, art: { bg: "#c62b2b", ink: "#ffffff", accent: "#f6c21a", title: "PAPAS", sub: "A la francesa", vol: "1 kg" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  cBrocoli: { kind: "box", name: "Brócoli congelado", vol: "500 g", lane: 0.077, rowPitch: 0.054, w: .07, h: .19, d: .046, art: { bg: "#1f6b35", ink: "#ffffff", accent: "#9fd356", title: "BRÓCOLI", sub: "Congelado", vol: "500 g" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  cCarne: { kind: "box", name: "Hamburguesas de res", vol: "8 pzas", lane: 0.071, rowPitch: 0.114, w: .064, h: .16, d: .108, art: { bg: "#7a1f12", ink: "#ffffff", accent: "#e8a23a", title: "CARNE", sub: "Hamburguesas", vol: "8 pzas" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  cNuggets: { kind: "box", name: "Nuggets de pollo", vol: "800 g", lane: 0.071, rowPitch: 0.114, w: .064, h: .16, d: .108, art: { bg: "#f0b429", ink: "#4a2a00", accent: "#c0392b", title: "NUGGETS", sub: "De pollo", vol: "800 g" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hMango: { kind: "tub", name: "Helado de mango", vol: "1.9 L", lane: 0.105, rowPitch: 0.104, r: .05, rb: .044, h: .118, art: { bg: "#ffcf3d", ink: "#6a2a00", accent: "#ff7a1a", title: "HELADO", sub: "Mango", vol: "1.9 L" } },
+  // [sitio] 10 dic · congelados para la LT (ST: «puertas LT con botes y empaques de producto congelado»)
+  hNapo: { kind: "tub", name: "Helado napolitano", vol: "1.9 L", lane: 0.105, rowPitch: 0.104, r: .05, rb: .044, h: .118, art: { bg: "#fff4e2", ink: "#5b2a14", accent: "#e0456b", title: "HELADO", sub: "Napolitano", vol: "1.9 L" } }
  },
  Sh = [
   ["leche", "mineral", "lima", "cola", "cola"],
@@ -1371,6 +1393,23 @@ function Nr(i, t) {
    r: .0305,
    h: .228
   }
+ } else if (e.kind === "tub") {
+  // [sitio] 10 dic · bote de helado: cuerpo cónico con su etiqueta, tapa y fondo del color de la marca
+  let o = e.r, b = e.rb, H = e.h,
+   a = new Me(o, b, H, LK(32), 1, !0);
+  a.translate(0, H / 2, 0);
+  let l = new Wt({ map: Cr(e, { w: 1024, h: 384 }), roughness: .42, metalness: 0, side: Te }),
+   lid = new Wt({ color: new Lt(e.art.accent), roughness: .38, metalness: 0 }),
+   h = new Me(o + .0022, o + .0022, .013, LK(32));
+  h.translate(0, H + .0055, 0);
+  let c = new Me(b, b, .002, LK(24));
+  c.translate(0, .001, 0), n = [{ geo: a, mat: l, main: !0 }, { geo: h, mat: lid }, { geo: c, mat: lid }], s = { r: o + .0022, h: H + .012 }
+ } else if (e.kind === "box") {
+  // [sitio] 10 dic · caja de congelado parada en la parrilla, con el arte de los envases de cartón
+  let h = new Ot(e.w, e.h, e.d);
+  h.translate(0, e.h / 2, 0);
+  let c = dh(e), u = b => new Wt({ map: b, roughness: .5, metalness: 0 }), d = u(c.side), f = u(c.top), g = u(c.front);
+  n = [{ geo: h, mat: [d, d, f, f, g, d], main: !0 }], s = { r: e.d / 2, h: e.h }
  } else {
   let h = new Ot(.095, .195, .064);
   h.translate(0, .195 / 2, 0);

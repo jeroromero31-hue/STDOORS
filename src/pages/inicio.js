@@ -149,3 +149,22 @@ if (waDirect()) $('#homeMail').before(waLink('inicio-final', { cls: 'btn btn--li
 
 // Fase 11B · «Baja a −20 °C»: termómetro, escarcha y recorrido de 60 s, encima de todo lo anterior
 mountFrio();
+
+// 10 dic · cifras de las ventajas CDS: cuentan desde cero la primera vez que se ven
+{
+  const proof = document.querySelector('.cds-proof');
+  if (proof && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nums = [...proof.querySelectorAll('b[data-to]')];
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
+      const t0 = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / 1600), e = 1 - (1 - k) ** 3;
+        nums.forEach((b) => { const v = Math.round(+b.dataset.to * e); b.textContent = b.dataset.fmt ? v.toLocaleString('es-MX') : v; });
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(proof);
+  }
+}

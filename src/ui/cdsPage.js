@@ -9,9 +9,9 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // Lo que dice el catálogo Legacy de cada modelo, sin agregar nada: vidrios, resistencia, argón y protección contra la
 // humedad (65 %, 100 % y 89 %). La temperatura de aplicación viene de la página de ST (strefrigeracion.com/reachin.php):
-// refrigeración −5 °C en Advanced y Plus, congelación −20 °C en LT.
+// refrigeración −5 °C en Plus, congelación −20 °C en LT. 10 dic · ST: Advanced, refrigeración a 2 °C.
 const MODELOS = [
-  { id: 'advanced', nombre: 'Advanced', uso: 'Refrigeración', temp: '−5 °C', vidrios: 2, resistencia: false, argon: true, proteccion: 65, anchos: '23", 26" o 30"' },
+  { id: 'advanced', nombre: 'Advanced', uso: 'Refrigeración', temp: '2 °C', vidrios: 2, resistencia: false, argon: true, proteccion: 65, anchos: '23", 26" o 30"' },
   { id: 'plus', nombre: 'Plus', uso: 'Refrigeración', temp: '−5 °C', vidrios: 2, resistencia: true, argon: false, proteccion: 100, anchos: '23" o 26"' },
   { id: 'lt', nombre: 'LT', uso: 'Congelación', temp: '−20 °C', vidrios: 3, resistencia: true, argon: false, proteccion: 89, anchos: '23", 26" o 30"' },
 ];
@@ -82,15 +82,23 @@ function comparador(root) {
             <div><dt>Vidrios</dt><dd data-k="vid"></dd></div>
             <div><dt>Resistencia</dt><dd data-k="res"></dd></div>
             <div><dt>Gas argón</dt><dd data-k="gas"></dd></div>
-            <div class="cmp__meter"><dt>Protección contra la humedad</dt><dd><span class="cmp__pct" data-k="pct"></span><span class="cmp__bar"><i></i></span></dd></div>
+            <div class="cmp__meter"><dt>Protección contra la humedad relativa</dt><dd><span class="cmp__pct" data-k="pct"></span><span class="cmp__bar"><i></i></span></dd></div>
             <div><dt>Medidas</dt><dd data-k="med"></dd></div>
-            <div><dt>Garantía</dt><dd>5 años</dd></div>
+            <div><dt>Garantía</dt><dd>5 años en iluminación y sistemas de bisagras</dd></div>
           </dl>
+          <div class="cmp__opt" data-only="advanced">
+            <p class="cmp__opt-t">Opcional Legacy Advanced</p>
+            <ul>
+              <li><span>3 vidrios con argón</span><b>70 %</b><i style="--p:.70"></i></li>
+              <li><span>2 vidrios con argón y Low-E</span><b>74.5 %</b><i style="--p:.745"></i></li>
+            </ul>
+            <p class="t-small t-soft">De protección contra la humedad relativa.</p>
+          </div>
           <button class="btn cmp__go" data-cur="Ver en 3D">Ver en 3D</button>
         </div>
       </div>
     </div>
-    <p class="t-small t-soft cmp__src">Vidrios y protección según el catálogo Legacy. Temperatura de aplicación según strefrigeracion.com.</p>`;
+    <p class="t-small t-soft cmp__src">Vidrios y protección según el catálogo Legacy. Temperatura: Advanced según ST; Plus y LT según strefrigeracion.com.</p>`;
   const svg = root.querySelector('.cut'), panel = root.querySelector('.cmp__panel');
   let cur = null, counter = 0;
   const set = (id, user) => {
@@ -106,6 +114,7 @@ function comparador(root) {
     const tick = (now) => { if (my !== counter) return; const k = reducedMo() ? 1 : Math.min(1, (now - t0) / 700), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); pct.textContent = `${v} %`; pct.dataset.v = v; if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     panel.querySelector('.cmp__go').textContent = `Ver la ${m.nombre} en 3D`;
+    panel.querySelectorAll('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== id; });
     drawCorte(svg, m);
     if (user) { panel.classList.remove('is-swap'); void panel.offsetWidth; panel.classList.add('is-swap'); }
   };

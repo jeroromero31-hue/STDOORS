@@ -466,3 +466,16 @@ html:not(.js) .hx__cue { display: none; }
   .hx__lead { font-size: var(--t-md); }
   .hx__copy { gap: clamp(10px, 2.2svh, 20px); }
 }
+
+/* 10 dic · prueba rápida de las ventajas CDS (lleva a /cds/#ventajas). Tres cifras que cuentan al entrar. */
+.cds-proof { display: grid; grid-template-columns: repeat(3, auto) 1fr; align-items: start; gap: var(--s-5); width: 100%; max-width: 44rem; margin: var(--s-2) 0 var(--s-3);
+  padding: var(--s-4) var(--s-5); border-radius: 16px; border: 1px solid var(--c-line-navy); background: rgba(255,255,255,.04); color: inherit; text-decoration: none;
+  transition: border-color var(--d-ui), background var(--d-ui); }
+.cds-proof:hover { border-color: var(--c-cyan); background: rgba(22,185,203,.07); }
+.cds-proof__i { display: grid; gap: 2px; }
+.cds-proof__i b { font-size: var(--t-2xl); line-height: 1; font-weight: var(--w-heavy); font-variant-numeric: tabular-nums; color: #fff; }
+.cds-proof__i small { font-size: var(--t-xs); color: var(--c-on-navy-soft); max-width: 16ch; }
+.cds-proof__i em { font-style: normal; color: #F9A21B; font-weight: var(--w-bold); }
+.cds-proof__go { justify-self: end; align-self: end; font-size: var(--t-sm); font-weight: var(--w-bold); color: var(--c-cyan); white-space: nowrap; }
+.cds-proof__go::after { content: " →"; }
+@media (max-width: 640px) { .cds-proof { grid-template-columns: repeat(3, 1fr); gap: var(--s-3); padding: var(--s-4); } .cds-proof__go { grid-column: 1 / -1; justify-self: start; } .cds-proof__i b { font-size: var(--t-xl); } }
