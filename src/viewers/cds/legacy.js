@@ -554,11 +554,12 @@ function xh(i) {
   header: null,
   sill: null,
   topHinges: [],
+  topPivots: [],
   bottomHinges: [],
   leds: [],
   ledLights: [],
   interior: []
- }, d = -h / 2;
+ }, d = -h / 2, nylon = new Wt({ color: 15921899, roughness: .55, metalness: 0 });
  u.header = ce(t, Xi(e, o, h, .005), i.blackAlu, 0, s + r + o / 2, d, "Header"), u.sill = ce(t, Xi(e, s, h, .005), i.blackAlu, 0, s / 2, d, "Sill");
  for (let V of [-1, 1]) u.jambs.push(ce(t, Xi(a, r + .002, h, .004), i.blackAlu, V * (e / 2 - a / 2), s + r / 2, d, "Jamb"));
  for (let V = 0; V < 2; V++) {
@@ -576,8 +577,35 @@ function xh(i) {
   ce(t, new Me(.0055, .0055, .008, 18), i.chrome, hx(V.axisX), F + .001, V.axisZ);
   for (let st of [-.018, .01]) ce(t, new Me(.0035, .0035, .002, 12).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .006 + st), F + .026, .0505, "TopHingeScrew");
   u.topHinges.push(K);
-  let G = ce(t, Xi(.06, .064, .05, .004), i.hardware, hx(V.axisX - .008), V.leafY0 - .034, .025, "BottomHinge");
-  ce(t, new Me(.0055, .0055, .008, 18), i.chrome, hx(V.axisX), V.leafY0 - .001, V.axisZ), ce(t, new Me(.0045, .0045, .002, 16).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .008), V.leafY0 - .034, .0505), u.bottomHinges.push(G)
+  // [sitio] 10 dic · fotos de ST: abajo, Kwik Torque es una placa plana de metal en la ranura entre la hoja y el umbral,
+  // con su arandela blanca de nylon en el eje y dos tornillos; arriba, el eje entra en una placa chica con tornillo de
+  // ranura. Antes: un bloque negro de 6 × 6 cm que se veía como un cubo abajo de cada puerta.
+  let G = ce(t, Xi(.112, .009, .034, .0015), i.hardware, hx(V.axisX - .042), V.leafY0 - .0075, .027, "BottomHinge");
+  ce(t, new Me(.0055, .0055, .008, 18), i.chrome, hx(V.axisX), V.leafY0 - .001, V.axisZ);
+  ce(t, new Me(.0115, .0115, .0035, 28), nylon, hx(V.axisX), V.leafY0 - .0013, V.axisZ, "BottomHingeWasher");
+  for (let st of [-.088, .008]) ce(t, new Me(.0032, .0032, .0012, 14), i.chrome, hx(V.axisX + st), V.leafY0 - .0024, .036, "BottomHingeScrew");
+  u.bottomHinges.push(G);
+  let P = ce(t, Xi(.072, .007, .03, .0015), i.hardware, hx(V.axisX - .022), F + .0055, .029, "TopPivot");
+  ce(t, new Me(.0034, .0034, .0015, 16).rotateX(Math.PI / 2), i.chrome, hx(V.axisX - .05), F + .0055, .0445, "TopPivotScrew");
+  u.topPivots.push(P)
+ }
+ // [sitio] 10 dic · la puerta queda a paño con el marco (fotos de ST): el marco avanza hasta el frente de las hojas con
+ // un borde alrededor de cada una (ranura de 5 mm a los lados y arriba, 14 mm abajo para la placa de Kwik Torque). Entre
+ // puertas queda la cara de la columna en T, con sus dos canales. Antes: las hojas se montaban por fuera, encima del marco.
+ {
+  const Z1 = Ne.LEAF_Z0 + Ne.LEAF_T, GAP = .005, yTop = Ft[0].leafY1 + .012, yBot = Ft[0].leafY0 - .014,
+   lip = (x0, x1, y0, y1, name) => ce(t, new Ot(x1 - x0, y1 - y0, Z1), i.blackAlu, (x0 + x1) / 2, (y0 + y1) / 2, Z1 / 2, name);
+  u.lips = [
+   lip(-e / 2, e / 2, yTop, n, "HeaderFace"), lip(-e / 2, e / 2, 0, yBot, "SillFace"),
+   lip(-e / 2, Ft[0].leafX0 - GAP, yBot, yTop, "JambFace"), lip(Ft[2].leafX1 + GAP, e / 2, yBot, yTop, "JambFace"),
+  ];
+  for (let k = 0; k < 2; k++) {
+   const x0 = Ft[k].leafX1 + GAP, x1 = Ft[k + 1].leafX0 - GAP, cx = (x0 + x1) / 2;
+   u.lips.push(lip(x0, x1, yBot, yTop, "MullionFace"));
+   for (let gx of [-.0045, .0045]) ce(t, new Ot(.0016, yTop - yBot - .01, .0016), i.blackAluEdge, cx + gx, (yTop + yBot) / 2, Z1 - .0006, "MullionChannel")
+  }
+  // canto de la ranura de abajo y de arriba: una línea más clara, como el perfil real
+  ce(t, new Ot(e, .002, .0016), i.blackAluEdge, 0, yBot - .001, Z1 - .0006, "SillEdge"), ce(t, new Ot(e, .002, .0016), i.blackAluEdge, 0, yTop + .001, Z1 - .0006, "HeaderEdge")
  }
  let f = e - 2 * .03,
   g = r + .02,
@@ -744,13 +772,23 @@ function yh(i, t) {
   Yt = 1.1,
   Y = l + s / 2 + .002,
   j = .032,
-  pt = new At(xs(.019, Ht, .015, .0065), t.handle);
- pt.position.set(0, 0, n / 2 + j + .0075), lt.add(pt);
- for (let et of [-(Ht / 2 - .03), Ht / 2 - .03]) {
-  let Pt = new At(new Me(.0065, .0075, j, 20).rotateX(Math.PI / 2), t.handle);
-  Pt.position.set(0, et, n / 2 + j / 2), lt.add(Pt);
-  let zt = new At(new Me(.0105, .0105, .003, 24).rotateX(Math.PI / 2), t.handle);
-  zt.position.set(0, et, n / 2 + .0015), lt.add(zt)
+  pt = null;
+ // [sitio] 10 dic · jaladera como la real (fotos de ST): una sola pieza de perfil en «C» vista de lado. Dos patas en
+ // cuña, más anchas contra el larguero, y la barra al frente con las puntas en bisel; al centro del frente, una ranura
+ // a todo lo largo. Antes: barra redonda con dos postes cilíndricos. Mismo material (negro o cromo) en las dos versiones.
+ {
+  const L = Ht + .02, T = .014, W = .017, z0 = n / 2,
+   prof = new MiterShape, P = [
+    [-L / 2 + .004, 0], [-L / 2 + .05, 0], [-L / 2 + .036, j], [L / 2 - .036, j], [L / 2 - .05, 0], [L / 2 - .004, 0],
+    [L / 2, j + T - .005], [L / 2 - .007, j + T], [-L / 2 + .007, j + T], [-L / 2, j + T - .005],
+   ];
+  prof.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(([u, v]) => prof.lineTo(u, v)); prof.closePath();
+  const jalGeo = new MiterExtrude(prof, { depth: W - .0024, bevelEnabled: !0, bevelSize: .0012, bevelThickness: .0012, bevelSegments: 2, curveSegments: 1 });
+  // el perfil se dibuja en (largo, salida) y se extruye a lo ancho: (x, y, z) → (z, x, y)
+  jalGeo.applyMatrix4(new Zt().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); jalGeo.translate(-(W - .0024) / 2, 0, z0);
+  const body = new At(jalGeo, t.handle); body.name = "HandleBody"; lt.add(body);
+  const slot = new At(new Ot(.0016, L - .05, .0022), t.handleSlot || (t.handleSlot = new Wt({ color: 1052688, metalness: .3, roughness: .7 })));
+  slot.name = "HandleSlot"; slot.position.set(0, 0, z0 + j + T + .0012 - .0009); lt.add(slot)
  }
  lt.position.set(Y, Yt, 0), lt.traverse(et => {
   et.isMesh && (et.castShadow = !0, et.userData.doorIndex = i.index, et.userData.isHandle = !0, g.push(et), f.push(et))

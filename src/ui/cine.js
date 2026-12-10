@@ -2,7 +2,7 @@
 //   · intro: pantalla azul marino con la marca; al estar lista la puerta 3D se abre como una vaivén
 //   · títulos que entran por líneas (cada línea sube desde una ranura)
 //   · scroll nativo en todos lados (Fase 12B: se quitó Lenis, trababa la página cuando el 3D tardaba)
-//   · cursor con anillo que crece sobre lo que se puede tocar y dice qué hace
+//   · cursor del sistema con retícula térmica: se cierra sobre lo que se puede tocar y dice qué hace
 // Todo se apaga con «reducir movimiento».
 import { reducedMotion } from '../home/scrub.js';
 
@@ -62,33 +62,66 @@ export function revealOnView(el) {
 export function smoothScroll() { return null; }
 
 // ---------- cursor ----------
+// 10 dic · El anillo que seguía al mouse era un elemento de la página: lo movía JavaScript, así que cuando el 3D ocupaba
+// el cuadro se quedaba atrás del puntero. Ahora el cursor lo dibuja el sistema (cursor CSS con imagen): va exactamente
+// donde está el mouse aunque la página esté ocupada.
+// Diseño: la retícula de una cámara térmica (cuatro esquinas y un punto), como «Ver el frío». Sobre lo que se puede
+// tocar se cierra y el punto se llena; si el elemento dice qué hace (data-cur), la etiqueta va pegada a la retícula.
+const NAVY = '#0B3B59', CYAN = '#16B9CB';
+const svgUrl = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
+// cuatro esquinas alrededor de (c, c): r = distancia al centro, l = largo de cada brazo
+const corners = (c, r, l) => [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+  .map(([sx, sy]) => `M${c + sx * r} ${c + sy * (r - l)}V${c + sy * r}H${c + sx * (r - l)}`).join('');
+const reticle = (r, l, dot, fill) => {
+  const d = corners(14, r, l);
+  return `<path d='${d}' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='.9'/>`
+    + `<path d='${d}' fill='none' stroke='${NAVY}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>`
+    + `<circle cx='14' cy='14' r='${dot + 1.2}' fill='white'/><circle cx='14' cy='14' r='${dot}' fill='${fill}'/>`;
+};
+const CUR = {
+  base: `${svgUrl(28, 28, reticle(9, 4, 1.8, NAVY))} 14 14, auto`,
+  link: `${svgUrl(28, 28, reticle(6.5, 3.5, 3, CYAN))} 14 14, pointer`,
+};
+const labelCache = new Map();
+let measure = null;
+function labelCursor(text) {
+  if (labelCache.has(text)) return labelCache.get(text);
+  measure = measure || document.createElement('canvas').getContext('2d');
+  measure.font = '700 12px system-ui, -apple-system, "Segoe UI", sans-serif';
+  const tw = Math.ceil(measure.measureText(text).width), w = 28 + 6 + tw + 20;
+  // los navegadores no muestran cursores de más de 128 px: si la etiqueta no cabe, se queda la retícula cerrada
+  const value = w > 128 ? CUR.link : `${svgUrl(w, 28, reticle(6.5, 3.5, 3, CYAN)
+    + `<rect x='30' y='3' width='${tw + 20}' height='22' rx='11' fill='${CYAN}' stroke='white' stroke-width='1.5'/>`
+    + `<text x='${40 + tw / 2}' y='18.2' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif' font-size='12' font-weight='700' fill='${NAVY}'>${esc(text)}</text>`)} 14 14, pointer`;
+  labelCache.set(text, value);
+  return value;
+}
+
 export function cursor() {
-  if (document.querySelector('.cur')) return document.querySelector('.cur');
-  if (quiet() || !fine()) return null;
-  const c = document.createElement('div'); c.className = 'cur'; c.setAttribute('aria-hidden', 'true');
-  c.innerHTML = '<span class="cur__ring"></span><span class="cur__label"></span>';
-  document.body.append(c);
-  const label = c.querySelector('.cur__label');
-  // el anillo va pegado al puntero: se mueve en el mismo evento del mouse (antes lo alcanzaba poco a poco en cada
-  // cuadro y se sentía lento, más en las páginas con 3D)
+  if (document.documentElement.classList.contains('cur-on')) return true;
+  if (!fine()) return null;
+  const style = document.createElement('style');
+  style.id = 'st-cursor';
+  style.textContent = `
+html.cur-on, html.cur-on body { cursor: ${CUR.base}; }
+html.cur-on :where(a[href], button, [data-cur], label, summary, select, [role=button], .chip, .swatch) { cursor: ${CUR.link}; }
+html.cur-on :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=true]) { cursor: text; }
+html.cur-on :is(.cds-photo, .cat-pic, .pz__pic) { cursor: zoom-in; }
+html.cur-on :is([disabled], [aria-disabled=true]) { cursor: not-allowed; }`;
+  document.head.append(style);
+  document.documentElement.classList.add('cur-on');
+  // etiquetas: data-cur del elemento, u otra que pida un módulo (evento «cur:label»)
   let ext = '', hover = null;
-  const move = (x, y) => { c.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    move(e.clientX, e.clientY);
-    if (!c.classList.contains('is-on')) c.classList.add('is-on');
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
   const set = () => {
     const el = hover;
-    const hit = el && el.closest && el.closest('a, button, [data-cur], input, select, textarea, label');
-    const txt = ext || (hit && (hit.dataset.cur || (hit.matches('a') ? '' : ''))) || '';
-    c.classList.toggle('is-link', !!hit || !!ext); c.classList.toggle('has-label', !!txt); label.textContent = txt;
+    const hit = el && el.closest && el.closest('[data-cur]');
+    const txt = ext || (hit && hit.dataset.cur) || '';
+    const target = ext ? el : hit;
+    if (target && target.style && txt && !target.matches('canvas')) target.style.cursor = labelCursor(txt);
   };
   document.addEventListener('pointerover', (e) => { hover = e.target; set(); }, { passive: true });
-  // otros módulos pueden pedir una etiqueta (la puerta 3D: «Empuja»)
   addEventListener('cur:label', (e) => { ext = e.detail || ''; set(); });
-  return c;
+  return true;
 }
 
 // esconde las líneas ya mismo (sin transición) y en el cuadro siguiente las sube

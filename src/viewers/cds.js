@@ -93,7 +93,10 @@ export function createCDS(stage) {
   kwik.forEach((m) => { m.visible = false; m.castShadow = false; m.userData.oculto = true; });
   const kwikGhosts = kwik.map((m) => { const g = new THREE.Mesh(m.geometry, ghostMat); g.name = 'KwikLevelRayosX'; g.position.copy(m.position); g.quaternion.copy(m.quaternion); g.scale.copy(m.scale); g.renderOrder = 20; g.visible = false; g.raycast = () => {}; m.parent.add(g); return g; });
   const showKwik = (on) => { kwikGhosts.forEach((g) => { g.visible = !!on; }); if (stage.invalidate) stage.invalidate(3); };
+  // 10 dic · las placas de las bisagras (Kwik Torque abajo, eje de arriba) son de metal natural, como en las fotos de ST
+  torque.color.setHex(0x8d877c); torque.roughness = 0.42; torque.metalness = 0.85;
   frame.parts.bottomHinges.forEach((m) => { m.material = torque; });
+  (frame.parts.topPivots || []).forEach((m) => { m.material = torque; });
   doors.forEach((d) => d.pivot.traverse((o) => { if (o.isMesh && o.material === M.hardware && o.position.y < 1) o.material = torque; }));
   const finOrig = finMats.map((m) => ({ color: m.color.getHex(), metalness: m.metalness, roughness: m.roughness, roughnessMap: m.roughnessMap, clearcoat: m.clearcoat || 0, envMapIntensity: m.envMapIntensity }));
   let finish = 'negro';

@@ -7,20 +7,20 @@
   "alto": {
    "ancho": 720,
    "alto": 900,
-   "bytes": 379464,
-   "bytes_webm": 574642
+   "bytes": 376406,
+   "bytes_webm": 530756
   },
   "ancho": {
    "ancho": 1280,
    "alto": 800,
-   "bytes": 374888,
-   "bytes_webm": 634276
+   "bytes": 374648,
+   "bytes_webm": 597751
   },
   "grande": {
    "ancho": 2560,
    "alto": 1600,
-   "bytes": 1653244,
-   "bytes_webm": 2783919
+   "bytes": 1539688,
+   "bytes_webm": 2574125
   }
  }
 }
