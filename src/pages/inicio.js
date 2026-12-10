@@ -150,21 +150,15 @@ if (waDirect()) $('#homeMail').before(waLink('inicio-final', { cls: 'btn btn--li
 // Fase 11B · «Baja a −20 °C»: termómetro, escarcha y recorrido de 60 s, encima de todo lo anterior
 mountFrio();
 
-// 10 dic · cifras de las ventajas CDS: cuentan desde cero la primera vez que se ven
+// 10 dic · ventajas CDS: certificados, clientes y, al acercarse, el tubo Key LED y los capítulos en 3D
+import('../ui/cdsMarcas.js').then(({ mountMarcas }) => mountMarcas());
 {
-  const proof = document.querySelector('.cds-proof');
-  if (proof && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const nums = [...proof.querySelectorAll('b[data-to]')];
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
-      const t0 = performance.now();
-      const tick = (now) => {
-        const k = Math.min(1, (now - t0) / 1600), e = 1 - (1 - k) ** 3;
-        nums.forEach((b) => { const v = Math.round(+b.dataset.to * e); b.textContent = b.dataset.fmt ? v.toLocaleString('es-MX') : v; });
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    io.observe(proof);
-  }
+  const sec = document.querySelector('#ventajasCds');
+  if (sec) new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return; io.disconnect();
+    import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
+      mountLedReveal(sec.querySelector('[data-led]'));
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['cap', 'load', 'hold', 'gar'], top: '69px', title: 'Por qué CDS', lead: 'Cuatro ventajas en 3D. Todas, en la página de Reach In.', link: url('cds/#ventajas'), linkText: 'Ver todas las ventajas' });
+    });
+  }, { rootMargin: '600px 0px' }).observe(sec);
 }

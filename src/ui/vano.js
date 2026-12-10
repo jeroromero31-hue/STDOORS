@@ -2,7 +2,7 @@
 // mide tu vano (en cm o en metros), ves la puerta a escala junto a una persona de 1.70 m, y desde ahí la agregas a tu
 // solicitud con esa medida, la ves en tu espacio con la cámara o mandas la medida por WhatsApp. La medida se recuerda
 // en todo el sitio (y en Cotizar ya aparece escrita).
-import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync, onMarcos, marcosTxt, avisoMedida, porHoja } from './medida.js';
+import { defaults, toCm, describe, FAM_NAME, cdsFix, cdsFields, cdsSync, onMarcos, marcosTxt, claroTxt, avisoMedida, porHoja } from './medida.js';
 import { doorArt, ACABADOS_DE, ACABADO_NOMBRE } from './preview.js';
 import { solicitud, toast, url, createSheet } from './site.js';
 import { waButton, waUpdate } from './whatsapp.js';
@@ -70,7 +70,7 @@ export function mountVano(host, { fam: fixed = null, fams = ['abatible', 'corred
     planEl.innerHTML = doorArt(fam, c);
     const known = fam === 'cds' || (c.ancho && c.alto);
     const dos = porHoja(fam, c);
-    sum.textContent = fam === 'cds' ? `Juego de ${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}", en ${marcosTxt(cdsFix(c))}${c.acabado === 'cromo' ? ', cromo bajo pedido' : ''}`
+    sum.textContent = fam === 'cds' ? `Juego de ${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}", en ${marcosTxt(cdsFix(c))} · claro libre ${claroTxt(c)}${c.acabado === 'cromo' ? ', cromo bajo pedido' : ''}`
       : known ? (dos ? `Dos hojas iguales de ${c.ancho} × ${c.alto} cm · ${(2 * c.ancho * c.alto / 10000).toFixed(2)} m² en total` : `Vano de ${c.ancho} × ${c.alto} cm · ${(c.ancho * c.alto / 10000).toFixed(2)} m²`)
       : (dos ? 'Escribe la medida de una hoja: la otra sale igual.' : 'Escribe la medida para verla a escala.');
     host.classList.toggle('is-known', !!known);

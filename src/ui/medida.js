@@ -38,6 +38,16 @@ export function avisoMedida(fam, c) {
 // decide cómo (6 puertas: 4 + 2, 3 + 3 o 2 + 2 + 2). Opciones: menos marcos primero, sin marcos de una puerta si se
 // puede, y los marcos grandes primero (4 + 2 antes que 3 + 3). Se guardan como texto: "4+2".
 export const CDS_MAX_MARCO = 4;
+// 10 dic · tabla de claro libre de CDS (ST): ancho del hueco por marco según el ancho de puerta y cuántas lleva el marco
+// (1 a 5), y alto según el alto de la puerta. Entre marco y marco se suman 5 cm.
+export const CLARO_W = { 23: [603, 1187, 1772, 2356, 2940], 26: [699, 1378, 2057, 2737, 3416], 28: [749, 1480, 2210, 2940, 3670], 30: [787, 1556, 2324, 3092, 3861] };
+export const CLARO_H = { 67: 1703, 73: 1857, 79: 2010 }, CLARO_UNION = 50;
+const mm = (v) => `${Math.round(v).toLocaleString('es-MX')} mm`;
+export function claroLibre(c) {
+  const f = cdsFix(c), a = marcosDe(f), row = CLARO_W[f.ancho];
+  return { w: a.reduce((t, n) => t + row[n - 1], 0) + (a.length - 1) * CLARO_UNION, h: CLARO_H[f.alto], marcos: a.length };
+}
+export const claroTxt = (c) => { const k = claroLibre(c); return `${mm(k.w)} × ${mm(k.h)}`; };
 export function marcosOpciones(n, max = 6) {
   const out = [], walk = (left, cap, acc) => {
     if (!left) { out.push(acc); return; }
@@ -84,9 +94,11 @@ export function cdsFields(c, uid, sm = false) {
     ${row('ancho', 'Ancho de cada puerta', CDS_W.map((w) => `<button type="button" class="${ch} chip--in" data-k="ancho" data-v="${w}" aria-pressed="${c.ancho === w}"${anchos.includes(w) ? '' : ' disabled'}>${w}"<small>${cmOf(w)} cm</small></button>`).join(''),
       `<p class="q-note t-small" data-cds-note${c.modelo === 'plus' ? '' : ' hidden'}>La Plus se fabrica en 23" y 26".</p>`)}
     <div class="q-f"><span class="q-f__l">Alto</span><p class="q-fixed"><b>73"</b> <span>${cmOf(73)} cm · el alto estándar</span></p></div>
+    <div class="q-f"><span class="q-f__l">Claro libre que necesita el muro</span><p class="q-fixed q-claro"><b data-claro>${claroTxt(c)}</b> <span data-claro-n>${claroNota(c)}</span></p></div>
     ${row('acabado', 'Acabado', Object.entries(CDS_ACABADO).map(([v, t]) => `<button type="button" class="${ch}" data-k="acabado" data-v="${v}" aria-pressed="${c.acabado === v}"><i aria-hidden="true"></i>${t}${CDS_PEDIDO[v] ? '<small class="chip__tag">Bajo pedido</small>' : ''}</button>`).join(''),
       `<p class="q-note t-small" data-cds-pedido${c.acabado === 'cromo' ? '' : ' hidden'}>El cromo se fabrica bajo pedido.</p>`)}`;
 }
+function claroNota(c) { const k = claroLibre(c); return k.marcos > 1 ? `ancho × alto, con 5 cm en ${k.marcos === 2 ? 'la unión' : `cada una de las ${k.marcos - 1} uniones`} entre marcos` : 'ancho × alto del hueco'; }
 function marcosChips(c, ch) {
   return marcosOpciones(c.puertas).map((a) => `<button type="button" class="${ch} chip--marco" data-marco="${a.join('+')}" aria-pressed="${c.marcos === a.join('+')}" aria-label="${a.length === 1 ? `Un marco de ${a[0]}` : `${a.length} marcos: ${a.join(', ')}`}"><span class="mk" aria-hidden="true">${a.map((x) => `<i style="--d:${x}">${'<b></b>'.repeat(x)}</i>`).join('')}</span>${a.join(' + ')}</button>`).join('');
 }
@@ -106,6 +118,8 @@ export function cdsSync(root, c) {
     if (k === 'ancho') b.disabled = !anchos.includes(+b.dataset.v);
   });
   const out = root.querySelector('[data-out="puertas"]'); if (out) out.textContent = c.puertas;
+  const cl = root.querySelector('[data-claro]'); if (cl) cl.textContent = claroTxt(c);
+  const cn = root.querySelector('[data-claro-n]'); if (cn) cn.textContent = claroNota(c);
   const note = root.querySelector('[data-cds-note]'); if (note) note.hidden = c.modelo !== 'plus';
   const ped = root.querySelector('[data-cds-pedido]'); if (ped) ped.hidden = c.acabado !== 'cromo';
 }
@@ -122,7 +136,7 @@ const ACABADO = { hygienicWhite: 'blanco sanitario', stainless: 'inoxidable', bl
 // una línea de texto para el mensaje de la solicitud
 export function describe(fam, c) {
   if (!c) return '';
-  if (fam === 'cds') { c = cdsFix(c); return `${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}" (${cmOf(c.ancho)} × ${cmOf(c.alto)} cm cada una), en ${marcosTxt(c)}, modelo ${CDS_MOD[c.modelo]}, acabado ${CDS_ACABADO[c.acabado].toLowerCase()}${CDS_PEDIDO[c.acabado] ? ' (bajo pedido)' : ''}`; }
+  if (fam === 'cds') { c = cdsFix(c); return `${c.puertas} ${c.puertas === 1 ? 'puerta' : 'puertas'} de ${c.ancho}" × ${c.alto}" (${cmOf(c.ancho)} × ${cmOf(c.alto)} cm cada una), en ${marcosTxt(c)}, claro libre de ${claroTxt(c)}, modelo ${CDS_MOD[c.modelo]}, acabado ${CDS_ACABADO[c.acabado].toLowerCase()}${CDS_PEDIDO[c.acabado] ? ' (bajo pedido)' : ''}`; }
   const parts = [];
   if (c.acabado && ACABADO[c.acabado]) parts.push(`acabado ${ACABADO[c.acabado]}`);
   const dos = porHoja(fam, c);

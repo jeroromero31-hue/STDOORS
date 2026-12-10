@@ -1,0 +1,453 @@
+// Ventajas CDS en 3D (10 dic). Un escenario 3D fijo y capítulos que lo recorren al hacer scroll, igual que «Cómo
+// funciona» en la página de la puerta. Cada capítulo es una escena hecha aquí mismo con geometría simple (sin modelos
+// que descargar): capacidad (8 = 9), parrilla (250 contra 150 lb), triple sello, Hold Open a 90°, Key LED y garantías
+// con el 1,000,000 de ciclos. El avance del scroll dentro de cada capítulo mueve su escena.
+// Datos: documento «Ventajas y garantías» de CDS y la retro de ST. Se usa en /cds/ (completa) y en el Inicio (corta).
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import '../styles/ventajas.css';
+
+const C = { cyan: 0x16b9cb, ice: 0x7fd8ff, amber: 0xf9a21b, navy: 0x052f49, grey: 0x8aa3b3, black: 0x15181b, white: 0xf2f6f8 };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (k) => 1 - (1 - k) ** 3;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n) => Math.round(n).toLocaleString('es-MX');
+
+// ---------- textos de los capítulos ----------
+export const CHAPTERS = {
+  cap: { k: 'Capacidad', h: '8 puertas CDS guardan lo que 9 de la competencia', p: 'Más espacio de almacenaje por puerta: por cada 8 puertas CDS, el competidor requiere 9 para obtener la misma área.', stat: ['9 → 8', 'puertas para la misma área'] },
+  load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true },
+  seal: { k: 'Empaque', h: 'Triple sello, más ancho', p: 'Tres cámaras y un imán envuelven el marco: el frío se queda adentro. Un sello sencillo deja escapar parte.', stat: ['3×', 'cámaras de sello'] },
+  hold: { k: 'Apertura a 90°', h: 'Hold Open exclusivo de CDS', p: 'Mantiene la puerta abierta a 90° sin brazo colgante y con un empujón leve regresa y sella. Garantía de 5 años; el sistema convencional, 1 año.', stat: ['5 años', 'contra 1 año del convencional'] },
+  led: { k: 'Iluminación', h: 'Key LED, sin tubo de vidrio', p: 'Tubo interior esmerilado con protección de vinilo. Sin balastro, alimentación en un solo extremo, certificación UL/UR y NSF. Garantía de 5 años.', stat: ['0', 'tubos de vidrio que se rompan'] },
+  gar: { k: 'Garantías', h: '1,000,000 de ciclos de apertura', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años. Certificados UL, cUL, NSF, NRC-CNRC y DOE.', stat: ['0', 'ciclos de apertura'], live: true },
+};
+
+// ---------- materiales ----------
+function mats() {
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.1, ...o });
+  return {
+    frame: std(C.black, { metalness: 0.65, roughness: 0.32 }),
+    frameComp: std(0x6b7c88, { metalness: 0.5, roughness: 0.45 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xcfeef6, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.18, envMapIntensity: 1.4, clearcoat: 1, depthWrite: false }),
+    cyan: std(C.cyan, { emissive: C.cyan, emissiveIntensity: 0.55, roughness: 0.3 }),
+    amber: std(C.amber, { emissive: C.amber, emissiveIntensity: 0.5, roughness: 0.35 }),
+    grey: std(C.grey, { roughness: 0.55 }),
+    wire: std(0xdfe6ea, { metalness: 0.8, roughness: 0.25 }),
+    wireComp: std(0xb9c4cb, { metalness: 0.6, roughness: 0.35 }),
+    floor: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    white: std(C.white, { roughness: 0.6 }),
+    box: [0xc8423b, 0xe2a33a, 0x3f8f4e, 0x2f6fa8, 0xd9d2c4, 0x7a4a2e].map((c) => std(c, { roughness: 0.55 })),
+  };
+}
+// sombra suave en el piso: un degradado radial en un plano
+function contactShadow(w, d, opacity = 0.5) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, `rgba(0,10,20,${opacity})`); gr.addColorStop(1, 'rgba(0,10,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.002; return m;
+}
+// rejilla del piso: líneas finas que se pierden a lo lejos
+function floorGrid() {
+  const g = new THREE.GridHelper(14, 28, 0x1d5a7c, 0x123f5a); g.material.transparent = true; g.material.opacity = 0.35; g.position.y = 0; return g;
+}
+
+// una puerta CDS de frente: marco, hoja, vidrio, jaladera y productos opcionales
+function doorUnit(M, w = 0.66, h = 1.85, { comp = false, products = true } = {}) {
+  const g = new THREE.Group(), fr = comp ? M.frameComp : M.frame, st = 0.045;
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  add(new THREE.BoxGeometry(st, h, 0.04), fr, -w / 2 + st / 2, h / 2, 0); add(new THREE.BoxGeometry(st, h, 0.04), fr, w / 2 - st / 2, h / 2, 0);
+  add(new THREE.BoxGeometry(w, st, 0.04), fr, 0, h - st / 2, 0); add(new THREE.BoxGeometry(w, st * 1.4, 0.04), fr, 0, st * 0.7, 0);
+  add(new THREE.PlaneGeometry(w - 2 * st, h - 2.4 * st), M.glass, 0, h / 2 + 0.01, 0.012);
+  add(new RoundedBoxGeometry(0.018, 0.42, 0.03, 2, 0.006), comp ? M.frameComp : M.frame, w / 2 - st - 0.03, h * 0.52, 0.045);
+  if (products) {
+    for (let r = 0; r < 5; r++) {
+      const y = 0.18 + r * 0.33;
+      add(new THREE.BoxGeometry(w - 0.12, 0.012, 0.5), M.wire, 0, y, -0.28);
+      const n = 6, bw = (w - 0.16) / n;
+      for (let i = 0; i < n; i++) add(new THREE.BoxGeometry(bw * 0.82, 0.2, 0.38), M.box[(r + i + (comp ? 2 : 0)) % M.box.length], -w / 2 + 0.08 + bw * (i + 0.5), y + 0.106, -0.26);
+    }
+  }
+  return g;
+}
+
+// ---------- escenas ----------
+// Cada escena: { group, cam: [x,y,z], look: [x,y,z], update(t, time), hud: html }
+function sceneCapacidad(M) {
+  const group = new THREE.Group();
+  const rowCds = new THREE.Group(), rowComp = new THREE.Group(), W = 0.62, WC = 0.62 * 8 / 9;
+  const cds = [], comp = [];
+  for (let i = 0; i < 8; i++) { const d = doorUnit(M, W, 1.6, { products: true }); d.position.x = (i - 3.5) * W; d.scale.setScalar(0.001); rowCds.add(d); cds.push(d); }
+  for (let i = 0; i < 9; i++) { const d = doorUnit(M, WC, 1.6, { comp: true, products: true }); d.position.x = (i - 4) * WC; d.scale.setScalar(0.001); rowComp.add(d); comp.push(d); }
+  rowCds.position.z = 0.9; rowComp.position.z = -1.0;
+  group.add(rowCds, rowComp, contactShadow(7, 4.5, 0.45));
+  // barras de «área de almacenaje» frente a cada fila: llegan al mismo largo
+  const bar = (mat, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(8 * W, 0.03, 0.05), mat); m.position.set(0, 0.015, z); m.scale.x = 0.001; group.add(m); return m; };
+  const barCds = bar(M.cyan, 1.35), barComp = bar(M.grey, -0.52);
+  const extra = comp[8];
+  return {
+    fit: [0, 0.8, 0.15, 2.75],
+    group, cam: [-2.6, 4.2, 5.0], look: [0, 0.8, 0],
+    hud: '<span class="v3c v3c--cy">CDS · 8 puertas</span><span class="v3c v3c--am">Competidor · 9 puertas</span>',
+    update(t, time) {
+      cds.forEach((d, i) => { const k = ease(span(t, 0.02 + i * 0.04, 0.22 + i * 0.04)); d.scale.set(1, Math.max(k, 0.001), 1); });
+      comp.forEach((d, i) => { const k = ease(span(t, 0.06 + i * 0.04, 0.26 + i * 0.04)); d.scale.set(1, Math.max(k, 0.001), 1); });
+      const f = ease(span(t, 0.5, 0.85)); barCds.scale.x = Math.max(f, 0.001); barComp.scale.x = Math.max(f, 0.001);
+      const pulse = span(t, 0.8, 0.9) * (0.65 + 0.35 * Math.sin(time * 4));
+      extra.traverse((o) => { if (o.isMesh && o.material === M.frameComp) { o.material = M.amber; } });
+      M.amber.emissiveIntensity = 0.25 + pulse * 0.6;
+      extra.position.y = Math.sin(time * 2) * 0.02 * span(t, 0.8, 0.9);
+    },
+  };
+}
+
+function sceneParrilla(M, hudLive) {
+  const group = new THREE.Group(), L = 1.6, D = 0.5, SEG = 24;
+  const shelf = (x, comp) => {
+    const g = new THREE.Group(); g.position.x = x; group.add(g);
+    const mat = comp ? M.wireComp : M.wire, rails = [];
+    for (const z of [-D / 2, D / 2]) for (let s = 0; s < SEG; s++) { const m = new THREE.Mesh(new THREE.BoxGeometry(L / SEG + 0.002, 0.018, 0.018), mat); m.position.set(-L / 2 + (s + 0.5) * L / SEG, 0, z); g.add(m); rails.push(m); }
+    const bars = [];
+    for (let i = 0; i <= 22; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, D, 6), mat); m.rotation.x = Math.PI / 2; m.position.set(-L / 2 + i * L / 22, 0, 0); g.add(m); bars.push(m); }
+    for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.05), comp ? M.frameComp : M.frame); p.position.set(sx * (L / 2 + 0.03), -0.55, 0); g.add(p); }
+    const boxes = [];
+    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.2, 0.36, 2, 0.015), M.box[i % M.box.length]); m.visible = false; g.add(m); boxes.push(m); }
+    g.position.y = 1.1;
+    return { g, rails, bars, boxes, mat };
+  };
+  const a = shelf(-1.05, false), b = shelf(1.05, true);
+  group.add(contactShadow(5, 2.4, 0.4));
+  const sagAt = (x, sag) => -sag * (1 - (2 * x / L) ** 2);
+  const apply = (s, sag) => {
+    s.rails.forEach((m) => { m.position.y = sagAt(m.position.x, sag); m.rotation.z = Math.atan(sag * 8 * m.position.x / (L * L)); });
+    s.bars.forEach((m) => { m.position.y = sagAt(m.position.x, sag); });
+  };
+  const drop = (s, n, sag, t0) => s.boxes.forEach((m, i) => {
+    const col = i % 5, lev = Math.floor(i / 5), x = -L / 2 + 0.16 + col * 0.32;
+    const k = clamp((n - i) * 1.0); m.visible = k > 0;
+    const fall = 1 - ease(clamp(n - i)); m.position.set(x, sagAt(x, sag) + 0.11 + lev * 0.205 + fall * 0.9, 0); m.rotation.z = fall * 0.4;
+  });
+  return {
+    fit: [0, 1.0, 0, 2.05],
+    group, cam: [0, 2.3, 3.9], look: [0, 1.0, 0],
+    hud: '<span class="v3c v3c--cy">CDS · hasta 250 lb</span><span class="v3c v3c--am">Competidor · hasta 150 lb</span>',
+    update(t) {
+      const lb = Math.round(ease(span(t, 0.05, 0.85)) * 250), n = lb / 25;
+      const sagA = lb * 0.00012, over = lb > 150, sagB = lb <= 150 ? lb * 0.0004 : 0.06 + (lb - 150) * 0.0016;
+      apply(a, sagA); apply(b, sagB);
+      drop(a, n, sagA); drop(b, n, sagB);
+      b.rails.concat(b.bars).forEach((m) => { m.material = over ? M.amber : b.mat; });
+      hudLive(`${lb} lb`);
+    },
+  };
+}
+
+function sceneSello(M) {
+  const group = new THREE.Group(), H = 1.5;
+  const side = (x, triple) => {
+    const g = new THREE.Group(); g.position.x = x; group.add(g);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(0.5, H, 0.08), M.frame); face.position.set(-0.2, H / 2, -0.06); g.add(face);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.5, H, 0.06), triple ? M.frame : M.frameComp); door.position.set(-0.2, H / 2, 0.2); g.add(door);
+    const gk = triple ? [-0.1, 0.0, 0.1] : [0.0];
+    gk.forEach((dx) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(triple ? 0.035 : 0.026, triple ? 0.035 : 0.026, H, 20), triple ? M.cyan : M.grey); m.position.set(0.12 + dx * 0.5, H / 2, 0.075); g.add(m); });
+    if (triple) { const mag = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, 0.03), M.grey); mag.position.set(0.12, H / 2, 0.125); g.add(mag); }
+    // frío: puntos que salen de adentro (z negativo) hacia afuera
+    const N = 260, pos = new Float32Array(N * 3), seed = Array.from({ length: N }, () => Math.random());
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: C.ice, size: 0.028, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+    g.add(pts);
+    return { g, geo, pos, seed, triple };
+  };
+  const A = side(-0.75, true), B = side(0.75, false);
+  group.add(contactShadow(3.4, 2, 0.4));
+  const flow = (s, time) => {
+    for (let i = 0; i < s.seed.length; i++) {
+      const sd = s.seed[i], k = (time * 0.35 + sd) % 1, leak = !s.triple && sd < 0.45;
+      const zStop = 0.02, z0 = -0.75;
+      let z = z0 + k * (leak ? 1.6 : (zStop - z0) * 1.05);
+      if (!leak) z = Math.min(z, zStop - 0.02 * Math.sin(sd * 40));
+      s.pos[i * 3] = 0.12 + (sd * 997 % 1 - 0.5) * 0.18 + (leak ? 0 : 0);
+      s.pos[i * 3 + 1] = 0.08 + (sd * 431 % 1) * (H - 0.16);
+      s.pos[i * 3 + 2] = z;
+    }
+    s.geo.attributes.position.needsUpdate = true;
+  };
+  return {
+    fit: [0, 0.75, 0, 1.3],
+    group, cam: [2.4, 1.7, 2.2], look: [0, 0.75, 0],
+    hud: '<span class="v3c v3c--cy">CDS · tres cámaras e imán</span><span class="v3c v3c--am">Competidor · un sello</span>',
+    update(t, time) { flow(A, reduced() ? 0.5 : time); flow(B, reduced() ? 0.5 : time); group.rotation.y = -0.25 + t * 0.5; },
+  };
+}
+
+function sceneHold(M) {
+  const group = new THREE.Group(), W = 0.66, H = 1.85;
+  const frame = new THREE.Group(); group.add(frame);
+  const f = (geo, x, y, z) => { const m = new THREE.Mesh(geo, M.frame); m.position.set(x, y, z); frame.add(m); };
+  f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), -W / 2 - 0.03, (H + 0.12) / 2, -0.03); f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), W / 2 + 0.03, (H + 0.12) / 2, -0.03);
+  f(new THREE.BoxGeometry(W + 0.12, 0.08, 0.1), 0, H + 0.08, -0.03);
+  const pivot = new THREE.Group(); pivot.position.set(-W / 2, 0, 0.02); group.add(pivot);
+  const leaf = doorUnit(M, W, H, { products: false }); leaf.position.x = W / 2; pivot.add(leaf);
+  // interior con producto, para que se vea qué se surte
+  const inside = new THREE.Group(); group.add(inside);
+  for (let r = 0; r < 5; r++) { const y = 0.2 + r * 0.34; const sh = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.012, 0.55), M.wire); sh.position.set(0, y, -0.34); inside.add(sh);
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.4), M.box[(r + i) % 6]); b.position.set(-W / 2 + 0.09 + i * 0.12, y + 0.106, -0.32); inside.add(b); } }
+  // arco de 90° en el piso y el «clic» del Hold Open
+  const arc = new THREE.Mesh(new THREE.RingGeometry(W - 0.012, W, 48, 1, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  arc.rotation.x = -Math.PI / 2; arc.rotation.z = 0; arc.position.set(-W / 2, 0.01, 0.02); group.add(arc);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.065, 32), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+  ring.position.set(-W / 2, H + 0.02, 0.05); group.add(ring);
+  group.add(contactShadow(2.6, 2.6, 0.45));
+  return {
+    fit: [-0.12, 0.98, 0.1, 1.2],
+    group, cam: [1.9, 1.7, 3.1], look: [-0.1, 0.95, 0],
+    hud: '<span class="v3c v3c--cy">Hold Open · garantía 5 años</span><span class="v3c v3c--am">Convencional · 1 año</span>',
+    update(t, time) {
+      const k = ease(span(t, 0.08, 0.55)); pivot.rotation.y = -k * Math.PI / 2;
+      arc.geometry.dispose(); arc.geometry = new THREE.RingGeometry(W - 0.012, W, 48, 1, Math.PI / 2, Math.max(k, 0.001) * Math.PI / 2);
+      const c = span(t, 0.55, 0.75); ring.material.opacity = c > 0 && c < 1 ? 1 - c : 0; ring.scale.setScalar(1 + c * 3);
+      // el empujón leve: al final regresa y sella
+      const back = ease(span(t, 0.82, 1)); if (back > 0) pivot.rotation.y = -(1 - back) * Math.PI / 2;
+    },
+  };
+}
+
+function sceneLed(M) {
+  const group = new THREE.Group(), Lt = 2.2;
+  const tube = (y, layers) => {
+    const g = new THREE.Group(); g.position.y = y; group.add(g);
+    const parts = layers.map((l, i) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(l.r, l.r, Lt - i * 0.06, 40, 1, l.open), l.mat); m.rotation.z = Math.PI / 2; g.add(m); return m;
+    });
+    // tira de LED: una fila de chips encendidos
+    const chips = new THREE.Group();
+    for (let i = 0; i < 28; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.008, 0.02), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 })); c.position.set(-Lt / 2 + 0.1 + i * (Lt - 0.2) / 27, -0.03, 0); chips.add(c); }
+    const pcb = new THREE.Mesh(new THREE.BoxGeometry(Lt - 0.12, 0.006, 0.05), M.white); pcb.position.y = -0.038; chips.add(pcb);
+    g.add(chips);
+    return { g, parts };
+  };
+  const vinyl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.08, transparent: true, opacity: 0.16, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+  const frosted = new THREE.MeshStandardMaterial({ color: 0xf4f8fb, roughness: 0.9, emissive: 0xe8f4ff, emissiveIntensity: 0.45, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide });
+  const glass = new THREE.MeshPhysicalMaterial({ color: C.ice, roughness: 0.02, metalness: 0.1, transparent: true, opacity: 0.22, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+  const key = tube(1.45, [{ r: 0.085, mat: vinyl, open: true }, { r: 0.07, mat: frosted, open: true }]);
+  const t8 = tube(0.55, [{ r: 0.085, mat: vinyl, open: true }, { r: 0.075, mat: glass, open: true }, { r: 0.062, mat: frosted, open: true }]);
+  t8.parts.forEach((p) => { p.material = p.material === frosted ? frosted.clone() : p.material; });
+  t8.parts[2].material.emissiveIntensity = 0.2;
+  group.add(contactShadow(3.4, 1.6, 0.3));
+  return {
+    fit: [0, 1.0, 0, 1.95],
+    group, cam: [0.4, 1.3, 3.2], look: [0, 1.0, 0],
+    hud: '<span class="v3c v3c--cy">Key LED · vinilo + tubo esmerilado</span><span class="v3c v3c--am">T8 LED · con tubo de vidrio</span>',
+    update(t, time) {
+      const k = ease(span(t, 0.15, 0.7));
+      // vista desplegada: cada capa se separa a lo largo del tubo para ver de qué está hecha
+      key.parts.forEach((p, i) => { p.position.x = (i - 0.5) * 0.55 * k; });
+      t8.parts.forEach((p, i) => { p.position.x = (i - 1) * 0.45 * k; });
+      group.rotation.y = -0.35 + t * 0.6 + (reduced() ? 0 : Math.sin(time * 0.4) * 0.04);
+    },
+  };
+}
+
+function sceneGarantias(M, hudLive) {
+  const group = new THREE.Group();
+  const rows = [5, 5, 5, 5, 10], bars = [];
+  rows.forEach((y, i) => {
+    const mat = i === 4 ? M.cyan.clone() : M.cyan; if (i === 4) { mat.color.setHex(C.ice); mat.emissive.setHex(C.ice); }
+    const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, 1, 0.34, 3, 0.04), mat); m.position.set((i - 2) * 0.55, 0, 0); m.scale.y = 0.001; group.add(m); bars.push({ m, y });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.42), M.frame); base.position.set((i - 2) * 0.55, 0.01, 0); group.add(base);
+  });
+  // una puerta al fondo que abre y cierra mientras cuenta los ciclos
+  const pivot = new THREE.Group(); pivot.position.set(-0.33, 0, -1.3); group.add(pivot);
+  const leaf = doorUnit(M, 0.66, 1.85, { products: false }); leaf.position.x = 0.33; pivot.add(leaf);
+  group.add(contactShadow(4, 3, 0.4));
+  return {
+    fit: [0, 0.9, -0.45, 1.75],
+    group, cam: [0.2, 1.6, 3.8], look: [0, 0.8, -0.3],
+    hud: '<span class="v3c v3c--cy">5 años · bisagras, torsión, resistencias y Key LED</span><span class="v3c v3c--ice">10 años · condensación entre vidrios</span>',
+    update(t, time) {
+      bars.forEach(({ m, y }, i) => { const k = ease(span(t, 0.08 + i * 0.07, 0.5 + i * 0.07)); const h = y * 0.16 * k; m.scale.y = Math.max(h, 0.001); m.position.y = h / 2; });
+      pivot.rotation.y = reduced() ? -0.6 : -(0.5 + 0.5 * Math.sin(time * 2.4)) * 1.2;
+      hudLive(fmt(ease(span(t, 0.1, 0.8)) * 1e6));
+    },
+  };
+}
+
+const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold: sceneHold, led: sceneLed, gar: sceneGarantias };
+
+// ---------- montaje ----------
+// host: elemento donde va la sección. opts: { ids, title, lead, eyebrow, link, top }
+export function mountVentajas3D(host, opts = {}) {
+  const ids = opts.ids || Object.keys(CHAPTERS);
+  host.classList.add('v3');
+  host.innerHTML = `
+    <div class="v3__in">
+      <div class="v3__stage" aria-hidden="true">
+        <canvas></canvas>
+        <div class="v3__hud"></div>
+        <ol class="v3__dots">${ids.map(() => '<li></li>').join('')}</ol>
+      </div>
+      <div class="v3__col">
+        <header class="v3__head">
+          <p class="v3__eyebrow">${opts.eyebrow || 'Ventajas CDS'}</p>
+          <h2 id="${host.id || 'v3'}Title">${opts.title || 'Ventajas que se ven en la tienda'}</h2>
+          <p class="t-lead">${opts.lead || 'Desliza: cada ventaja se arma en 3D con las cifras de CDS.'}</p>
+        </header>
+        ${ids.map((id, i) => { const c = CHAPTERS[id]; return `
+        <section class="v3__ch" data-s="${id}">
+          <p class="v3__k"><span>${String(i + 1).padStart(2, '0')}</span>${c.k}</p>
+          <h3>${c.h}</h3>
+          <p class="v3__p">${c.p}</p>
+          <p class="v3__stat"><b data-live="${id}">${c.stat[0]}</b><span>${c.stat[1]}</span></p>
+        </section>`; }).join('')}
+        <footer class="v3__foot">
+          ${opts.link ? `<a class="btn" href="${opts.link}">${opts.linkText || 'Ver todas las ventajas'}</a>` : ''}
+          <p class="t-small v3__src">Cifras y garantías según la documentación de CDS (Ventajas y garantías). Escenas ilustrativas.</p>
+        </footer>
+      </div>
+    </div>`;
+  if (opts.top) host.style.setProperty('--v3-top', opts.top);
+  const canvas = host.querySelector('canvas'), stage = host.querySelector('.v3__stage'), hud = host.querySelector('.v3__hud');
+  const chs = [...host.querySelectorAll('.v3__ch')], dots = [...host.querySelectorAll('.v3__dots li')];
+
+  // sin WebGL: se quedan los textos con sus cifras
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  catch (e) { host.classList.add('v3--flat'); return; }
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xcfefff, 0x052f49, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x16b9cb, 1.2); rim.position.set(-4, 3, -3); scene.add(rim);
+  scene.add(floorGrid());
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
+  const M = mats();
+  const live = (id) => (txt) => { const el = host.querySelector(`[data-live="${id}"]`); if (el && el.textContent !== txt) el.textContent = txt; };
+  const scenes = {};
+  const get = (id) => scenes[id] || (scenes[id] = (() => { const s = BUILD[id](M, live(id)); s.group.visible = false; scene.add(s.group); return s; })());
+
+  let cur = null, curT = 0, camFrom = null, camK = 1, inView = false, raf = 0, dirty = true;
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), lookNow = new THREE.Vector3();
+  // encuadre: la cámara mira al centro de la escena desde su dirección y se aleja lo justo para que quepa entera
+  const aim = (sc) => {
+    const [cx, cy, cz, r] = sc.fit, dir = new THREE.Vector3(...sc.cam).sub(new THREE.Vector3(...sc.look)).normalize();
+    const v = THREE.MathUtils.degToRad(camera.fov), h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+    const dist = r / Math.sin(Math.min(v, h) / 2) * 0.92;
+    camLook.set(cx, cy, cz); camPos.copy(camLook).addScaledVector(dir, dist);
+  };
+  const show = (id) => {
+    if (cur === id) return;
+    const prev = cur && scenes[cur]; const next = get(id);
+    if (prev) prev.group.visible = false;
+    next.group.visible = true; next.enter = 0;
+    camFrom = { p: camera.position.clone(), l: lookNow.clone() }; camK = cur ? 0 : 1;
+    aim(next);
+    if (!cur) { camera.position.copy(camPos); lookNow.copy(camLook); }
+    cur = id;
+    hud.innerHTML = next.hud; hud.classList.remove('is-in'); void hud.offsetWidth; hud.classList.add('is-in');
+    dots.forEach((d, i) => d.classList.toggle('is-on', ids[i] === id));
+    chs.forEach((c) => c.classList.toggle('is-on', c.dataset.s === id));
+  };
+  const size = () => {
+    const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75);
+    renderer.setPixelRatio(dpr); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1);
+    // en pantallas angostas se aleja un poco para que quepa la escena
+    camera.fov = camera.aspect < 0.9 ? 40 : 30; camera.updateProjectionMatrix(); dirty = true;
+    if (cur && scenes[cur]) aim(scenes[cur]);
+  };
+  // capítulo activo y avance dentro de él, según dónde va el scroll
+  const measure = () => {
+    const mid = innerHeight * 0.55; let best = chs[0], t = 0;
+    for (const c of chs) { const r = c.getBoundingClientRect(); if (r.top <= mid) { best = c; t = clamp((mid - r.top) / Math.max(r.height, 1)); } }
+    if (best.getBoundingClientRect().top > mid) t = 0;
+    show(best.dataset.s); curT = reduced() ? 1 : t; dirty = true;
+  };
+  const clock = new THREE.Clock();
+  const frame = () => {
+    raf = inView ? requestAnimationFrame(frame) : 0;
+    const time = clock.getElapsedTime(), s = scenes[cur]; if (!s) return;
+    s.view = s.view === undefined ? curT : s.view + (curT - s.view) * 0.14;   // el avance se suaviza
+    if (camK < 1) { camK = Math.min(1, camK + 0.035); const k = ease(camK); camera.position.lerpVectors(camFrom.p, camPos, k); lookNow.lerpVectors(camFrom.l, camLook, k); }
+    else { camera.position.lerp(camPos, 0.05); lookNow.lerp(camLook, 0.05); }
+    s.enter = Math.min(1, (s.enter || 0) + 0.05); const e = ease(s.enter); s.group.scale.setScalar(0.92 + 0.08 * e); s.group.position.y = (1 - e) * -0.15;
+    // vaivén leve de cámara: la escena respira
+    const sway = reduced() ? 0 : Math.sin(time * 0.3) * 0.06;
+    camera.position.x += sway * 0.02; camera.lookAt(lookNow);
+    s.update(s.view, time);
+    renderer.render(scene, camera);
+  };
+  const start = () => { if (!raf && inView) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { size(); measure(); start(); } }, { rootMargin: '100px 0px' }).observe(host);
+  addEventListener('scroll', () => { if (inView) measure(); }, { passive: true });
+  addEventListener('resize', () => { if (inView) size(); });
+  new ResizeObserver(() => size()).observe(stage);
+  size(); show(ids[0]);
+}
+
+// ---------- Key LED que se enciende e ilumina las ventajas ----------
+// Un tubo Key LED en 3D (tubo esmerilado, vinilo, chips de LED y conexión en un solo extremo) arriba de la lista de
+// ventajas. Al llegar a la pantalla parpadea, prende y su luz cae sobre las ventajas, que se encienden de la más
+// cercana a la más lejana. Tocarlo lo apaga y lo vuelve a prender.
+export const LED_ITEMS = [
+  ['8 = 9', 'Puertas CDS guardan lo que 9 de la competencia'],
+  ['250 lb', 'Por parrilla, contra 150 del competidor'],
+  ['3×', 'Triple sello con imán, más ancho'],
+  ['90°', 'Hold Open sin brazo colgante'],
+  ['Key LED', 'Sin balastro ni tubo de vidrio'],
+  ['1,000,000', 'Ciclos de apertura'],
+];
+export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED de las puertas, encendiendo lo que hace diferente a CDS.' } = {}) {
+  host.classList.add('ledr');
+  host.innerHTML = `
+    <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
+    <div class="ledr__lamp">
+      <div class="ledr__glow" aria-hidden="true"></div>
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="ledr__sw" aria-pressed="false">Encender</button>
+    </div>
+    <ul class="ledr__list">${LED_ITEMS.map(([b, t], i) => `<li style="--i:${i}"><b>${b}</b><span>${t}</span></li>`).join('')}</ul>`;
+  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { host.classList.add('is-on'); sw.hidden = true; return; }
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+  scene.add(new THREE.HemisphereLight(0xcfefff, 0x052f49, 0.5));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(2, 3, 4); scene.add(dl);
+  const camera = new THREE.PerspectiveCamera(22, 4, 0.1, 30); camera.position.set(0.4, 0.55, 4.2); camera.lookAt(0, 0, 0);
+  const L = 3.2, tube = new THREE.Group(); scene.add(tube);
+  const frosted = new THREE.MeshStandardMaterial({ color: 0xeef3f6, roughness: 0.85, emissive: 0xf4fbff, emissiveIntensity: 0, transparent: true, opacity: 0.92 });
+  const vinyl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.14, clearcoat: 1, depthWrite: false });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.5 }), pinMat = new THREE.MeshStandardMaterial({ color: 0xc9cfd3, metalness: 1, roughness: 0.25 });
+  const cyl = (r, l, mat, seg = 48) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); m.rotation.z = Math.PI / 2; tube.add(m); return m; };
+  cyl(0.1, L, frosted); cyl(0.112, L + 0.02, vinyl);
+  const chips = [];
+  for (let i = 0; i < 40; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0xfff7e8, emissive: 0xffffff, emissiveIntensity: 0 })); c.position.set(-L / 2 + 0.12 + i * (L - 0.24) / 39, -0.06, 0); tube.add(c); chips.push(c); }
+  for (const s of [-1, 1]) { const cap = cyl(0.118, 0.14, capMat, 32); cap.position.x = s * (L / 2 + 0.06); }
+  // alimentación en un solo extremo: los dos pines solo de un lado
+  for (const z of [-0.035, 0.035]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 12), pinMat); p.rotation.z = Math.PI / 2; p.position.set(L / 2 + 0.17, 0, z); tube.add(p); }
+  tube.rotation.x = 0.18;
+  const size = () => { const r = canvas.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1); camera.fov = camera.aspect < 2.2 ? 34 : 22; camera.updateProjectionMatrix(); };
+  let power = 0, goal = 0, t0 = 0, raf = 0, inView = false;
+  // encendido de tubo: dos parpadeos y luego fijo
+  const flicker = (ms) => (ms < 90 ? 0.6 : ms < 170 ? 0.05 : ms < 260 ? 0.85 : ms < 330 ? 0.2 : 1);
+  const frame = (now) => {
+    raf = inView ? requestAnimationFrame(frame) : 0;
+    const target = goal ? (reduced() ? 1 : flicker(now - t0)) : 0;
+    power += (target - power) * (goal ? 0.5 : 0.18);
+    frosted.emissiveIntensity = power * 1.25; chips.forEach((c) => { c.material.emissiveIntensity = power * 3; });
+    host.style.setProperty('--p', power.toFixed(3));
+    tube.rotation.y = reduced() ? 0 : Math.sin(now / 2400) * 0.06;
+    renderer.render(scene, camera);
+  };
+  const set = (on) => { goal = on ? 1 : 0; t0 = performance.now(); host.classList.toggle('is-on', on); sw.setAttribute('aria-pressed', String(on)); sw.textContent = on ? 'Apagar' : 'Encender'; };
+  sw.onclick = () => set(!goal); canvas.onclick = () => set(!goal);
+  new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting; if (inView) { size(); if (!raf) raf = requestAnimationFrame(frame); }
+  }, { rootMargin: '80px 0px' }).observe(host);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !goal && !host.dataset.done) { host.dataset.done = 1; setTimeout(() => set(true), reduced() ? 0 : 350); } }, { threshold: 0.5 }).observe(host.querySelector('.ledr__lamp'));
+  new ResizeObserver(size).observe(canvas);
+}
