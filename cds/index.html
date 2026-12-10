@@ -5,19 +5,21 @@
 <title>Puertas de cristal para exhibición CDS — ST Doors</title>
 <meta name="description" content="Puertas de cristal para exhibición CDS (Reach In), comercializadas por ST Doors: Hold Open a 90°, Kwik Torque, Kwik Level, columnas en T y Key LED. Legacy Advanced, Plus y LT.">
 <link rel="icon" href="/STDOORS/favicon.png">
-  <script type="module" crossorigin src="/STDOORS/assets/cds_index-vnGjylUV.js"></script>
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/site-DlMnvh0l.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/three.module-C2z7Bcpm.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/picture-DbRlqbxl.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/vano-D071f30f.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/frio-DoHumHxi.js">
+  <script type="module" crossorigin src="/STDOORS/assets/cds_index-BDpupcb0.js"></script>
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/site-DBz_-POf.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/three.module--gNW4IMY.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/picture-z1Dsm8J_.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/vano-Ce521V4W.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/frio-wMwC-S8X.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/RoundedBoxGeometry-VK9tmoUm.js">
   <link rel="modulepreload" crossorigin href="/STDOORS/assets/components-B2rbAM6X.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/backdrop-BVsTanfW.js">
-  <link rel="modulepreload" crossorigin href="/STDOORS/assets/BufferGeometryUtils-ChcUupth.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/backdrop-Dir2d59v.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/BufferGeometryUtils-CjoeOg7J.js">
+  <link rel="modulepreload" crossorigin href="/STDOORS/assets/cdsMarcas-C8sUAo03.js">
   <link rel="stylesheet" crossorigin href="/STDOORS/assets/site-9nythqGF.css">
   <link rel="stylesheet" crossorigin href="/STDOORS/assets/frio-DlqaO3Qo.css">
   <link rel="stylesheet" crossorigin href="/STDOORS/assets/backdrop-s1njP_fW.css">
-  <link rel="stylesheet" crossorigin href="/STDOORS/assets/cds_index-CclvEwV0.css">
+  <link rel="stylesheet" crossorigin href="/STDOORS/assets/ventajas-NL1ykaO5.css">
   <meta name="theme-color" content="#052F49">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
@@ -51,11 +53,13 @@
         <h1>Puertas de cristal para exhibición CDS</h1>
         <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/STDOORS/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/STDOORS/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
         <p class="t-lead">Reach In para refrigeración y congelación. Se quedan abiertas a 90° y, con un empujón leve, regresan y sellan en el marco.</p>
+        <div data-certs></div>
         <div class="door__ctl">
           <button class="btn" id="openBtn">Abrir</button>
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
           <div class="door__finish"><div class="swatches" id="swatches" role="group" aria-label="Modelo"></div><span class="t-soft t-small" id="finishName"></span></div>
         </div>
+        <div data-clientes="Las usan"></div>
         <p class="sr-only" id="live" role="status" aria-live="polite"></p>
       </section>
       <section class="door__step" data-view="retencion" data-open="0,90,0">
@@ -111,16 +115,9 @@
     </div>
   </div>
 
-  <section class="surface-navy section vent" id="ventajas" aria-labelledby="ventTitle">
-    <div class="wrap">
-      <div class="vent__head">
-        <p class="vent__eyebrow">Ventajas CDS</p>
-        <h2 id="ventTitle">Lo que se nota en la tienda, medido</h2>
-        <p class="t-lead">Mueve los controles: capacidad, carga, sello, retención, luz y garantía, comparados con lo que ofrece la competencia.</p>
-      </div>
-      <div class="vent__grid" id="ventajas-grid"></div>
-      <p class="t-small vent__src">Comparativos, capacidades y garantías según la documentación de CDS (Ventajas y garantías). Los dibujos son ilustrativos.</p>
-    </div>
+  <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
+    <div class="wrap" data-led></div>
+    <div class="wrap" data-v3></div>
   </section>
 
   <section class="surface-ice section" id="modelos">
@@ -162,6 +159,22 @@
         <div><dt>Garantía</dt><dd>5 años en iluminación y sistema de bisagras. 10 años contra condensación entre vidrios</dd></div>
         <div><dt>Certificados</dt><dd>UL, cUL, NSF, NRC-CNRC y DOE</dd></div>
       </dl>
+      <div class="claro" id="claro">
+        <h3>Claro libre</h3>
+        <p class="t-soft">El hueco que debe tener el muro para cada marco, según el ancho de la puerta y cuántas puertas lleva el marco.</p>
+        <div class="claro__scroll"><table class="claro__t">
+          <caption class="sr-only">Claro libre de ancho, en milímetros</caption>
+          <thead><tr><th scope="col">Ancho de puerta</th><th scope="col">1 puerta</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">23"</th><td>603</td><td>1,187</td><td>1,772</td><td>2,356</td><td>2,940</td></tr>
+            <tr><th scope="row">26"</th><td>699</td><td>1,378</td><td>2,057</td><td>2,737</td><td>3,416</td></tr>
+            <tr><th scope="row">28"</th><td>749</td><td>1,480</td><td>2,210</td><td>2,940</td><td>3,670</td></tr>
+            <tr><th scope="row">30"</th><td>787</td><td>1,556</td><td>2,324</td><td>3,092</td><td>3,861</td></tr>
+          </tbody>
+        </table></div>
+        <p class="claro__h"><b>Alto:</b> puerta de 67", 1,703 mm · puerta de 73", 1,857 mm · puerta de 79", 2,010 mm.</p>
+        <p class="claro__n">Medidas en milímetros. En la unión entre marco y marco hay que considerar 5 cm extra. En «Arma tu juego» se calcula solo.</p>
+      </div>
       <p class="t-small t-soft" style="max-width:640px">El modelo 3D muestra un juego de tres puertas de 26" × 73", una medida que tienen los tres modelos. Los productos de las parrillas son ilustrativos.</p>
     </div>
   </section>

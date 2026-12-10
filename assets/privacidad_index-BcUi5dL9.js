@@ -1,1 +1,0 @@
-import{m as c,g as a}from"./site-DlMnvh0l.js";c("privacidad");const r=o=>document.querySelectorAll(o),t=o=>`<span class="badge badge--warn">${o} por confirmar</span>`;r("[data-domicilio]").forEach(o=>{o.innerHTML=t("domicilio")});r("[data-correo]").forEach(o=>{o.textContent=a.correo,o.href=`mailto:${a.correo}`});
