@@ -78,28 +78,31 @@ function doorUnit(M, w = 0.66, h = 1.85, { comp = false, products = true } = {})
 // Cada escena: { group, cam: [x,y,z], look: [x,y,z], update(t, time), hud: html }
 function sceneCapacidad(M) {
   const group = new THREE.Group();
-  const rowCds = new THREE.Group(), rowComp = new THREE.Group(), W = 0.62, WC = 0.62 * 8 / 9;
+  const rowCds = new THREE.Group(), rowComp = new THREE.Group(), W = 0.62, WC = 0.62 * 8 / 9, D = 0.62;
+  const vol = (color) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, transparent: true, opacity: 0.55, roughness: 0.3, depthWrite: false });
+  const vCds = vol(C.cyan), vComp = vol(0x6f8798), vExtra = vol(C.amber);
   const cds = [], comp = [];
-  for (let i = 0; i < 8; i++) { const d = doorUnit(M, W, 1.6, { products: true }); d.position.x = (i - 3.5) * W; d.scale.setScalar(0.001); rowCds.add(d); cds.push(d); }
-  for (let i = 0; i < 9; i++) { const d = doorUnit(M, WC, 1.6, { comp: true, products: true }); d.position.x = (i - 4) * WC; d.scale.setScalar(0.001); rowComp.add(d); comp.push(d); }
-  rowCds.position.z = 0.9; rowComp.position.z = -1.0;
-  group.add(rowCds, rowComp, contactShadow(7, 4.5, 0.45));
-  // barras de «área de almacenaje» frente a cada fila: llegan al mismo largo
-  const bar = (mat, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(8 * W, 0.03, 0.05), mat); m.position.set(0, 0.015, z); m.scale.x = 0.001; group.add(m); return m; };
-  const barCds = bar(M.cyan, 1.35), barComp = bar(M.grey, -0.52);
-  const extra = comp[8];
+  // cada puerta con el volumen que guarda detrás: el de CDS es 9/8 más profundo, por eso 8 alcanzan a 9
+  const unit = (w, comp, mat) => {
+    const d = doorUnit(M, w, 1.6, { comp, products: false });
+    const v = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 1.42, 1), mat); v.position.set(0, 0.82, -0.04); v.scale.z = 0.001; d.add(v); d.userData.v = v; return d;
+  };
+  for (let i = 0; i < 8; i++) { const d = unit(W, false, vCds); d.position.x = (i - 3.5) * W; d.scale.setScalar(0.001); rowCds.add(d); cds.push(d); }
+  for (let i = 0; i < 9; i++) { const d = unit(WC, true, i === 8 ? vExtra : vComp); d.position.x = (i - 4) * WC; d.scale.setScalar(0.001); rowComp.add(d); comp.push(d); }
+  rowCds.position.z = 1.0; rowComp.position.z = -1.0;
+  group.add(rowCds, rowComp, contactShadow(7, 5, 0.45));
   return {
-    fit: [0, 0.8, 0.15, 2.75],
-    group, cam: [-2.6, 4.2, 5.0], look: [0, 0.8, 0],
-    hud: '<span class="v3c v3c--cy">CDS · 8 puertas</span><span class="v3c v3c--am">Competidor · 9 puertas</span>',
+    fit: [0, 0.6, 0.0, 3.0],
+    group, cam: [-2.2, 4.4, 5.2], look: [0, 0.8, 0],
+    labels: [{ t: 'CDS · 8 puertas', p: [0, 1.95, 1.0], c: 'cy' }, { t: 'Competidor · 9 puertas', p: [0, 1.95, -1.0], c: 'am' }, { t: '+1 puerta', p: [4 * WC, 2.0, -1.0], c: 'am', at: 0.75 }],
+    hud: '<span class="v3c v3c--cy">Mismo almacenaje</span><span class="v3c v3c--am">Una puerta más</span>',
     update(t, time) {
-      cds.forEach((d, i) => { const k = ease(span(t, 0.02 + i * 0.04, 0.22 + i * 0.04)); d.scale.set(1, Math.max(k, 0.001), 1); });
-      comp.forEach((d, i) => { const k = ease(span(t, 0.06 + i * 0.04, 0.26 + i * 0.04)); d.scale.set(1, Math.max(k, 0.001), 1); });
-      const f = ease(span(t, 0.5, 0.85)); barCds.scale.x = Math.max(f, 0.001); barComp.scale.x = Math.max(f, 0.001);
-      const pulse = span(t, 0.8, 0.9) * (0.65 + 0.35 * Math.sin(time * 4));
-      extra.traverse((o) => { if (o.isMesh && o.material === M.frameComp) { o.material = M.amber; } });
-      M.amber.emissiveIntensity = 0.25 + pulse * 0.6;
-      extra.position.y = Math.sin(time * 2) * 0.02 * span(t, 0.8, 0.9);
+      cds.forEach((d, i) => { const k = ease(span(t, 0.02 + i * 0.035, 0.2 + i * 0.035)); d.scale.set(1, Math.max(k, 0.001), 1); });
+      comp.forEach((d, i) => { const k = ease(span(t, 0.05 + i * 0.035, 0.23 + i * 0.035)); d.scale.set(1, Math.max(k, 0.001), 1); });
+      const f = ease(span(t, 0.42, 0.75));
+      cds.forEach((d) => { const v = d.userData.v; v.scale.z = Math.max(f * D * 9 / 8, 0.001); v.position.z = -0.04 - v.scale.z / 2; });
+      comp.forEach((d) => { const v = d.userData.v; v.scale.z = Math.max(f * D, 0.001); v.position.z = -0.04 - v.scale.z / 2; });
+      vExtra.emissiveIntensity = 0.35 + span(t, 0.75, 0.85) * (0.4 + 0.3 * Math.sin(time * 4));
     },
   };
 }
@@ -133,6 +136,7 @@ function sceneParrilla(M, hudLive) {
   return {
     fit: [0, 1.0, 0, 2.05],
     group, cam: [0, 2.3, 3.9], look: [0, 1.0, 0],
+    labels: [{ t: 'CDS', p: [-1.05, 1.75, 0], c: 'cy' }, { t: 'Competidor', p: [1.05, 1.75, 0], c: 'am' }],
     hud: '<span class="v3c v3c--cy">CDS · hasta 250 lb</span><span class="v3c v3c--am">Competidor · hasta 150 lb</span>',
     update(t) {
       const lb = Math.round(ease(span(t, 0.05, 0.85)) * 250), n = lb / 25;
@@ -178,6 +182,7 @@ function sceneSello(M) {
   return {
     fit: [0, 0.75, 0, 1.3],
     group, cam: [2.4, 1.7, 2.2], look: [0, 0.75, 0],
+    labels: [{ t: 'CDS · triple sello', p: [-0.75, 1.65, 0.1], c: 'cy' }, { t: 'Un solo sello', p: [0.75, 1.65, 0.1], c: 'am' }, { t: 'Adentro, frío', p: [-0.75, 0.25, -0.7] }, { t: 'Se escapa', p: [0.75, 0.35, 0.75], c: 'am', at: 0.2 }],
     hud: '<span class="v3c v3c--cy">CDS · tres cámaras e imán</span><span class="v3c v3c--am">Competidor · un sello</span>',
     update(t, time) { flow(A, reduced() ? 0.5 : time); flow(B, reduced() ? 0.5 : time); group.rotation.y = -0.25 + t * 0.5; },
   };
@@ -204,6 +209,7 @@ function sceneHold(M) {
   return {
     fit: [-0.12, 0.98, 0.1, 1.2],
     group, cam: [1.9, 1.7, 3.1], look: [-0.1, 0.95, 0],
+    labels: [{ t: '90°, sin brazo colgante', p: [-0.33, 2.1, 0.66], c: 'cy', at: 0.5 }],
     hud: '<span class="v3c v3c--cy">Hold Open · garantía 5 años</span><span class="v3c v3c--am">Convencional · 1 año</span>',
     update(t, time) {
       const k = ease(span(t, 0.08, 0.55)); pivot.rotation.y = -k * Math.PI / 2;
@@ -240,6 +246,7 @@ function sceneLed(M) {
   return {
     fit: [0, 1.0, 0, 1.95],
     group, cam: [0.4, 1.3, 3.2], look: [0, 1.0, 0],
+    labels: [{ t: 'Key LED', p: [-1.2, 1.45, 0], c: 'cy' }, { t: 'T8 LED con tubo de vidrio', p: [-1.2, 0.55, 0], c: 'am' }],
     hud: '<span class="v3c v3c--cy">Key LED · vinilo + tubo esmerilado</span><span class="v3c v3c--am">T8 LED · con tubo de vidrio</span>',
     update(t, time) {
       const k = ease(span(t, 0.15, 0.7));
@@ -266,6 +273,7 @@ function sceneGarantias(M, hudLive) {
   return {
     fit: [0, 0.9, -0.45, 1.75],
     group, cam: [0.2, 1.6, 3.8], look: [0, 0.8, -0.3],
+    labels: [['Bisagras', 5], ['Torsión', 5], ['Resistencias', 5], ['Key LED', 5], ['Condensación', 10]].map(([t, y], i) => ({ t: `${t} · ${y} años`, p: [(i - 2) * 0.55, y * 0.16 + 0.12, 0.2], c: i === 4 ? 'ice' : '', at: 0.4 + i * 0.07, small: true })),
     hud: '<span class="v3c v3c--cy">5 años · bisagras, torsión, resistencias y Key LED</span><span class="v3c v3c--ice">10 años · condensación entre vidrios</span>',
     update(t, time) {
       bars.forEach(({ m, y }, i) => { const k = ease(span(t, 0.08 + i * 0.07, 0.5 + i * 0.07)); const h = y * 0.16 * k; m.scale.y = Math.max(h, 0.001); m.position.y = h / 2; });
@@ -286,6 +294,7 @@ export function mountVentajas3D(host, opts = {}) {
     <div class="v3__in">
       <div class="v3__stage" aria-hidden="true">
         <canvas></canvas>
+        <div class="v3__labels"></div>
         <div class="v3__hud"></div>
         <ol class="v3__dots">${ids.map(() => '<li></li>').join('')}</ol>
       </div>
@@ -309,7 +318,8 @@ export function mountVentajas3D(host, opts = {}) {
       </div>
     </div>`;
   if (opts.top) host.style.setProperty('--v3-top', opts.top);
-  const canvas = host.querySelector('canvas'), stage = host.querySelector('.v3__stage'), hud = host.querySelector('.v3__hud');
+  const canvas = host.querySelector('canvas'), stage = host.querySelector('.v3__stage'), hud = host.querySelector('.v3__hud'), labelsEl = host.querySelector('.v3__labels');
+  let tags = [];
   const chs = [...host.querySelectorAll('.v3__ch')], dots = [...host.querySelectorAll('.v3__dots li')];
 
   // sin WebGL: se quedan los textos con sus cifras
@@ -348,11 +358,12 @@ export function mountVentajas3D(host, opts = {}) {
     if (!cur) { camera.position.copy(camPos); lookNow.copy(camLook); }
     cur = id;
     hud.innerHTML = next.hud; hud.classList.remove('is-in'); void hud.offsetWidth; hud.classList.add('is-in');
+    labelsEl.innerHTML = ''; tags = (next.labels || []).map((l) => { const el = document.createElement('span'); el.className = `v3l${l.c ? ` v3l--${l.c}` : ''}${l.small ? ' v3l--sm' : ''}`; el.textContent = l.t; labelsEl.append(el); return { el, l, v: new THREE.Vector3() }; });
     dots.forEach((d, i) => d.classList.toggle('is-on', ids[i] === id));
     chs.forEach((c) => c.classList.toggle('is-on', c.dataset.s === id));
   };
   const size = () => {
-    const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.75);
+    const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
     renderer.setPixelRatio(dpr); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1);
     // en pantallas angostas se aleja un poco para que quepa la escena
     camera.fov = camera.aspect < 0.9 ? 40 : 30; camera.updateProjectionMatrix(); dirty = true;
@@ -378,6 +389,14 @@ export function mountVentajas3D(host, opts = {}) {
     camera.position.x += sway * 0.02; camera.lookAt(lookNow);
     s.update(s.view, time);
     renderer.render(scene, camera);
+    // etiquetas: cada una sigue su punto de la escena
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const tg of tags) {
+      tg.v.set(...tg.l.p); s.group.localToWorld(tg.v); tg.v.project(camera);
+      const on = s.view >= (tg.l.at || 0) && s.enter > 0.6 && tg.v.z < 1;
+      tg.el.style.transform = `translate(${((tg.v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tg.v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`;
+      tg.el.classList.toggle('is-on', on);
+    }
   };
   const start = () => { if (!raf && inView) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { size(); measure(); start(); } }, { rootMargin: '100px 0px' }).observe(host);
@@ -388,66 +407,94 @@ export function mountVentajas3D(host, opts = {}) {
 }
 
 // ---------- Key LED que se enciende e ilumina las ventajas ----------
-// Un tubo Key LED en 3D (tubo esmerilado, vinilo, chips de LED y conexión en un solo extremo) arriba de la lista de
-// ventajas. Al llegar a la pantalla parpadea, prende y su luz cae sobre las ventajas, que se encienden de la más
-// cercana a la más lejana. Tocarlo lo apaga y lo vuelve a prender.
+// Como en la puerta real (fotos de ST): el tubo Key LED va parado, pegado al perfil del marco por dentro y sujeto con
+// grapas de aluminio al poste de las parrillas. Queda fijo a un lado mientras bajas; al llegar parpadea y prende, su luz
+// se derrama hacia la derecha y cada ventaja se enciende cuando pasa frente a él.
 export const LED_ITEMS = [
-  ['8 = 9', 'Puertas CDS guardan lo que 9 de la competencia'],
-  ['250 lb', 'Por parrilla, contra 150 del competidor'],
-  ['3×', 'Triple sello con imán, más ancho'],
-  ['90°', 'Hold Open sin brazo colgante'],
-  ['Key LED', 'Sin balastro ni tubo de vidrio'],
-  ['1,000,000', 'Ciclos de apertura'],
+  ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.'],
+  ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.'],
+  ['3×', 'Triple sello con imán', 'Más ancho: envuelve el marco y sella al cerrar.'],
+  ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.'],
+  ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.'],
+  ['1,000,000', 'Ciclos de apertura', 'Certificados UL, cUL, NSF, NRC-CNRC y DOE. Hasta 10 años de garantía.'],
 ];
-export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED de las puertas, encendiendo lo que hace diferente a CDS.' } = {}) {
+export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
+  host.style.setProperty('--ledr-top', top);
   host.innerHTML = `
-    <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
-    <div class="ledr__lamp">
-      <div class="ledr__glow" aria-hidden="true"></div>
-      <canvas aria-hidden="true"></canvas>
-      <button type="button" class="ledr__sw" aria-pressed="false">Encender</button>
+    <div class="ledr__rail">
+      <div class="ledr__sticky">
+        <canvas aria-hidden="true"></canvas>
+        <div class="ledr__spill" aria-hidden="true"></div>
+        <button type="button" class="ledr__sw" aria-pressed="false">Encender</button>
+      </div>
     </div>
-    <ul class="ledr__list">${LED_ITEMS.map(([b, t], i) => `<li style="--i:${i}"><b>${b}</b><span>${t}</span></li>`).join('')}</ul>`;
-  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw');
+    <div class="ledr__main">
+      <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
+      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b>${b}</b><strong>${k}</strong><p>${t}</p></li>`).join('')}</ol>
+    </div>`;
+  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list li')];
+  // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)
+  const lit = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && host.classList.contains('is-on')) e.target.classList.add('is-lit'); }), { rootMargin: '-35% 0px -35% 0px' });
+  items.forEach((li) => lit.observe(li));
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { host.classList.add('is-on'); sw.hidden = true; return; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { host.classList.add('is-on'); items.forEach((li) => li.classList.add('is-lit')); sw.hidden = true; return; }
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-  scene.add(new THREE.HemisphereLight(0xcfefff, 0x052f49, 0.5));
-  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(2, 3, 4); scene.add(dl);
-  const camera = new THREE.PerspectiveCamera(22, 4, 0.1, 30); camera.position.set(0.4, 0.55, 4.2); camera.lookAt(0, 0, 0);
-  const L = 3.2, tube = new THREE.Group(); scene.add(tube);
-  const frosted = new THREE.MeshStandardMaterial({ color: 0xeef3f6, roughness: 0.85, emissive: 0xf4fbff, emissiveIntensity: 0, transparent: true, opacity: 0.92 });
+  scene.add(new THREE.HemisphereLight(0xcfefff, 0x052f49, 0.45));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(3, 2, 4); scene.add(dl);
+  const camera = new THREE.PerspectiveCamera(28, 0.4, 0.1, 40);
+  const H = 3.4, g = new THREE.Group(); scene.add(g);
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, ...o });
+  const black = std(0x15181b, { metalness: 0.6, roughness: 0.32 }), edge = std(0x2b3136, { metalness: 0.7, roughness: 0.25 });
+  const galv = std(0x8d969c, { metalness: 0.85, roughness: 0.38 }), alu = std(0xc9cfd3, { metalness: 1, roughness: 0.22 });
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  // perfil del marco (con sus canales) y poste de las parrillas
+  box(0.12, H, 0.1, black, -0.2, 0, -0.02); box(0.012, H, 0.004, edge, -0.17, 0, 0.032); box(0.012, H, 0.004, edge, -0.225, 0, 0.032); box(0.03, H, 0.03, black, -0.12, 0, 0.0);
+  box(0.075, H, 0.075, galv, 0.2, 0, -0.04);
+  // el tubo: esmerilado con vinilo, chips LED y tapas; pines solo arriba (un solo extremo)
+  const frosted = std(0xeef3f6, { roughness: 0.85, emissive: 0xf4fbff, emissiveIntensity: 0, transparent: true, opacity: 0.94 });
   const vinyl = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.14, clearcoat: 1, depthWrite: false });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f5, roughness: 0.5 }), pinMat = new THREE.MeshStandardMaterial({ color: 0xc9cfd3, metalness: 1, roughness: 0.25 });
-  const cyl = (r, l, mat, seg = 48) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, seg), mat); m.rotation.z = Math.PI / 2; tube.add(m); return m; };
-  cyl(0.1, L, frosted); cyl(0.112, L + 0.02, vinyl);
-  const chips = [];
-  for (let i = 0; i < 40; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0xfff7e8, emissive: 0xffffff, emissiveIntensity: 0 })); c.position.set(-L / 2 + 0.12 + i * (L - 0.24) / 39, -0.06, 0); tube.add(c); chips.push(c); }
-  for (const s of [-1, 1]) { const cap = cyl(0.118, 0.14, capMat, 32); cap.position.x = s * (L / 2 + 0.06); }
-  // alimentación en un solo extremo: los dos pines solo de un lado
-  for (const z of [-0.035, 0.035]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 12), pinMat); p.rotation.z = Math.PI / 2; p.position.set(L / 2 + 0.17, 0, z); tube.add(p); }
-  tube.rotation.x = 0.18;
-  const size = () => { const r = canvas.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1); camera.fov = camera.aspect < 2.2 ? 34 : 22; camera.updateProjectionMatrix(); };
-  let power = 0, goal = 0, t0 = 0, raf = 0, inView = false;
-  // encendido de tubo: dos parpadeos y luego fijo
-  const flicker = (ms) => (ms < 90 ? 0.6 : ms < 170 ? 0.05 : ms < 260 ? 0.85 : ms < 330 ? 0.2 : 1);
-  const frame = (now) => {
-    raf = inView ? requestAnimationFrame(frame) : 0;
-    const target = goal ? (reduced() ? 1 : flicker(now - t0)) : 0;
-    power += (target - power) * (goal ? 0.5 : 0.18);
-    frosted.emissiveIntensity = power * 1.25; chips.forEach((c) => { c.material.emissiveIntensity = power * 3; });
-    host.style.setProperty('--p', power.toFixed(3));
-    tube.rotation.y = reduced() ? 0 : Math.sin(now / 2400) * 0.06;
-    renderer.render(scene, camera);
+  const L = H - 0.5, tube = new THREE.Group(); tube.position.set(0.02, 0, 0.05); g.add(tube);
+  const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, L, 40), frosted); tube.add(t1);
+  const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.063, 0.063, L + 0.02, 40), vinyl); tube.add(t2);
+  const chipMat = new THREE.MeshStandardMaterial({ color: 0xfff7e8, emissive: 0xffffff, emissiveIntensity: 0 });
+  const chips = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.04, 0.008), chipMat, 44), mtx = new THREE.Matrix4();
+  for (let i = 0; i < 44; i++) { mtx.makeTranslation(0, -L / 2 + 0.08 + i * (L - 0.16) / 43, 0.03); chips.setMatrixAt(i, mtx); } tube.add(chips);
+  for (const sy of [-1, 1]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.12, 32), std(0xf2f4f5, { roughness: 0.5 })); cap.position.y = sy * (L / 2 + 0.05); tube.add(cap); }
+  for (const z of [-0.02, 0.02]) { const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 10), alu); pin.position.set(0, L / 2 + 0.15, z); tube.add(pin); }
+  // grapas de aluminio que lo sujetan al poste (arriba y abajo)
+  for (const y of [L / 2 - 0.25, -L / 2 + 0.25]) { box(0.3, 0.09, 0.012, alu, 0.08, y, 0.115); box(0.012, 0.09, 0.09, alu, 0.23, y, 0.07); }
+  g.rotation.y = -0.42; g.rotation.x = 0.03;
+  const size = () => {
+    const r = canvas.getBoundingClientRect(); if (!r.width) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height; const v = THREE.MathUtils.degToRad(camera.fov);
+    const d = Math.max((H / 2 + 0.15) / Math.tan(v / 2), 0.55 / Math.tan(Math.atan(Math.tan(v / 2) * camera.aspect)));
+    camera.position.set(0.25, 0.05, d); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); draw();
   };
-  const set = (on) => { goal = on ? 1 : 0; t0 = performance.now(); host.classList.toggle('is-on', on); sw.setAttribute('aria-pressed', String(on)); sw.textContent = on ? 'Apagar' : 'Encender'; };
+  let power = 0, goal = 0, t0 = 0, raf = 0;
+  const flicker = (ms) => (ms < 90 ? 0.6 : ms < 170 ? 0.05 : ms < 260 ? 0.85 : ms < 330 ? 0.2 : 1);
+  const draw = () => { frosted.emissiveIntensity = power * 1.3; chipMat.emissiveIntensity = power * 3.2; host.style.setProperty('--p', power.toFixed(3)); renderer.render(scene, camera); };
+  // solo se dibuja mientras cambia la luz: encendido el tubo, el dibujo se queda quieto
+  const loop = (now) => {
+    const target = goal ? (reduced() ? 1 : flicker(now - t0)) : 0;
+    power += (target - power) * (goal ? 0.5 : 0.2);
+    draw();
+    raf = Math.abs(target - power) > 0.002 || (goal && now - t0 < 400) ? requestAnimationFrame(loop) : 0;
+    if (!raf) { power = target; draw(); }
+  };
+  const set = (on) => {
+    goal = on ? 1 : 0; t0 = performance.now(); host.classList.toggle('is-on', on);
+    sw.setAttribute('aria-pressed', String(on)); sw.textContent = on ? 'Apagar' : 'Encender';
+    if (!on) items.forEach((li) => li.classList.remove('is-lit'));
+    else items.forEach((li) => { const r = li.getBoundingClientRect(); if (r.top < innerHeight * 0.65 && r.bottom > innerHeight * 0.35) li.classList.add('is-lit'); });
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
   sw.onclick = () => set(!goal); canvas.onclick = () => set(!goal);
-  new IntersectionObserver(([e]) => {
-    inView = e.isIntersecting; if (inView) { size(); if (!raf) raf = requestAnimationFrame(frame); }
-  }, { rootMargin: '80px 0px' }).observe(host);
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !goal && !host.dataset.done) { host.dataset.done = 1; setTimeout(() => set(true), reduced() ? 0 : 350); } }, { threshold: 0.5 }).observe(host.querySelector('.ledr__lamp'));
+  // prende al llegar al título o a cualquier ventaja (si se entra a media sección, también)
+  const on = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !host.dataset.done) { host.dataset.done = 1; on.disconnect(); size(); setTimeout(() => set(true), reduced() ? 0 : 300); } }, { rootMargin: '-30% 0px -30% 0px' });
+  [host.querySelector('.ledr__head'), ...items].forEach((el) => on.observe(el));
   new ResizeObserver(size).observe(canvas);
 }

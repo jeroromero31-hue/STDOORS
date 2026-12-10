@@ -3,33 +3,36 @@
 .vent { --amber: #F9A21B; position: relative; overflow: clip; }
 .v3__eyebrow { margin: 0; font-size: var(--t-xs); letter-spacing: .14em; text-transform: uppercase; font-weight: var(--w-bold); color: var(--c-cyan); }
 
-/* ---- tubo Key LED ---- */
-.ledr { --p: 0; position: relative; padding-top: var(--section-y); }
-.ledr__head { display: grid; gap: var(--s-3); max-width: 760px; }
-.ledr__head h2 { margin: 0; color: var(--c-on-navy); font-size: var(--t-4xl); line-height: var(--lh-tight); letter-spacing: var(--track-tight); }
-.ledr__lamp { position: relative; margin: var(--s-6) 0 0; height: clamp(110px, 14vw, 170px); }
-.ledr__lamp canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: pointer; }
-.ledr__glow { position: absolute; inset: 20% 4% auto; height: 60%; border-radius: 50%; background: radial-gradient(closest-side, rgba(236,248,255,.9), rgba(127,216,255,.35) 45%, transparent 75%);
-  filter: blur(18px); opacity: var(--p); pointer-events: none; }
-.ledr__sw { position: absolute; z-index: 2; right: 0; bottom: -6px; min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--c-line-navy); background: rgba(5,47,73,.6);
-  color: var(--c-on-navy); font: inherit; font-size: var(--t-xs); font-weight: var(--w-bold); cursor: pointer; }
+/* ---- tubo Key LED: parado a un lado, pegado al marco; su luz enciende las ventajas ---- */
+.ledr { --p: 0; --ledr-top: 121px; position: relative; display: grid; grid-template-columns: clamp(84px, 22vw, 300px) minmax(0, 1fr); gap: 0 clamp(16px, 4vw, 64px); }
+.ledr__rail { position: relative; }
+.ledr__sticky { position: sticky; top: var(--ledr-top); height: calc(100svh - var(--ledr-top)); }
+.ledr__sticky canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: pointer; }
+/* la luz se derrama hacia la derecha, sobre las ventajas */
+.ledr__spill { position: absolute; left: 40%; top: 0; bottom: 0; width: 160vw; pointer-events: none; opacity: var(--p);
+  background: radial-gradient(42% 60% at 0% 50%, rgba(230,247,255,.30), rgba(127,216,255,.10) 45%, transparent 75%); mix-blend-mode: screen; }
+.ledr__sticky::before { content: ""; position: absolute; left: 30%; top: 8%; bottom: 8%; width: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(236,248,255,.75), rgba(127,216,255,.25) 50%, transparent 80%);
+  filter: blur(14px); opacity: var(--p); pointer-events: none; }
+.ledr__sw { position: absolute; z-index: 2; left: 50%; bottom: var(--s-5); transform: translateX(-50%); min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--c-line-navy);
+  background: rgba(5,47,73,.7); color: var(--c-on-navy); font: inherit; font-size: var(--t-xs); font-weight: var(--w-bold); cursor: pointer; white-space: nowrap; }
 .ledr__sw:hover { border-color: var(--c-cyan); }
-/* la luz cae: un cono suave desde el tubo sobre la lista */
-.ledr__list { position: relative; list-style: none; margin: 0; padding: var(--s-6) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
-.ledr__list::before { content: ""; position: absolute; inset: -40px -4% -20px; background: radial-gradient(60% 75% at 50% 0%, rgba(214,242,255,.22), rgba(22,185,203,.06) 55%, transparent 80%);
-  opacity: var(--p); pointer-events: none; }
-.ledr__list li { position: relative; display: grid; gap: 6px; padding: var(--s-5); border-radius: var(--r-sheet); border: 1px solid var(--c-line-navy);
-  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); opacity: .18; filter: saturate(.3);
-  transition: opacity .7s var(--ease-out), filter .7s var(--ease-out), border-color .7s, box-shadow .7s; }
-.ledr__list b { font-size: var(--t-2xl); line-height: 1; font-weight: var(--w-heavy); letter-spacing: var(--track-tight); color: #fff; font-variant-numeric: tabular-nums; }
-.ledr__list span { color: var(--c-on-navy-soft); font-size: var(--t-sm); }
-.ledr.is-on .ledr__list li { opacity: 1; filter: none; border-color: rgba(127,216,255,.45); box-shadow: 0 -18px 40px -24px rgba(214,242,255,.55) inset;
-  transition-delay: calc(.35s + (var(--i) % 3) * .12s + var(--row, 0) * .18s); }
-.ledr__list li:nth-child(n+4) { --row: 1; }
-.ledr.is-on .ledr__list b { text-shadow: 0 0 22px rgba(127,216,255,.55); }
-@media (max-width: 900px) { .ledr__list { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .ledr__list { grid-template-columns: 1fr 1fr; gap: var(--s-3); } .ledr__list li { padding: var(--s-4); } .ledr__list b { font-size: var(--t-xl); } }
-@media (prefers-reduced-motion: reduce) { .ledr__list li { transition: none; } }
+.ledr__main { position: relative; z-index: 1; padding: var(--section-y) 0 var(--s-8); }
+.ledr__head { display: grid; gap: var(--s-3); max-width: 760px; min-height: 60svh; align-content: center; }
+.ledr__head h2 { margin: 0; color: var(--c-on-navy); font-size: var(--t-5xl); line-height: .95; letter-spacing: var(--track-tight); }
+.ledr__list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ledr__list li { position: relative; min-height: 64svh; display: grid; align-content: center; gap: 6px; padding-left: clamp(20px, 3vw, 40px); border-left: 2px solid var(--c-line-navy);
+  opacity: .14; transition: opacity .9s var(--ease-out), border-color .9s; }
+.ledr__list li::before { content: ""; position: absolute; left: -2px; top: 20%; bottom: 20%; width: 2px; background: linear-gradient(transparent, #e6f7ff, transparent); opacity: 0; transition: opacity .9s; box-shadow: 0 0 18px #7fd8ff; }
+.ledr__i { font-size: var(--t-xs); font-weight: var(--w-bold); letter-spacing: .14em; color: var(--c-cyan); }
+.ledr__list b { font-size: clamp(3.5rem, 2rem + 7vw, 9rem); line-height: .9; font-weight: var(--w-heavy); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: #2a5a76;
+  transition: color .9s, text-shadow .9s; }
+.ledr__list strong { font-size: var(--t-2xl); color: var(--c-on-navy); line-height: var(--lh-snug); }
+.ledr__list p { margin: 0; max-width: 46ch; color: var(--c-on-navy-soft); font-size: var(--t-md); }
+.ledr__list li.is-lit { opacity: 1; border-color: rgba(127,216,255,.35); }
+.ledr__list li.is-lit::before { opacity: 1; }
+.ledr__list li.is-lit b { color: #fff; text-shadow: 0 0 28px rgba(127,216,255,.55), 0 0 80px rgba(127,216,255,.25); }
+@media (max-width: 640px) { .ledr__head h2 { font-size: var(--t-4xl); } .ledr__list li { min-height: 52svh; } .ledr__sw { font-size: 11px; padding: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { .ledr__list li, .ledr__list b { transition: none; } }
 
 /* ---- escenario 3D con capítulos ---- */
 .v3 { --v3-top: 121px; position: relative; }
@@ -37,6 +40,15 @@
 .v3__stage { position: sticky; top: var(--v3-top); height: calc(100svh - var(--v3-top)); min-height: 420px; order: 2; }
 .v3__stage canvas { width: 100%; height: 100%; display: block; }
 .v3__stage::before { content: ""; position: absolute; inset: 8% 0 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(22,185,203,.18), transparent 70%); pointer-events: none; }
+.v3__labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.v3l { position: absolute; left: 0; top: 0; padding: 5px 10px; border-radius: 8px; white-space: nowrap; font-size: var(--t-sm); font-weight: var(--w-bold); color: #fff;
+  background: rgba(5,47,73,.78); border: 1px solid var(--c-line-navy); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s; will-change: transform; }
+.v3l::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 1px; height: 7px; background: currentColor; opacity: .5; }
+.v3l.is-on { opacity: 1; }
+.v3l--cy { border-color: rgba(22,185,203,.7); color: #bff3fa; }
+.v3l--am { border-color: rgba(249,162,27,.75); color: #ffd99a; }
+.v3l--ice { border-color: rgba(127,216,255,.75); color: #dff4ff; }
+.v3l--sm { font-size: 11px; padding: 3px 7px; }
 .v3__hud { position: absolute; left: 0; bottom: var(--s-6); display: flex; flex-wrap: wrap; gap: 8px; opacity: 0; transform: translateY(8px); }
 .v3__hud.is-in { opacity: 1; transform: none; transition: opacity .5s .2s, transform .5s .2s var(--ease-out); }
 .v3c { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; background: rgba(5,47,73,.72); border: 1px solid var(--c-line-navy); font-size: var(--t-xs); font-weight: var(--w-bold); color: var(--c-on-navy); backdrop-filter: blur(6px); }
