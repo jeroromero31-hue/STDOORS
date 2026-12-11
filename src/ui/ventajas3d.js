@@ -16,17 +16,28 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n) => Math.round(n).toLocaleString('es-MX');
 
 // ---------- textos de los capítulos ----------
+// En computadora van los textos completos de antes; en celular, la versión corta (m).
 export const CHAPTERS = {
-  cap: { k: 'Capacidad', h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.', stat: ['8 = 9', 'puertas, misma área'] },
-  load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'La del competidor: de 100 a 150 lb.', stat: ['0 lb', 'en cada parrilla'], live: true },
-  hold: { k: 'Hold Open', h: 'Abierta a 90°, sin brazo', p: 'Un empujón leve y regresa a sellar.', stat: ['5 años', 'de garantía; convencional, 1'] },
-  torque: { k: 'Kwik Torque', h: 'El cierre, a tu velocidad', p: 'La velocidad se ajusta con 3 o 4 clics.', stat: ['0 clics', 'de ajuste'], live: true },
-  level: { k: 'Kwik Level', h: 'Puertas niveladas', p: 'Nivela una puerta con la de al lado. Oculto arriba.', stat: ['Desnivelada', 'puerta contra la de al lado'], live: true },
-  seal: { k: 'Triple sello', h: 'El frío se queda adentro', p: 'Tres cámaras e imán, más ancho.', stat: ['3×', 'cámaras de sello'] },
-  mullion: { k: 'Mullion Design', h: 'Columnas tipo T', p: 'Entre puerta y puerta: un marco resistente, hecho para durar.', stat: ['T', 'perfil de la columna'] },
-  led: { k: 'Key LED', h: 'Luz sin vidrio', p: 'Sin balastro. Un solo extremo. Vinilo.', stat: ['0', 'tubos de vidrio'] },
-  gar: { k: 'Garantía', h: '1,000,000 de ciclos', p: '5 años en iluminación y bisagras. 10 contra condensación.', stat: ['0', 'ciclos de apertura'], live: true },
+  cap: { k: 'Capacidad', h: '8 puertas CDS guardan lo que 9 de la competencia', p: 'Más espacio de almacenaje por puerta: por cada 8 puertas CDS, el competidor requiere 9 para obtener la misma área.', stat: ['9 → 8', 'puertas para la misma área'],
+    m: { h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.' } },
+  load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true,
+    m: { p: 'La del competidor: de 100 a 150 lb.' } },
+  seal: { k: 'Empaque', h: 'Triple sello, más ancho', p: 'Tres cámaras y un imán envuelven el marco: el frío se queda adentro. Un sello sencillo deja escapar parte.', stat: ['3×', 'cámaras de sello'],
+    m: { h: 'El frío se queda adentro', p: 'Tres cámaras e imán, más ancho.' } },
+  hold: { k: 'Apertura a 90°', h: 'Hold Open exclusivo de CDS', p: 'Mantiene la puerta abierta a 90° sin brazo colgante y con un empujón leve regresa y sella. Garantía de 5 años; el sistema convencional, 1 año.', stat: ['5 años', 'contra 1 año del convencional'],
+    m: { h: 'Abierta a 90°, sin brazo', p: 'Un empujón leve y regresa a sellar.' } },
+  torque: { k: 'Kwik Torque', h: 'Velocidad de cierre ajustable', p: 'La velocidad de cierre de cada puerta se ajusta con 3 o 4 clics, abajo, en la bisagra.', stat: ['0 clics', 'de ajuste'], live: true,
+    m: { h: 'El cierre, a tu velocidad', p: 'Se ajusta con 3 o 4 clics.' } },
+  level: { k: 'Kwik Level', h: 'Puertas niveladas', p: 'Nivela una puerta con la de al lado. El ajuste va oculto en la parte alta de la puerta.', stat: ['Desnivelada', 'puerta contra la de al lado'], live: true,
+    m: { p: 'Nivela una puerta con la de al lado. Oculto arriba.' } },
+  mullion: { k: 'Mullion Design', h: 'Columnas tipo T entre puertas', p: 'Las columnas tipo T entre puertas ofrecen un marco con fuerza superior.', stat: ['T', 'perfil de la columna'],
+    m: { h: 'Columnas tipo T', p: 'Entre puerta y puerta: un marco resistente.' } },
+  led: { k: 'Iluminación', h: 'Key LED, sin tubo de vidrio', p: 'Tubo interior esmerilado con protección de vinilo. Sin balastro, alimentación en un solo extremo, certificación UL/UR y NSF. Garantía de 5 años.', stat: ['0', 'tubos de vidrio que se rompan'],
+    m: { h: 'Luz sin vidrio', p: 'Sin balastro. Un solo extremo. Vinilo.' } },
+  gar: { k: 'Garantías', h: '1,000,000 de ciclos de apertura', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años. Certificados UL, cUL, NSF, NRC-CNRC y DOE.', stat: ['0', 'ciclos de apertura'], live: true,
+    m: { h: '1,000,000 de ciclos', p: '5 años en iluminación y bisagras. 10 contra condensación.' } },
 };
+const dual = (d, m) => (m && m !== d ? `<span class="v3-d">${d}</span><span class="v3-m">${m}</span>` : d);
 
 // ---------- materiales ----------
 function mats() {
@@ -305,6 +316,7 @@ function sceneTorque(M, hudLive) {
   let phase = 0, last = 0;
   return {
     fit: [-0.1, 0.95, 0.15, 1.25], group, cam: [1.5, 1.4, 3.2], look: [-0.1, 0.9, 0],
+    hud: '<span class="v3c v3c--cy">Ajuste de 3 o 4 clics</span><span class="v3c">Abajo, en la bisagra</span>',
     labels: [{ t: 'Ajuste Kwik Torque', p: [-W / 2, 0.2, 0.12], c: 'cy', at: 0.15 }],
     update(t, time) {
       const clicks = Math.min(4, Math.floor(span(t, 0.1, 0.62) * 4.999));
@@ -336,6 +348,7 @@ function sceneLevel(M, hudLive) {
   group.add(contactShadow(2.8, 1.6, 0.4));
   return {
     fit: [0, 0.95, 0, 1.2], group, cam: [0.9, 1.6, 3.2], look: [0, 1.0, 0],
+    hud: '<span class="v3c v3c--am">Desnivelada</span><span class="v3c v3c--cy">Nivelada con Kwik Level</span>',
     labels: [{ t: 'Ajuste arriba, oculto', p: [0.05, H + 0.24, 0.03], c: 'cy', at: 0.15 }],
     update(t) {
       const k = ease(span(t, 0.18, 0.62)), tilt = 0.028 * (1 - k);
@@ -372,6 +385,7 @@ function sceneMullion(M) {
   group.add(contactShadow(1.4, 1.0, 0.4));
   return {
     fit: [0, 0.75, -0.05, 0.85], group, cam: [0.55, 2.6, 1.8], look: [0, 0.7, 0],
+    hud: '<span class="v3c v3c--cy">Columna tipo T entre puertas</span>',
     labels: [{ t: 'Perfil en T', p: [0, H + 0.58, -0.22], c: 'cy', at: 0.4 }],
     update(t) {
       const k = ease(span(t, 0.12, 0.7));
@@ -389,12 +403,13 @@ const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold
 export function mountVentajas3D(host, opts = {}) {
   const ids = opts.ids || Object.keys(CHAPTERS);
   host.classList.add('v3');
-  host.innerHTML = `
-    <header class="v3__head">
+  const head = (m) => `
+    <header class="v3__head v3__head--${m ? 'm' : 'd'}"${m ? ' aria-hidden="true"' : ''}>
       <p class="v3__eyebrow">${opts.eyebrow || 'Ventajas CDS'}</p>
-      <h2 id="${host.id || 'v3'}Title">${opts.title || 'Ventajas que se ven en la tienda'}</h2>
-      ${opts.lead === '' ? '' : `<p class="t-lead">${opts.lead || 'Cada tecnología, en su propia escena.'}</p>`}
-    </header>
+      <h2${m ? '' : ` id="${host.id || 'v3'}Title"`}>${opts.title || 'Ventajas que se ven en la tienda'}</h2>
+      ${opts.lead ? `<p class="t-lead">${opts.lead}</p>` : ''}
+    </header>`;
+  host.innerHTML = `${head(true)}
     <div class="v3__in">
       <div class="v3__stage" aria-hidden="true">
         <canvas></canvas>
@@ -402,12 +417,12 @@ export function mountVentajas3D(host, opts = {}) {
         <div class="v3__hud"></div>
         <ol class="v3__dots">${ids.map(() => '<li></li>').join('')}</ol>
       </div>
-      <div class="v3__col">
+      <div class="v3__col">${head(false)}
         ${ids.map((id, i) => { const c = CHAPTERS[id]; return `
         <section class="v3__ch" data-s="${id}"><div class="v3__txt">
           <p class="v3__k"><span>${String(i + 1).padStart(2, '0')}</span>${c.k}</p>
-          <h3>${c.h}</h3>
-          <p class="v3__p">${c.p}</p>
+          <h3>${dual(c.h, c.m && c.m.h)}</h3>
+          <p class="v3__p">${dual(c.p, c.m && c.m.p)}</p>
           <p class="v3__stat"><b data-live="${id}">${c.stat[0]}</b><span>${c.stat[1]}</span></p>
         </div></section>`; }).join('')}
         <footer class="v3__foot">
@@ -444,7 +459,7 @@ export function mountVentajas3D(host, opts = {}) {
   const aim = (sc) => {
     const [cx, cy, cz, r] = sc.fit, dir = new THREE.Vector3(...sc.cam).sub(new THREE.Vector3(...sc.look)).normalize();
     const v = THREE.MathUtils.degToRad(camera.fov), h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-    const dist = r / Math.sin(Math.min(v, h) / 2) * (camera.aspect < 0.9 ? 1.04 : 0.94);   // en celular, completa con margen
+    const dist = r / Math.sin(Math.min(v, h) / 2) * (camera.aspect < 0.9 ? 1.04 : 0.92);   // en celular, completa con margen
     camLook.set(cx, cy, cz); camPos.copy(camLook).addScaledVector(dir, dist);
   };
   const show = (id) => {
@@ -474,7 +489,7 @@ export function mountVentajas3D(host, opts = {}) {
     const narrow = innerWidth <= 900, mid = narrow ? stage.getBoundingClientRect().bottom + 24 : innerHeight * 0.55; let best = chs[0], t = 0;
     for (const c of chs) { const r = c.getBoundingClientRect(); if (r.top <= mid) { best = c; t = clamp((mid - r.top) / Math.max(r.height, 1)); } }
     if (best.getBoundingClientRect().top > mid) t = 0;
-    show(best.dataset.s); curT = reduced() ? 1 : clamp(t / 0.62); dirty = true;
+    show(best.dataset.s); curT = reduced() ? 1 : narrow ? clamp(t / 0.62) : t; dirty = true;   // en celular la escena termina antes y se sostiene
   };
   const clock = new THREE.Clock();
   const frame = () => {
@@ -513,12 +528,12 @@ export function mountVentajas3D(host, opts = {}) {
 // grapas de aluminio al poste de las parrillas. Queda fijo a un lado mientras bajas; al llegar parpadea y prende, su luz
 // se derrama hacia la derecha y cada ventaja se enciende cuando pasa frente a él.
 export const LED_ITEMS = [
-  ['8 = 9', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
-  ['250 lb', 'Por parrilla', 'La del competidor: de 100 a 150 lb.'],
-  ['3×', 'Triple sello', 'Con imán, envuelve el marco.'],
-  ['90°', 'Hold Open', 'Abierta sin brazo. 5 años de garantía.'],
-  ['Key LED', 'Sin balastro', 'Un solo extremo. Protección de vinilo.'],
-  ['1,000,000', 'Ciclos de apertura', 'Hasta 10 años de garantía.'],
+  ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
+  ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.', '', 'La del competidor: de 100 a 150 lb.'],
+  ['3×', 'Triple sello con imán', 'Más ancho: envuelve el marco y sella al cerrar.', 'Triple sello', 'Con imán, envuelve el marco.'],
+  ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.', '', 'Abierta sin brazo. 5 años de garantía.'],
+  ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.', '', 'Un solo extremo. Protección de vinilo.'],
+  ['1,000,000', 'Ciclos de apertura', 'Certificados UL, cUL, NSF, NRC-CNRC y DOE. Hasta 10 años de garantía.', '', 'Hasta 10 años de garantía.'],
 ];
 export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
@@ -533,7 +548,7 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
     </div>
     <div class="ledr__main">
       <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
-      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${k}</strong><p>${t}</p></li>`).join('')}</ol>
+      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong><p>${dual(t, tm)}</p></li>`).join('')}</ol>
     </div>`;
   const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list li')];
   // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)

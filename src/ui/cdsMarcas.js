@@ -23,7 +23,8 @@ const CLIENTES = [
 export function certsHTML(set = 'puertas') {
   const S = CERT_SETS[set] || CERT_SETS.puertas;
   const li = ([id, n]) => { const src = logo(id); return src ? `<li class="is-logo"><img src="${src}" alt="${n}" height="40" loading="lazy" decoding="async"></li>` : `<li>${n}</li>`; };
-  return `<ul class="certs-row" aria-label="${S.label}"><li class="certs-row__l">${S.label.replace(/ certificadas?$/, '')}</li>${S.items.map(li).join('')}</ul>`;
+  const tag = set === 'puertas' ? '' : `<li class="certs-row__l">${S.label.replace(/ certificadas?$/, '')}</li>`;   // la de puertas, como antes: solo las certificaciones
+  return `<ul class="certs-row" aria-label="${S.label}">${tag}${S.items.map(li).join('')}</ul>`;
 }
 export function clientsHTML(label = 'Las usan') {
   const imgs = (hidden) => CLIENTES.map(([f, n, w]) => `<img src="${url(`img/clientes/${f}.webp`)}" alt="${hidden ? '' : n}" width="${w}" height="96" loading="lazy" decoding="async">`).join('');
