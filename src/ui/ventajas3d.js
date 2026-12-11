@@ -17,12 +17,15 @@ const fmt = (n) => Math.round(n).toLocaleString('es-MX');
 
 // ---------- textos de los capítulos ----------
 export const CHAPTERS = {
-  cap: { k: 'Capacidad', h: '8 puertas CDS guardan lo que 9 de la competencia', p: 'Más espacio de almacenaje por puerta: por cada 8 puertas CDS, el competidor requiere 9 para obtener la misma área.', stat: ['9 → 8', 'puertas para la misma área'] },
-  load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true },
-  seal: { k: 'Empaque', h: 'Triple sello, más ancho', p: 'Tres cámaras y un imán envuelven el marco: el frío se queda adentro. Un sello sencillo deja escapar parte.', stat: ['3×', 'cámaras de sello'] },
-  hold: { k: 'Apertura a 90°', h: 'Hold Open exclusivo de CDS', p: 'Mantiene la puerta abierta a 90° sin brazo colgante y con un empujón leve regresa y sella. Garantía de 5 años; el sistema convencional, 1 año.', stat: ['5 años', 'contra 1 año del convencional'] },
-  led: { k: 'Iluminación', h: 'Key LED, sin tubo de vidrio', p: 'Tubo interior esmerilado con protección de vinilo. Sin balastro, alimentación en un solo extremo, certificación UL/UR y NSF. Garantía de 5 años.', stat: ['0', 'tubos de vidrio que se rompan'] },
-  gar: { k: 'Garantías', h: '1,000,000 de ciclos de apertura', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años. Certificados UL, cUL, NSF, NRC-CNRC y DOE.', stat: ['0', 'ciclos de apertura'], live: true },
+  cap: { k: 'Capacidad', h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.', stat: ['8 = 9', 'puertas, misma área'] },
+  load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'La del competidor: de 100 a 150 lb.', stat: ['0 lb', 'en cada parrilla'], live: true },
+  hold: { k: 'Hold Open', h: 'Abierta a 90°, sin brazo', p: 'Un empujón leve y regresa a sellar.', stat: ['5 años', 'de garantía; convencional, 1'] },
+  torque: { k: 'Kwik Torque', h: 'El cierre, a tu velocidad', p: 'La velocidad se ajusta con 3 o 4 clics.', stat: ['0 clics', 'de ajuste'], live: true },
+  level: { k: 'Kwik Level', h: 'Puertas niveladas', p: 'Nivela una puerta con la de al lado. Oculto arriba.', stat: ['Desnivelada', 'puerta contra la de al lado'], live: true },
+  seal: { k: 'Triple sello', h: 'El frío se queda adentro', p: 'Tres cámaras e imán, más ancho.', stat: ['3×', 'cámaras de sello'] },
+  mullion: { k: 'Mullion Design', h: 'Columnas tipo T', p: 'Entre puerta y puerta: un marco resistente, hecho para durar.', stat: ['T', 'perfil de la columna'] },
+  led: { k: 'Key LED', h: 'Luz sin vidrio', p: 'Sin balastro. Un solo extremo. Vinilo.', stat: ['0', 'tubos de vidrio'] },
+  gar: { k: 'Garantía', h: '1,000,000 de ciclos', p: '5 años en iluminación y bisagras. 10 contra condensación.', stat: ['0', 'ciclos de apertura'], live: true },
 };
 
 // ---------- materiales ----------
@@ -283,7 +286,103 @@ function sceneGarantias(M, hudLive) {
   };
 }
 
-const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold: sceneHold, led: sceneLed, gar: sceneGarantias };
+// Kwik Torque: la puerta se suelta y regresa sola; cada clic del ajuste (abajo, en la bisagra) la hace cerrar más rápido
+function sceneTorque(M, hudLive) {
+  const group = new THREE.Group(), W = 0.66, H = 1.85;
+  const f = (geo, x, y, z) => { const m = new THREE.Mesh(geo, M.frame); m.position.set(x, y, z); group.add(m); };
+  f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), -W / 2 - 0.03, (H + 0.12) / 2, -0.03); f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), W / 2 + 0.03, (H + 0.12) / 2, -0.03);
+  f(new THREE.BoxGeometry(W + 0.12, 0.08, 0.1), 0, H + 0.08, -0.03); f(new THREE.BoxGeometry(W + 0.12, 0.05, 0.1), 0, 0.025, -0.03);
+  const pivot = new THREE.Group(); pivot.position.set(-W / 2, 0.05, 0.02); group.add(pivot);
+  const leaf = doorUnit(M, W, H - 0.05, { products: false }); leaf.position.x = W / 2; pivot.add(leaf);
+  // el ajuste: un disco con cuatro muescas en la bisagra de abajo
+  const dial = new THREE.Group(); dial.position.set(-W / 2, 0.03, 0.09); dial.scale.setScalar(1.6); group.add(dial);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 40), new THREE.MeshStandardMaterial({ color: 0x8d877c, metalness: 0.85, roughness: 0.4 })); dial.add(disc);
+  const ticks = [];
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.024, 0.03), M.grey); const a = i / 4 * Math.PI * 2; t.position.set(Math.cos(a) * 0.075, 0, Math.sin(a) * 0.075); t.rotation.y = -a; dial.add(t); ticks.push(t); }
+  const arcMat = new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+  const arc = new THREE.Mesh(new THREE.RingGeometry(W - 0.01, W, 48, 1, Math.PI / 2, Math.PI / 3), arcMat); arc.rotation.x = -Math.PI / 2; arc.position.set(-W / 2, 0.012, 0.02); group.add(arc);
+  group.add(contactShadow(2.6, 2.6, 0.45));
+  let phase = 0, last = 0;
+  return {
+    fit: [-0.1, 0.95, 0.15, 1.25], group, cam: [1.5, 1.4, 3.2], look: [-0.1, 0.9, 0],
+    labels: [{ t: 'Ajuste Kwik Torque', p: [-W / 2, 0.2, 0.12], c: 'cy', at: 0.15 }],
+    update(t, time) {
+      const clicks = Math.min(4, Math.floor(span(t, 0.1, 0.62) * 4.999));
+      hudLive(`${clicks} ${clicks === 1 ? 'clic' : 'clics'}`);
+      ticks.forEach((m, i) => { m.material = i < clicks ? M.cyan : M.grey; });
+      dial.rotation.y = -clicks * Math.PI / 2 * 0.25;
+      // ciclo: abre a 60°, se suelta y cierra; más clics, cierre más rápido
+      const dt = Math.min(0.05, time - last); last = time; const speed = 0.35 + clicks * 0.28;
+      phase = reduced() ? 0.3 : (phase + dt * speed) % 1.6;
+      const k = phase < 0.25 ? ease(phase / 0.25) : phase < 1.25 ? 1 - ease((phase - 0.25) / 1) : 0;
+      pivot.rotation.y = -k * Math.PI / 3;
+      arcMat.opacity = 0.25 + 0.6 * k;
+    },
+  };
+}
+
+// Kwik Level: la puerta de la derecha viene caída de su esquina; al ajustar arriba queda pareja con la de al lado
+function sceneLevel(M, hudLive) {
+  const group = new THREE.Group(), W = 0.62, H = 1.85;
+  const a = doorUnit(M, W, H, { products: false }); a.position.x = -W / 2 - 0.012; group.add(a);
+  const hinge = new THREE.Group(); hinge.position.set(0.012, H, 0); group.add(hinge);     // gira desde su esquina de arriba
+  const b = doorUnit(M, W, H, { products: false }); b.position.set(W / 2, -H, 0); hinge.add(b);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.2, 0.08, 0.1), M.frame); top.position.set(0, H + 0.06, -0.03); group.add(top);
+  // la ranura entre las dos: ámbar cuando no es pareja, cian cuando sí
+  const gapMat = new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0.9 });
+  const gap = new THREE.Mesh(new THREE.BoxGeometry(0.006, H, 0.01), gapMat); gap.position.set(0, H / 2, 0.03); group.add(gap);
+  const key = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0xc9cfd3, metalness: 1, roughness: 0.25 }));
+  key.position.set(0.05, H + 0.13, 0.03); group.add(key);
+  group.add(contactShadow(2.8, 1.6, 0.4));
+  return {
+    fit: [0, 0.95, 0, 1.2], group, cam: [0.9, 1.6, 3.2], look: [0, 1.0, 0],
+    labels: [{ t: 'Ajuste arriba, oculto', p: [0.05, H + 0.24, 0.03], c: 'cy', at: 0.15 }],
+    update(t) {
+      const k = ease(span(t, 0.18, 0.62)), tilt = 0.028 * (1 - k);
+      hinge.rotation.z = -tilt;
+      key.rotation.y = k * Math.PI * 4; key.visible = t > 0.1 && t < 0.75;
+      hudLive(k > 0.98 ? 'Pareja' : 'Desnivelada');
+      gapMat.color.setHex(k > 0.98 ? C.cyan : C.amber);
+    },
+  };
+}
+
+// Mullion Design: la columna entre puertas tiene sección en T. Vista alta para que
+// se lea el perfil, entre los cantos de las dos puertas que recibe.
+function sceneMullion(M) {
+  const group = new THREE.Group(), H = 0.95;   // un tramo cortado: se lee mejor la sección
+  const tShape = new THREE.Shape();
+  // T vista desde arriba (x a lo ancho, y hacia adentro): patín al frente, alma hacia el gabinete. Proporción ilustrativa.
+  tShape.moveTo(-0.06, 0); tShape.lineTo(0.06, 0); tShape.lineTo(0.06, 0.02); tShape.lineTo(0.014, 0.02); tShape.lineTo(0.014, 0.11); tShape.lineTo(-0.014, 0.11); tShape.lineTo(-0.014, 0.02); tShape.lineTo(-0.06, 0.02); tShape.closePath();
+  const geo = new THREE.ExtrudeGeometry(tShape, { depth: H, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);   // sube por y; la T queda en el plano xz
+  const tee = new THREE.Mesh(geo, M.frame); group.add(tee);
+  const cap = new THREE.Mesh(new THREE.ShapeGeometry(tShape), M.cyan); cap.rotation.x = -Math.PI / 2; cap.position.y = H + 0.002; group.add(cap);
+  // cantos de las dos puertas que llegan a la columna (vidrio y perfil)
+  [-1, 1].forEach((sd) => {
+    const d = doorUnit(M, 0.42, H - 0.2, { products: false }); d.position.set(sd * (0.21 + 0.065), 0.01, 0.03); group.add(d);   // más bajas: asoma la T
+  });
+  // detalle: la misma sección, grande, flotando sobre el corte
+  const big = new THREE.Group(); big.position.set(0, H + 0.55, 0); group.add(big);
+  const bigGeo = new THREE.ExtrudeGeometry(tShape, { depth: 0.03, bevelEnabled: false }); bigGeo.rotateX(-Math.PI / 2);
+  const bigT = new THREE.Mesh(bigGeo, M.cyan); bigT.scale.set(2.3, 1, 2.3); bigT.position.z = 0.055 * 2.3; big.add(bigT);   // centrada en el aro
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.205, 64), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; big.add(ring);
+  const lineMat = new THREE.LineBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.5 });
+  const link = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, H + 0.01, 0.01), new THREE.Vector3(0, H + 0.53, 0.01)]), lineMat); group.add(link);
+  group.add(contactShadow(1.4, 1.0, 0.4));
+  return {
+    fit: [0, 0.75, -0.05, 0.85], group, cam: [0.55, 2.6, 1.8], look: [0, 0.7, 0],
+    labels: [{ t: 'Perfil en T', p: [0, H + 0.58, -0.22], c: 'cy', at: 0.4 }],
+    update(t) {
+      const k = ease(span(t, 0.12, 0.7));
+      // vista alta de tres cuartos: el tramo gira despacio y se lee la T del corte
+      group.rotation.y = -0.55 + k * 0.75;
+      const d = ease(span(t, 0.2, 0.5)); big.scale.setScalar(Math.max(0.001, d)); big.visible = d > 0.01; link.visible = d > 0.01; lineMat.opacity = 0.5 * d;
+    },
+  };
+}
+
+const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold: sceneHold, torque: sceneTorque, level: sceneLevel, mullion: sceneMullion, led: sceneLed, gar: sceneGarantias };
 
 // ---------- montaje ----------
 // host: elemento donde va la sección. opts: { ids, title, lead, eyebrow, link, top }
@@ -291,6 +390,11 @@ export function mountVentajas3D(host, opts = {}) {
   const ids = opts.ids || Object.keys(CHAPTERS);
   host.classList.add('v3');
   host.innerHTML = `
+    <header class="v3__head">
+      <p class="v3__eyebrow">${opts.eyebrow || 'Ventajas CDS'}</p>
+      <h2 id="${host.id || 'v3'}Title">${opts.title || 'Ventajas que se ven en la tienda'}</h2>
+      ${opts.lead === '' ? '' : `<p class="t-lead">${opts.lead || 'Cada tecnología, en su propia escena.'}</p>`}
+    </header>
     <div class="v3__in">
       <div class="v3__stage" aria-hidden="true">
         <canvas></canvas>
@@ -299,18 +403,13 @@ export function mountVentajas3D(host, opts = {}) {
         <ol class="v3__dots">${ids.map(() => '<li></li>').join('')}</ol>
       </div>
       <div class="v3__col">
-        <header class="v3__head">
-          <p class="v3__eyebrow">${opts.eyebrow || 'Ventajas CDS'}</p>
-          <h2 id="${host.id || 'v3'}Title">${opts.title || 'Ventajas que se ven en la tienda'}</h2>
-          <p class="t-lead">${opts.lead || 'Desliza: cada ventaja se arma en 3D con las cifras de CDS.'}</p>
-        </header>
         ${ids.map((id, i) => { const c = CHAPTERS[id]; return `
-        <section class="v3__ch" data-s="${id}">
+        <section class="v3__ch" data-s="${id}"><div class="v3__txt">
           <p class="v3__k"><span>${String(i + 1).padStart(2, '0')}</span>${c.k}</p>
           <h3>${c.h}</h3>
           <p class="v3__p">${c.p}</p>
           <p class="v3__stat"><b data-live="${id}">${c.stat[0]}</b><span>${c.stat[1]}</span></p>
-        </section>`; }).join('')}
+        </div></section>`; }).join('')}
         <footer class="v3__foot">
           ${opts.link ? `<a class="btn" href="${opts.link}">${opts.linkText || 'Ver todas las ventajas'}</a>` : ''}
           <p class="t-small v3__src">Cifras y garantías según la documentación de CDS (Ventajas y garantías). Escenas ilustrativas.</p>
@@ -345,7 +444,7 @@ export function mountVentajas3D(host, opts = {}) {
   const aim = (sc) => {
     const [cx, cy, cz, r] = sc.fit, dir = new THREE.Vector3(...sc.cam).sub(new THREE.Vector3(...sc.look)).normalize();
     const v = THREE.MathUtils.degToRad(camera.fov), h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-    const dist = r / Math.sin(Math.min(v, h) / 2) * 0.92;
+    const dist = r / Math.sin(Math.min(v, h) / 2) * (camera.aspect < 0.9 ? 1.04 : 0.94);   // en celular, completa con margen
     camLook.set(cx, cy, cz); camPos.copy(camLook).addScaledVector(dir, dist);
   };
   const show = (id) => {
@@ -357,7 +456,7 @@ export function mountVentajas3D(host, opts = {}) {
     aim(next);
     if (!cur) { camera.position.copy(camPos); lookNow.copy(camLook); }
     cur = id;
-    hud.innerHTML = next.hud; hud.classList.remove('is-in'); void hud.offsetWidth; hud.classList.add('is-in');
+    hud.innerHTML = next.hud || ''; hud.classList.remove('is-in'); void hud.offsetWidth; hud.classList.add('is-in');
     labelsEl.innerHTML = ''; tags = (next.labels || []).map((l) => { const el = document.createElement('span'); el.className = `v3l${l.c ? ` v3l--${l.c}` : ''}${l.small ? ' v3l--sm' : ''}`; el.textContent = l.t; labelsEl.append(el); return { el, l, v: new THREE.Vector3() }; });
     dots.forEach((d, i) => d.classList.toggle('is-on', ids[i] === id));
     chs.forEach((c) => c.classList.toggle('is-on', c.dataset.s === id));
@@ -371,10 +470,11 @@ export function mountVentajas3D(host, opts = {}) {
   };
   // capítulo activo y avance dentro de él, según dónde va el scroll
   const measure = () => {
-    const mid = innerHeight * 0.55; let best = chs[0], t = 0;
+    // línea de lectura: a media pantalla en computadora; en celular, donde se fija el texto (bajo el escenario)
+    const narrow = innerWidth <= 900, mid = narrow ? stage.getBoundingClientRect().bottom + 24 : innerHeight * 0.55; let best = chs[0], t = 0;
     for (const c of chs) { const r = c.getBoundingClientRect(); if (r.top <= mid) { best = c; t = clamp((mid - r.top) / Math.max(r.height, 1)); } }
     if (best.getBoundingClientRect().top > mid) t = 0;
-    show(best.dataset.s); curT = reduced() ? 1 : t; dirty = true;
+    show(best.dataset.s); curT = reduced() ? 1 : clamp(t / 0.62); dirty = true;
   };
   const clock = new THREE.Clock();
   const frame = () => {
@@ -394,7 +494,9 @@ export function mountVentajas3D(host, opts = {}) {
     for (const tg of tags) {
       tg.v.set(...tg.l.p); s.group.localToWorld(tg.v); tg.v.project(camera);
       const on = s.view >= (tg.l.at || 0) && s.enter > 0.6 && tg.v.z < 1;
-      tg.el.style.transform = `translate(${((tg.v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tg.v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`;
+      const lw = tg.w || (tg.w = tg.el.offsetWidth), lh = tg.h || (tg.h = tg.el.offsetHeight), pad = 8;
+      const x = clamp((tg.v.x + 1) / 2 * w, pad + lw / 2, w - pad - lw / 2), y = clamp((1 - tg.v.y) / 2 * h, lh + pad, h - pad);
+      tg.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
       tg.el.classList.toggle('is-on', on);
     }
   };
@@ -411,12 +513,12 @@ export function mountVentajas3D(host, opts = {}) {
 // grapas de aluminio al poste de las parrillas. Queda fijo a un lado mientras bajas; al llegar parpadea y prende, su luz
 // se derrama hacia la derecha y cada ventaja se enciende cuando pasa frente a él.
 export const LED_ITEMS = [
-  ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.'],
-  ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.'],
-  ['3×', 'Triple sello con imán', 'Más ancho: envuelve el marco y sella al cerrar.'],
-  ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.'],
-  ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.'],
-  ['1,000,000', 'Ciclos de apertura', 'Certificados UL, cUL, NSF, NRC-CNRC y DOE. Hasta 10 años de garantía.'],
+  ['8 = 9', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
+  ['250 lb', 'Por parrilla', 'La del competidor: de 100 a 150 lb.'],
+  ['3×', 'Triple sello', 'Con imán, envuelve el marco.'],
+  ['90°', 'Hold Open', 'Abierta sin brazo. 5 años de garantía.'],
+  ['Key LED', 'Sin balastro', 'Un solo extremo. Protección de vinilo.'],
+  ['1,000,000', 'Ciclos de apertura', 'Hasta 10 años de garantía.'],
 ];
 export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
@@ -431,7 +533,7 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
     </div>
     <div class="ledr__main">
       <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
-      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b>${b}</b><strong>${k}</strong><p>${t}</p></li>`).join('')}</ol>
+      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${k}</strong><p>${t}</p></li>`).join('')}</ol>
     </div>`;
   const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list li')];
   // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)

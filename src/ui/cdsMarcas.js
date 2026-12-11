@@ -3,17 +3,33 @@
 import { url } from './site.js';
 import '../styles/ventajas.css';
 
-export const CERTS = ['UL', 'cUL', 'NSF', 'NRC-CNRC', 'DOE'];
+// Certificaciones por producto, verificadas en la documentación:
+// - Puertas CDS (retro de ST, punto 5.3, y ficha CDS): UL, cUL, NSF, NRC-CNRC y DOE.
+// - Iluminación Key LED (PDF de CDS): UL/UR y NSF.
+// Logotipos oficiales: se usan solo los archivos que entregue CDS o ST (cada marca tiene sus reglas de uso; no se
+// redibujan). Van en src/assets/certs/<id>.svg (o .png / .webp) con los nombres de abajo; mientras falte un archivo,
+// esa certificación se muestra como texto. Ver src/assets/certs/LEEME.md.
+const LOGOS = import.meta.glob('../assets/certs/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' });
+const logo = (id) => { const k = Object.keys(LOGOS).find((f) => f.split('/').pop().replace(/\.\w+$/, '') === id); return k ? LOGOS[k] : ''; };
+export const CERT_SETS = {
+  puertas: { label: 'Puertas CDS certificadas', items: [['ul', 'UL'], ['cul', 'cUL'], ['nsf', 'NSF'], ['nrc-cnrc', 'NRC-CNRC'], ['doe', 'DOE']] },
+  keyled: { label: 'Key LED certificada', items: [['ul-ur', 'UL/UR'], ['nsf', 'NSF']] },
+};
+export const CERTS = CERT_SETS.puertas.items.map(([, n]) => n);
 const CLIENTES = [
   ['walmart', 'Walmart', 397], ['circle-k', 'Circle K', 256], ['neto', 'Neto', 289], ['kiosko', 'Kiosko', 155], ['merza', 'Merza', 248], ['abarrey', 'Abarrey', 239],
   ['sukarne', 'SuKarne', 295], ['little-caesars', 'Little Caesars', 127], ['carls-jr', "Carl's Jr.", 274], ['rancho-frio', 'Rancho Frío', 150], ['dunu', 'Dunu', 257],
 ];
-export const certsHTML = (label = 'Certificados') => `<ul class="certs-row" aria-label="${label}">${CERTS.map((c) => `<li>${c}</li>`).join('')}</ul>`;
+export function certsHTML(set = 'puertas') {
+  const S = CERT_SETS[set] || CERT_SETS.puertas;
+  const li = ([id, n]) => { const src = logo(id); return src ? `<li class="is-logo"><img src="${src}" alt="${n}" height="40" loading="lazy" decoding="async"></li>` : `<li>${n}</li>`; };
+  return `<ul class="certs-row" aria-label="${S.label}"><li class="certs-row__l">${S.label.replace(/ certificadas?$/, '')}</li>${S.items.map(li).join('')}</ul>`;
+}
 export function clientsHTML(label = 'Las usan') {
   const imgs = (hidden) => CLIENTES.map(([f, n, w]) => `<img src="${url(`img/clientes/${f}.webp`)}" alt="${hidden ? '' : n}" width="${w}" height="96" loading="lazy" decoding="async">`).join('');
   return `<div class="clients"><p class="clients__l">${label}</p><div class="clients__track"><div class="clients__run">${imgs(false)}<span aria-hidden="true" style="display:contents">${imgs(true)}</span></div></div></div>`;
 }
 export function mountMarcas(root = document) {
-  root.querySelectorAll('[data-certs]').forEach((el) => { el.outerHTML = certsHTML(); });
+  root.querySelectorAll('[data-certs]').forEach((el) => { el.outerHTML = certsHTML(el.dataset.certs || 'puertas'); });
   root.querySelectorAll('[data-clientes]').forEach((el) => { el.outerHTML = clientsHTML(el.dataset.clientes || 'Las usan'); });
 }

@@ -432,7 +432,9 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
       const H = innerHeight, v = sticky.getBoundingClientRect(), stacked = !wide.matches;   // visor arriba y texto abajo (celular)
       const below = (parseFloat(getComputedStyle(sticky).top) || 0) + v.height;      // borde inferior del visor fijo
       // sin pasar del primer bloque: al cargar la página manda la vista general
-      const line = Math.round(stacked ? below + Math.min((H - below) * 0.75, blocks[0].offsetHeight * 0.85) : H * 0.5);
+      // Fase 16 · en celular el texto de cada paso se fija justo bajo el visor: la línea va ahí, así cambia la vista
+      // cuando su texto llega a su lugar
+      const line = Math.round(stacked ? below + 40 : H * 0.5);
       io = new IntersectionObserver(onBlock, { rootMargin: `-${line - 1}px 0px -${H - line - 1}px 0px` });
       blocks.forEach((el) => io.observe(el));
     };

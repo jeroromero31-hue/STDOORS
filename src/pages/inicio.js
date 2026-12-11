@@ -158,7 +158,7 @@ import('../ui/cdsMarcas.js').then(({ mountMarcas }) => mountMarcas());
     if (!es[0].isIntersecting) return; io.disconnect();
     import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
       mountLedReveal(sec.querySelector('[data-led]'), { top: '69px' });
-      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['cap', 'load', 'hold', 'gar'], top: '69px', title: 'Por qué CDS', lead: 'Cuatro ventajas en 3D. Todas, en la página de Reach In.', link: url('cds/#ventajas'), linkText: 'Ver todas las ventajas' });
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['hold', 'torque', 'level', 'seal'], top: '69px', eyebrow: 'Tecnología CDS', title: 'Cada tecnología, en acción', lead: '', link: url('cds/#ventajas'), linkText: 'Ver toda la tecnología' });
     });
   }, { rootMargin: '600px 0px' }).observe(sec);
 }

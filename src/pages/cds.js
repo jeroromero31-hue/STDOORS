@@ -17,7 +17,7 @@ mountMarcas();
     if (!es[0].isIntersecting) return; io.disconnect();
     import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
       mountLedReveal(sec.querySelector('[data-led]'));
-      mountVentajas3D(sec.querySelector('[data-v3]'), { title: 'Cada ventaja, en 3D', lead: 'Desliza: capacidad, carga, sello, Hold Open, Key LED y garantías, con las cifras de CDS.' });
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['hold', 'torque', 'level', 'seal', 'mullion', 'led', 'load', 'cap', 'gar'], eyebrow: 'Tecnología CDS', title: 'Cada tecnología, en acción', lead: '' });
     });
   }, { rootMargin: '600px 0px' }).observe(sec);
 }

@@ -37,10 +37,13 @@
 .door.is-inside .btn--line { background: transparent; color: var(--c-on-navy); border-color: var(--c-on-navy); }
 @media (max-width: 900px) {
   .door { grid-template-columns: minmax(0, 1fr); }
-  .door__viewer { height: 46svh; min-height: 300px; z-index: 5; background: inherit; border-bottom: 1px solid var(--c-line); }
-  .door__col { padding: 0 var(--pad-x); }
+  .door { --vh: max(300px, min(50svh, 620px)); }
+  .door__viewer { height: var(--vh); min-height: 0; z-index: 5; background: inherit; border-bottom: 1px solid var(--c-line); }
+  .door__col { padding: 0 var(--pad-x) calc(88px + env(safe-area-inset-bottom)); }
   .door__hero { min-height: 0; padding-block: var(--s-5) var(--s-7); }
-  .door__step { min-height: 52svh; justify-content: flex-start; padding-top: var(--s-6); }
+  /* cada paso: su texto se fija justo debajo del visor mientras dura el paso (no queda abajo, tapado por la barra) */
+  .door__step { min-height: 62svh; justify-content: flex-start; padding-top: 0; }
+  .door__step p { font-size: var(--t-sm); }
 }
 
 /* puntos de pieza */
@@ -148,7 +151,7 @@
 
 /* en celular la tarjeta no tiene relleno: la línea del paso actual va en su propio margen */
 @media (max-width: 900px) {
-  .door__step .door__card { padding-left: 16px; }
+  .door__step .door__card { padding-left: 16px; position: sticky; top: calc(var(--top) + var(--vh)); padding-block: var(--s-5) var(--s-4); }
   .door__step .door__card::before { top: 2px; bottom: 2px; }
 }
 
@@ -170,3 +173,19 @@
 @media (max-width: 900px), (hover: none) {
   .subnav { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--c-wall) 98%, transparent); }
 }
+
+/* Fase 16 · Key LED: llamadas sobre la tira, en el acercamiento al perfil. Sobrias: texto claro, un punto y una línea. */
+.ledcall { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.ledcall__i { position: absolute; left: 0; top: 0; translate: 0 -50%; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-size: var(--t-sm); font-weight: var(--w-bold); color: #fff; opacity: 0; transition: opacity .5s var(--ease-out); }
+.ledcall__i b { padding: 6px 11px; border-radius: 8px; background: rgba(5, 47, 73, .86); font: inherit; }
+.ledcall__i::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(5, 47, 73, .5); flex: none; }
+.ledcall__i.is-left { translate: -100% -50%; flex-direction: row-reverse; }
+.ledcall__i::before { margin-right: 0; }
+.ledcall__i b { order: 2; }
+.ledcall__i i { order: 1; width: 18px; height: 1px; background: rgba(255, 255, 255, .8); }
+
+.ledcall.is-on .ledcall__i { opacity: 1; }
+.ledcall.is-on .ledcall__i:nth-child(2) { transition-delay: .25s; }
+.ledcall.is-on .ledcall__i:nth-child(3) { transition-delay: .5s; }
+@media (max-width: 900px) { .ledcall__i { font-size: 12px; } .ledcall__i b { white-space: normal; max-width: calc(50vw - 44px); line-height: 1.25; } }

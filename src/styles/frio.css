@@ -43,3 +43,8 @@ html.menu-open .frost { display: none; }   /* sin :has(): obliga a recalcular es
   background: rgba(5, 47, 73, .92); color: #fff; font-size: var(--t-sm); font-weight: var(--w-medium); box-shadow: 0 0 0 1px rgba(159, 232, 242, .3), 0 10px 30px -10px rgba(0, 0, 0, .5);
   opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); max-width: calc(100vw - 32px); text-align: center; }
 .frost-tip.is-on { opacity: 1; transform: translate(-50%, 0); }
+/* en celular la pista va arriba, bajo la barra de navegación: abajo tapaba los botones y el texto de cada paso */
+@media (max-width: 900px) {
+  .frost-tip { top: calc(env(safe-area-inset-top) + 76px); bottom: auto; transform: translate(-50%, -8px); width: max-content; border-radius: 14px; font-size: var(--t-xs); }
+  body:has(.subnav) .frost-tip { top: calc(env(safe-area-inset-top) + 128px); }
+}

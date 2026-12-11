@@ -312,6 +312,7 @@ export function createCDS(stage) {
   const span = (a, b) => [Math.min(mx(a), mx(b)), Math.max(mx(a), mx(b))];
   const fit = (box, yaw, pitch, m) => (st) => frameBox(st, box, yaw, pitch, m);
   const side = ([x0, x1], y0, z0, y1, z1) => [x0, y0, z0, x1, y1, z1];
+  let ledBox = [-0.3, 0.8, -0.3, 0.3, 2, 0.1];
   const views = {
     general: fit(BOX.closed, -0.45 * sy, 0.04),
     frontal: fit(BOX.closed, 0, 0),
@@ -326,6 +327,8 @@ export function createCDS(stage) {
     frio: fit([-W / 2, 0, -0.1, W / 2, H, 1.9], -0.3 * sy, 0.3),          // las tres puertas y el piso de enfrente
     humedad: fit([BAYS[0].x0, 0.25, -0.1, BAYS[2].x1, H - 0.08, 0.12], -0.12 * sy, 0.04, 1.03),   // las tres puertas de frente
     keyled: fit([-W / 2 + 0.05, 0.12, -DIM.CAB_DEPTH, W / 2 - 0.05, H - 0.1, 0.05], -0.22 * sy, 0.05, 1.0),
+    // acercamiento al perfil con la tira Key LED (la caja se arma con la tira real, más abajo)
+    keyledClose: (st) => frameBox(st, ledBox, -0.34 * sy, 0.03, 1.04),
   };
 
   // KeyLED: tiras en los perfiles verticales, del lado interior
@@ -342,7 +345,58 @@ export function createCDS(stage) {
     darkMat.opacity += (darkGoal - darkMat.opacity) * Math.max(k, 0.12); if (Math.abs(darkGoal - darkMat.opacity) < 0.004) darkMat.opacity = darkGoal;
     dark.visible = darkMat.opacity > 0.001; if (stage.invalidate) stage.invalidate(2);
   });
-  const setLED = (on) => { led = !!on; M.ledStrip.emissiveIntensity = led ? 2.2 : 0; M.ledStrip.color.set(led ? 0xffffff : 0x9aa1a6); frame.parts.ledLights.forEach((l) => { l.intensity = led ? 0.9 : 0; }); darkGoal = led ? 0 : 0.7; if (stage.invalidate) stage.invalidate(3); };
+  // Fase 16 · Key LED como en la tienda: cada tira (una por perfil vertical) tiene su propio material y su luz, así se
+  // encienden una tras otra. La luz es la del modelo (luces puntuales tenues sobre el producto), sin halo exagerado.
+  const strips = frame.parts.leds.map((m) => { m.material = M.ledStrip.clone(); return m; });
+  const lamps = frame.parts.ledLights, OFF = new THREE.Color(0x9aa1a6), ON = new THREE.Color(0xffffff);
+  const lvl = strips.map(() => 1), goal = strips.map(() => 1), wait = strips.map(() => 0);
+  const paint = () => {
+    strips.forEach((m, i) => { const k = lvl[i]; m.material.emissiveIntensity = 2.2 * k; m.material.color.copy(OFF).lerp(ON, k); });
+    lamps.forEach((l, i) => { l.intensity = 0.9 * (lvl[i] ?? lvl[lvl.length - 1]); });
+    darkGoal = 0.7 * (1 - lvl.reduce((a, b) => a + b, 0) / lvl.length);
+  };
+  stage.onFrame.add((dt) => {
+    let busy = false;
+    lvl.forEach((v, i) => {
+      if (wait[i] > 0) { wait[i] -= dt; busy = true; return; }
+      if (v === goal[i]) return;
+      const step = dt / 0.35; lvl[i] = goal[i] > v ? Math.min(goal[i], v + step) : Math.max(goal[i], v - step); busy = true;
+    });
+    if (busy) { paint(); if (stage.invalidate) stage.invalidate(2); }
+  });
+  // on: true/false de inmediato; 'ramp': desde apagado, una tira tras otra de izquierda a derecha
+  const setLED = (on) => {
+    const instant = on !== 'ramp' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    led = !!on;
+    strips.forEach((_, i) => {
+      goal[i] = led ? 1 : 0;
+      if (on === 'ramp' && !instant) { lvl[i] = 0; wait[i] = 0.5 + i * 0.38; } else { wait[i] = 0; if (instant) lvl[i] = goal[i]; }
+    });
+    paint(); if (stage.invalidate) stage.invalidate(3);
+  };
+
+  // Llamadas de Key LED: tres rasgos documentados señalados sobre la tira, en el acercamiento al perfil
+  const callHost = stage.canvas.parentElement, callEl = document.createElement('div');
+  callEl.className = 'ledcall'; callEl.setAttribute('aria-hidden', 'true'); callHost.append(callEl);
+  const ledX = hand > 0 ? (BAYS[0].x1 + BAYS[1].x0) / 2 : (BAYS[1].x1 + BAYS[2].x0) / 2;
+  const stripRef = strips.reduce((a, m) => (Math.abs(m.position.x - ledX) < Math.abs(a.position.x - ledX) ? m : a), strips[0]);
+  const CALLS = [['Sin balastro', 0.3], ['Alimentación por un solo extremo', 0], ['Protección de vinilo', -0.3]];
+  callEl.innerHTML = CALLS.map(([t]) => `<span class="ledcall__i"><i></i><b>${t}</b></span>`).join("");
+  const callItems = [...callEl.children], pv = new THREE.Vector3();
+  { const p0 = stripRef.getWorldPosition(new THREE.Vector3()); ledBox = [p0.x - 0.3, 0.8, p0.z - 0.12, p0.x + 0.3, H - 0.08, p0.z + 0.16]; }
+  let calls = false;
+  const showCalls = (on) => { if (calls === on) return; calls = on; callEl.classList.toggle('is-on', on); if (stage.invalidate) stage.invalidate(2); };
+  stage.onFrame.add(() => {
+    if (!calls) return;
+    const w = callHost.clientWidth, h = callHost.clientHeight;
+    stripRef.updateWorldMatrix(true, false);
+    callItems.forEach((el, i) => {
+      pv.set(0.008, CALLS[i][1], 0.004); stripRef.localToWorld(pv); pv.project(stage.camera);
+      const x = (pv.x + 1) / 2 * w, y = (1 - pv.y) / 2 * h;
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const ew = el.offsetWidth; el.classList.toggle('is-left', x + ew > w - 8 && x - ew > 8 ? true : x > w * 0.62 && x - ew > 8);
+    });
+  });
 
   // ---------- movimiento para la página ----------
   const listeners = new Set(); let wasOpen = false;
@@ -401,7 +455,8 @@ export function createCDS(stage) {
     // pasos: data-open="90" (las tres) o "0,90,0" (una cifra por puerta); data-led="0|1"
     step(d) {
       if (d.open !== undefined) { const a = String(d.open).split(',').map(Number); ctrls.forEach((c, i) => open(c, a[i] ?? a[0])); }
-      if (d.led !== undefined) setLED(d.led === '1');
+      setLED(d.led === undefined ? true : d.led === 'ramp' ? 'ramp' : d.led === '1');   // fuera de su paso, la luz va encendida
+      showCalls(d.callouts === 'led');
       showKwik(d.kwik === '1');                                  // Kwik Level: solo en su paso, en rayos X
     },
   };
