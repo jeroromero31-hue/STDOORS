@@ -72,6 +72,18 @@ export function createCDS(stage) {
   if (prevK === undefined) delete globalThis.__stLatheK;
   bebidas.setMaxRows(ROWS[stage.quality] || 3);
   let products = bebidas;
+  // 14 dic · fuera de «alta» los materiales del juego cuestan menos por píxel: sin capa de barniz (clearcoat) y, en «baja»,
+  // los transparentes de una sola cara (vidrio, botellas PET): uno de doble cara se dibujaba dos veces sobre toda la puerta.
+  // Los materiales son los mismos objetos (el acabado los sigue cambiando); solo cambian esas propiedades.
+  const lighten = (obj, q = stage.quality) => {
+    if (q === 'alta') return;
+    obj.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) {
+      if (m.isMeshPhysicalMaterial && m.clearcoat) { m.clearcoat = 0; m.needsUpdate = true; }
+      if (q === 'baja' && m.transparent && m.side === THREE.DoubleSide) { m.side = THREE.FrontSide; m.needsUpdate = true; }
+    } });
+  };
+  lighten(root);
+  if (stage.onQuality) stage.onQuality.add((q) => lighten(root, q));
 
   // 10 dic · la LT es para congelación: sus parrillas llevan botes de helado y cajas de congelados (ST). Cada bebida
   // tiene su congelado del mismo ancho de carril, así que las parrillas no cambian; se arman la primera vez que se pide.
@@ -93,7 +105,7 @@ export function createCDS(stage) {
     if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : stage.quality === 'baja' ? 0.5 : 0.75;   // 14 dic · «baja» (Android): la mitad de lados
     congelados = new Products(root, trays, M, ctrls);
     if (prevK === undefined) delete globalThis.__stLatheK;
-    congelados.root.name = 'ProductosCongelados'; congelados.root.visible = false;
+    congelados.root.name = 'ProductosCongelados'; congelados.root.visible = false; lighten(congelados.root);
     productHooks.forEach((f) => f(congelados));
     return congelados;
   };

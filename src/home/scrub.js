@@ -17,8 +17,16 @@ export const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 const items = new Set();
 let running = false, last = 0;
 
+// 14 dic · la posición de cada sección en la página se mide una vez (y de nuevo si algo cambia de tamaño); en cada
+// cuadro solo se resta el desplazamiento. Antes se pedía getBoundingClientRect en cada cuadro y el navegador tenía que
+// recalcular el diseño de toda la página para contestar.
+let H = innerHeight;
+function geom(it) { const r = it.el.getBoundingClientRect(); it.top = r.top + scrollY; it.h = r.height; }
+let regeomT = 0;
+const regeom = () => { if (regeomT) return; regeomT = requestAnimationFrame(() => { regeomT = 0; H = innerHeight; items.forEach(geom); kick(); }); };
 function raw(it) {
-  const r = it.el.getBoundingClientRect(), H = innerHeight;
+  if (it.top === undefined) geom(it);
+  const r = { top: it.top - scrollY, height: it.h };
   const mode = typeof it.mode === 'function' ? it.mode() : it.mode;
   if (mode === 'pin') return clamp01(-r.top / Math.max(1, r.height - H));
   return clamp01((H - r.top) / (H * 0.85));
@@ -27,9 +35,12 @@ function raw(it) {
 function loop(t) {
   const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t;
   let moving = false;
+  // 14 dic · primero se miden todas las secciones y después se mueven: medir una después de mover la anterior obligaba
+  // al navegador a recalcular el diseño de la página varias veces por cuadro
+  for (const it of items) if (it.near) it.target = raw(it);
   for (const it of items) {
     if (!it.near) continue;
-    const target = raw(it);
+    const target = it.target;
     // con scroll suave (Lenis) el desplazamiento ya llega con inercia: aquí casi no se suaviza, para no sumar retraso
     const sm = it.smooth > 0 && window.__lenis ? Math.max(it.smooth, 24) : it.smooth;
     const k = sm > 0 ? 1 - Math.exp(-dt * sm) : 1;
@@ -43,7 +54,8 @@ function loop(t) {
 }
 const kick = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
 addEventListener('scroll', kick, { passive: true });
-addEventListener('resize', kick);
+addEventListener('resize', regeom);
+if ('ResizeObserver' in window) new ResizeObserver(regeom).observe(document.documentElement);   // contenido que llega tarde
 
 // track(el, fn, { mode, smooth, always }): fn(p, pDestino, dt) cada vez que el avance cambia.
 // always: sigue llamando en cada cuadro mientras la sección esté cerca (para quien anima por su cuenta).

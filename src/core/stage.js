@@ -12,7 +12,13 @@ export const QUALITY = {
 };
 
 export function webglAvailable() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+  // 14 dic · el contexto de prueba se suelta enseguida: antes se quedaba vivo (un contexto 3D de más en cada página)
+  if (webglAvailable.ok !== undefined) return webglAvailable.ok;
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    webglAvailable.ok = !!gl; if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+  } catch { webglAvailable.ok = false; }
+  return webglAvailable.ok;
 }
 
 export function guessQuality() {
@@ -130,11 +136,13 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
   // completa), la cámara encuadra en lo que queda libre a la derecha y la escena sigue dibujándose debajo del texto.
   // stage.inset = fracción del ancho que tapa el texto (0 = nada).
   stage.inset = 0;
-  let sizeKey = '';
+  const _sz = new THREE.Vector2();
   function resize() {
     const w = container.clientWidth, h = container.clientHeight || 1, l = stage.inset || 0;
     // 14 dic · solo se toca el lienzo si cambió su tamaño o su densidad (cada setSize vuelve a crear el búfer de dibujo)
-    const k = `${w}x${h}@${renderer.getPixelRatio()}`; if (k !== sizeKey) { sizeKey = k; renderer.setSize(w, h, false); if (stage.invalidate) stage.invalidate(2); }
+    // (setPixelRatio ya ajusta el lienzo: aquí solo se ajusta si su tamaño no corresponde)
+    const pr = renderer.getPixelRatio(); renderer.getSize(_sz);
+    if (_sz.x !== w || _sz.y !== h || canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (stage.invalidate) stage.invalidate(2); }
     if (l > 0) { const vw = w * (1 - l); camera.aspect = vw / h; camera.setViewOffset(vw, h, -w * l, 0, w, h); }
     else { camera.aspect = w / h; camera.clearViewOffset(); }
     camera.updateProjectionMatrix();
@@ -146,7 +154,13 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
   // materiales, luces, tamaño). Con la puerta quieta el celular deja de dibujar 60 veces por segundo; aun así se
   // dibuja una vez por segundo, durante 8 s después de cada cambio, por si algo cambió sin que se note en la firma (red de seguridad).
   let visible = true, last = performance.now(), sig = NaN, lastDraw = 0, warm = 40, warmUntil = performance.now() + 4000;   // al empezar: 40 cuadros seguidos (máx. 4 s) para medir la fluidez
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); if (visible) stage.invalidate(); }).observe(container);
+  // 14 dic · fuera de pantalla el bucle se apaga del todo (antes seguía pidiendo un cuadro al navegador 60 veces por segundo)
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); renderer.setAnimationLoop(visible ? loop : null); if (visible) stage.invalidate(); }).observe(container);
+  // 14 dic · en calma (nada cambió en 1.5 s y nadie toca la página) la firma de la escena se revisa uno de cada cuatro
+  // cuadros: recorrer toda la escena 60 veces por segundo solo para saber que nada cambió gastaba batería y procesador
+  let lastInput = 0, quietN = 0, lastDrawT = -1e9;
+  const poke = () => { lastInput = performance.now(); };
+  for (const ev of ['pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown', 'scroll']) addEventListener(ev, poke, { passive: true, capture: true });
   stage.invalidate = (frames = 2) => { warm = Math.max(warm, frames); warmUntil = Math.max(warmUntil, performance.now() + 4000); lastChange = performance.now(); };
   stage.frames = 0; stage.whyDrawn = {};                     // cuadros dibujados y por qué (para medir)
   // Matrices de instancias: hay código que las marca como cambiadas en cada cuadro aunque sean iguales (CDS), así que
@@ -229,8 +243,13 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     compiling++;
     try { await renderer.compileAsync(scene, camera); } catch { /* se compila al dibujar */ } finally { compiling--; stage.invalidate(4); }
   };
-  renderer.setAnimationLoop((t) => {
+  const loop = (t) => {
     if (!visible) return;
+    if (t - lastChange > 1500 && t - lastInput > 600 && warm <= 0 && !shadowPending && !compiling) { if (++quietN % 4) return; } else quietN = 0;
+    // 14 dic · lo que se anima solo (las demostraciones de cada paso, las transiciones de cámara) va a 30 cuadros por
+    // segundo; lo que mueves tú (arrastrar, girar, desplazar) sigue a la frecuencia de la pantalla
+    const paced = t - lastInput > 600;
+    if (paced && t - lastDrawT < 31 && !compiling) return;
     const interval = t - last;
     const dt = Math.min(0.1, interval / 1000); last = t;     // por debajo de 10 cuadros/s la animación se alarga en vez de saltar
     stage.onFrame.forEach((f) => f(dt, t));
@@ -254,7 +273,8 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     if (draw) stage.whyDrawn[why] = (stage.whyDrawn[why] || 0) + 1;
     if (warm > 0 && !compiling) warm--;
     if (draw) {
-      if (prevDrawn && !sharp) adapt(interval, t);
+      if (prevDrawn && !sharp) adapt(paced ? interval / 2 : interval, t);   // a 30 cuadros por segundo el intervalo normal es el doble
+      lastDrawT = t;
       if (renderer.shadowMap.enabled && !stage.shadowsPaused && (shadowDirty || shadowCast !== shadowSig || shadowPending)) {
         if (!shadowDirty && t - lastShadowT < SHADOW_EVERY) shadowPending = true;
         else { renderer.shadowMap.needsUpdate = true; shadowSig = shadowCast; shadowDirty = false; shadowPending = false; lastShadowT = t; stage.shadowDraws = (stage.shadowDraws || 0) + 1; }
@@ -265,7 +285,8 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
       renderer.render(scene, camera); lastDraw = performance.now(); stage.frames++; stage.whyDrawn.sombra = (stage.whyDrawn.sombra || 0) + 1;
     }
     prevDrawn = draw; skipped = draw ? 0 : skipped + 1;   // con GPU muy lenta el intervalo pasa de 1 s aunque no se dibuje
-  });
+  };
+  renderer.setAnimationLoop(loop);
   // distancia para encuadrar una caja de w × h metros con margen, según el aspecto actual
   stage.fitDistance = (w, h, margin = 1.12) => {
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));

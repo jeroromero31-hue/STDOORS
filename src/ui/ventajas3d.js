@@ -451,7 +451,10 @@ export function mountVentajas3D(host, opts = {}) {
   const M = mats();
   const live = (id) => (txt) => { const el = host.querySelector(`[data-live="${id}"]`); if (el && el.textContent !== txt) el.textContent = txt; };
   const scenes = {};
-  const get = (id) => scenes[id] || (scenes[id] = (() => { const s = BUILD[id](M, live(id)); s.group.visible = false; scene.add(s.group); return s; })());
+  // 14 dic · en teléfono, sin capa de barniz (clearcoat): es un segundo cálculo de brillo por pixel y casi no se nota en pantalla chica
+  const lite = matchMedia('(pointer: coarse)').matches;
+  const lighten = (g) => { if (lite) g.traverse((o) => { const ms = o.material ? [].concat(o.material) : []; for (const m of ms) if (m.isMeshPhysicalMaterial && m.clearcoat) { m.clearcoat = 0; m.needsUpdate = true; } }); };
+  const get = (id) => scenes[id] || (scenes[id] = (() => { const s = BUILD[id](M, live(id)); s.group.visible = false; lighten(s.group); scene.add(s.group); return s; })());
 
   let cur = null, curT = 0, camFrom = null, camK = 1, inView = false, raf = 0, dirty = true;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), lookNow = new THREE.Vector3();
@@ -478,11 +481,11 @@ export function mountVentajas3D(host, opts = {}) {
   };
   // 14 dic · el lienzo solo se redimensiona si de verdad cambió: en el celular la barra del navegador cambia el alto de la
   // ventana al desplazar y cada setSize vuelve a crear el búfer de dibujo (en Android, tirones al bajar por la página)
-  let lastSize = '';
+  let lastSize = '', stW = 1, stH = 1;
   const size = () => {
     const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
-    const k = `${Math.round(r.width)}x${Math.round(r.height)}@${dpr}`; if (k === lastSize || !r.width) return; lastSize = k;
-    renderer.setPixelRatio(dpr); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1);
+    const k = `${Math.round(r.width)}x${Math.round(r.height)}@${dpr}`; if (k === lastSize || !r.width) return; lastSize = k; stW = r.width; stH = r.height;
+    renderer.setDrawingBufferSize(r.width, r.height, dpr); camera.aspect = r.width / Math.max(r.height, 1);   // un solo cambio de lienzo
     // en pantallas angostas se aleja un poco para que quepa la escena
     camera.fov = camera.aspect < 0.9 ? 40 : 30; camera.updateProjectionMatrix(); dirty = true;
     if (cur && scenes[cur]) aim(scenes[cur]);
@@ -496,12 +499,16 @@ export function mountVentajas3D(host, opts = {}) {
     show(best.dataset.s); curT = reduced() ? 1 : narrow ? clamp(t / 0.62) : t; dirty = true;   // en celular la escena termina antes y se sostiene
   };
   const clock = new THREE.Clock();
-  // en teléfono se dibuja a 30 cuadros por segundo: la escena se ve igual y la mitad de trabajo deja fluir el desplazamiento
-  const coarse = matchMedia('(pointer: coarse)').matches, minGap = coarse ? 31 : 0; let lastT = 0;
+  // 14 dic · ritmo de dibujo: mientras la escena se acomoda (al desplazar, al cambiar de capítulo) se dibuja a 60 cuadros
+  // por segundo en computadora y a 30 en teléfono; ya acomodada, solo siguen sus animaciones lentas: 30 en computadora y
+  // 12 en teléfono. Antes eran 60 siempre, y con el 3D de la puerta en la misma página el teléfono se trababa.
+  const coarse = matchMedia('(pointer: coarse)').matches; let lastT = 0, busy = true;
   const frame = (now) => {
     raf = inView ? requestAnimationFrame(frame) : 0;
-    if (minGap && now - lastT < minGap) return; lastT = now;
+    const gap = busy ? (coarse ? 31 : 0) : (coarse ? 82 : 31);
+    if (gap && now - lastT < gap) return; lastT = now;
     const time = clock.getElapsedTime(), s = scenes[cur]; if (!s) return;
+    busy = dirty || camK < 1 || (s.enter || 0) < 1 || s.view === undefined || Math.abs(curT - s.view) > 0.002 || camera.position.distanceToSquared(camPos) > 1e-4; dirty = false;
     s.view = s.view === undefined ? curT : s.view + (curT - s.view) * 0.14;   // el avance se suaviza
     if (camK < 1) { camK = Math.min(1, camK + 0.035); const k = ease(camK); camera.position.lerpVectors(camFrom.p, camPos, k); lookNow.lerpVectors(camFrom.l, camLook, k); }
     else { camera.position.lerp(camPos, 0.05); lookNow.lerp(camLook, 0.05); }
@@ -512,7 +519,7 @@ export function mountVentajas3D(host, opts = {}) {
     s.update(s.view, time);
     renderer.render(scene, camera);
     // etiquetas: cada una sigue su punto de la escena
-    const w = stage.clientWidth, h = stage.clientHeight;
+    const w = stW, h = stH;                                  // medidas guardadas en size(): leerlas aquí forzaba un cálculo de diseño
     for (const tg of tags) {
       tg.v.set(...tg.l.p); s.group.localToWorld(tg.v); tg.v.project(camera);
       const on = s.view >= (tg.l.at || 0) && s.enter > 0.6 && tg.v.z < 1;
@@ -596,7 +603,7 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
   const size = () => {
     const r = canvas.getBoundingClientRect(); if (!r.width) return;
     const k = `${Math.round(r.width)}x${Math.round(r.height)}`; if (k === lastSize) return; lastSize = k;   // solo si cambió de verdad
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(r.width, r.height, false);
+    renderer.setDrawingBufferSize(r.width, r.height, Math.min(devicePixelRatio || 1, 1.5));
     camera.aspect = r.width / r.height; const v = THREE.MathUtils.degToRad(camera.fov);
     const d = Math.max((H / 2 + 0.15) / Math.tan(v / 2), 0.55 / Math.tan(Math.atan(Math.tan(v / 2) * camera.aspect)));
     camera.position.set(0.25, 0.05, d); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); draw();

@@ -137,9 +137,12 @@ export function mountFloaters(box, items, opts = {}) {
     return moving;
   };
 
+  // 14 dic · en teléfono, con las piezas quietas (solo flotan), se mueven a 30 cuadros por segundo
+  const coarse = matchMedia('(pointer: coarse)').matches; let calm = false;
   const loop = (t) => {
+    if (coarse && calm && held === null && t - last < 31) { raf = visible ? requestAnimationFrame(loop) : 0; return; }
     const dt = Math.min(0.033, (t - last) / 1000 || 0.016); last = t;
-    const moving = step(dt); draw();
+    const moving = step(dt); calm = !moving; draw();
     raf = (visible && (moving || !reduce())) || held !== null ? requestAnimationFrame(loop) : 0;
   };
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };

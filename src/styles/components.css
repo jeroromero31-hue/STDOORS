@@ -778,8 +778,9 @@ body:has(> main:first-child) { padding-top: var(--nav-h); }
 model-viewer:not(.is-inside) .arv__hs--lib span { display: none; }
 model-viewer.is-inside .arv__hs--open, model-viewer.is-inside .arv__dim, model-viewer.is-inside .arv__pt, model-viewer.is-inside .arv__lines { opacity: 0 !important; pointer-events: none; transition: opacity 200ms; }
 .arv__side { margin-top: var(--s-2); }
-.arv__hs--p { padding: 0; justify-content: center; width: 40px; background: var(--c-tech); animation: arv-ping 2.4s ease-out infinite; }
-.arv__hs--p:nth-of-type(2n) { animation-delay: .6s; }
+.arv__hs--p { position: relative; padding: 0; justify-content: center; width: 40px; background: var(--c-tech); }
+.arv__hs--p::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid rgba(30, 143, 224, .55); animation: pz-ping 2.4s ease-out infinite; pointer-events: none; }
+.arv__hs--p:nth-of-type(2n)::after { animation-delay: .6s; }
 model-viewer.is-taking .arv__hs--p, model-viewer.is-taking .arv__hs--open { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 @keyframes arv-ping { 0% { box-shadow: 0 0 0 0 rgba(30, 143, 224, .55); } 70%, 100% { box-shadow: 0 0 0 14px rgba(30, 143, 224, 0); } }
 .arv__pt { width: 1px; height: 1px; pointer-events: none; opacity: 0; }
@@ -795,7 +796,7 @@ model-viewer.in-ar .arv__xr { display: grid; }
 .arv__xrbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; border-radius: 18px; background: rgba(255, 255, 255, .92); }
 .arv__xrbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--c-navy); color: #fff; font: inherit; font-weight: var(--w-bold); }
 .arv__xrbtn svg { width: 20px; height: 20px; }
-@media (prefers-reduced-motion: reduce) { .arv__hs--p { animation: none; } .arv__took { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .arv__hs--p::after { animation: none; opacity: 0; } .arv__took { transition: none; } }
 /* botón fijo «Cotizar a la medida» en las puertas (celular) */
 .cta-bar { display: none; }
 @media (max-width: 760px) {
@@ -846,10 +847,13 @@ model-viewer.in-ar .arv__xr { display: grid; }
 .fnd__door img { width: 100%; height: 100%; object-fit: cover; }
 .fnd__zones { position: absolute; inset: 0; }
 .fnd__z { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
-.fnd__z i { width: 22px; height: 22px; border-radius: 50%; background: rgba(4, 23, 38, .85); border: 2.5px solid #9fe8f2; box-shadow: 0 0 0 0 rgba(30, 143, 224, .6); animation: fnd-ping 2.2s ease-out infinite; animation-delay: calc(var(--i) * 180ms); transition: transform 200ms var(--ease-out), background 200ms; }
+.fnd__z i { width: 22px; height: 22px; border-radius: 50%; background: rgba(4, 23, 38, .85); border: 2.5px solid #9fe8f2; position: relative; transition: transform 200ms var(--ease-out), background 200ms; }
+/* 14 dic · el pulso es un anillo que crece (transform y opacidad, sin repintar); antes animaba box-shadow */
+.fnd__z i::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(159, 232, 242, .7); animation: pz-ping 2.2s ease-out infinite; animation-delay: calc(var(--i) * 180ms); pointer-events: none; }
 .fnd__z span { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); white-space: nowrap; padding: 3px 8px; border-radius: 999px; background: rgba(4, 23, 38, .88); color: #fff; font-size: var(--t-xs); font-weight: var(--w-bold); opacity: 0; pointer-events: none; transition: opacity 200ms; }
 .fnd__z:hover span, .fnd__z:focus-visible span, .fnd__z.is-on span { opacity: 1; }
-.fnd__z.is-on i { background: #9fe8f2; transform: scale(1.2); animation: none; }
+.fnd__z.is-on i { background: #9fe8f2; transform: scale(1.2); }
+.fnd__z.is-on i::after { animation: none; opacity: 0; }
 @keyframes fnd-ping { 0% { box-shadow: 0 0 0 0 rgba(159, 232, 242, .7); } 70%, 100% { box-shadow: 0 0 0 14px rgba(159, 232, 242, 0); } }
 .fnd__res { display: grid; gap: var(--s-4); align-content: start; }
 .fnd__res h3 { color: #fff; font-size: var(--t-lg); } .fnd__res h3 .t-soft { color: rgba(255, 255, 255, .6); font-weight: var(--w-medium); }
@@ -865,7 +869,7 @@ model-viewer.in-ar .arv__xr { display: grid; }
 .fnd__photo p { margin: 0; color: rgba(255, 255, 255, .85); }
 .fnd__photo .btn { justify-self: start; color: #fff; border-color: rgba(255, 255, 255, .5); cursor: pointer; }
 .fnd__photo .btn:focus-within { outline: 2px solid #9fe8f2; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .fnd__z i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fnd__z i::after { animation: none; opacity: 0; } }
 .fnd__side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .fnd__zl { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 3vw, 32px)); padding: 2px clamp(16px, 3vw, 32px); }
 .fnd__zl::-webkit-scrollbar { display: none; }
@@ -1042,3 +1046,11 @@ html.menu-open .wa-fab { opacity: 0; visibility: hidden; pointer-events: none; }
 .chip--marco .mk { display: inline-flex; gap: 3px; }
 .chip--marco .mk i { display: inline-flex; gap: 1px; padding: 2px; border: 1.5px solid currentColor; border-radius: 2px; }
 .chip--marco .mk b { width: 4px; height: 12px; border-radius: 1px; background: currentColor; opacity: .35; }
+
+/* 14 dic · rendimiento: en pantallas táctiles nada difumina lo de atrás (cada desenfoque se recalcula en cada cuadro) */
+@media (hover: none), (max-width: 900px) {
+  .cobrand { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.78)); }
+}
+
+/* 14 dic · lo que no está en pantalla no anima (ver pauseOffscreen en site.js) */
+.is-offscreen, .is-offscreen *, .is-offscreen *::before, .is-offscreen *::after { animation-play-state: paused !important; }

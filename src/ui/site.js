@@ -288,7 +288,7 @@ export function mountSite(page) {
   requestAnimationFrame(() => revealSpecs());          // tras el primer cuadro, cuando la página ya tiene su alto
   // Fase 10E: scroll suave y cursor en computadora; títulos de sección que entran por líneas y tarjetas en cascada.
   // (El Inicio y los pasos de las puertas animan sus propios títulos.)
-  smoothScroll(); cursor();
+  smoothScroll(); cursor(); pauseOffscreen();
   requestAnimationFrame(() => {
     revealCascade();
     if (page === 'inicio') return;
@@ -320,4 +320,19 @@ export function mountSite(page) {
   if (import.meta.env.PROD && 'serviceWorker' in navigator && (!navigator.webdriver || /[?&]sw=1/.test(location.search))) {
     addEventListener('load', () => navigator.serviceWorker.register(url('sw.js'), { scope: url('') }).catch(() => {}));
   }
+}
+
+// 14 dic · animaciones que corren solas (el aire que se escapa en el corte térmico, la cinta de clientes, los pulsos de
+// los puntos, el plano de las tres puertas, el ruido del Inicio): se detienen mientras su sección no está en pantalla.
+// Las del corte térmico son círculos SVG: el navegador recalculaba su diseño y los repintaba 60 veces por segundo aunque
+// estuvieran lejos, y en el teléfono eso se juntaba con el 3D.
+const ANIM_HOSTS = '.cut, .clients, .ind-plan, .cota, .scan, .find-cta, .fnd, .pz, .pas, .hx, .ledr, .v3';
+function pauseOffscreen() {
+  if (!('IntersectionObserver' in window)) return;
+  const seen = new WeakSet();
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)), { rootMargin: '120px 0px' });
+  const scan = () => document.querySelectorAll(ANIM_HOSTS).forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
+  scan();
+  // muchas secciones se arman después (el 3D, las ventajas, los clientes): se revisa de nuevo cuando cambia la página
+  let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; scan(); }, 400); }).observe(document.body, { childList: true, subtree: true });
 }

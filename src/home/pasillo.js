@@ -104,7 +104,10 @@ export function mountPasillo(root) {
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
     let moving = false;
     for (const it of items) {
-      const w = it.btn.offsetWidth, h = it.btn.offsetHeight;
+      // 14 dic · medidas guardadas: leer offsetWidth aquí, después de escribir el transform de la puerta anterior, obligaba
+      // al navegador a recalcular el diseño en cada puerta y en cada cuadro
+      if (!it.w) { it.w = it.btn.offsetWidth; it.h = it.btn.offsetHeight; }
+      const w = it.w, h = it.h;
       let open = 0;
       for (const p of it.parts) {
         if (!still) {
@@ -227,9 +230,10 @@ export function mountPasillo(root) {
   };
   document.addEventListener('umbral:adentro', greet);
 
+  const remeasure = () => items.forEach((it) => { it.w = 0; });   // se vuelven a medir en el siguiente cuadro
   layout();
-  addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 80); });
-  new ResizeObserver(() => layout()).observe(track);
+  addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(() => { layout(); remeasure(); }, 80); });
+  new ResizeObserver(() => { layout(); remeasure(); }).observe(track);
   window.__pasillo = { items, layout, center, greet, nearest, get cur() { return cur; } };   // para las pruebas
   return { layout };
 }
