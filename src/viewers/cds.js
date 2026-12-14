@@ -67,7 +67,7 @@ export function createCDS(stage) {
   }
   // botellas y latas con menos lados fuera de «alta» (3/4: a su tamaño no se nota y son la mayor parte de los triángulos)
   const prevK = globalThis.__stLatheK;
-  if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : 0.75;
+  if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : stage.quality === 'baja' ? 0.5 : 0.75;   // 14 dic · «baja» (Android): la mitad de lados
   const bebidas = new Products(root, shelves.trays, M, ctrls);
   if (prevK === undefined) delete globalThis.__stLatheK;
   bebidas.setMaxRows(ROWS[stage.quality] || 3);
@@ -90,7 +90,7 @@ export function createCDS(stage) {
     if (congelados) return congelados;
     const key = (sku) => Object.keys(SKUS).find((k) => SKUS[k] === sku);
     const trays = shelves.trays.map((t) => ({ ...t, sku: SKUS[FROZEN[key(t.sku)]] || t.sku }));
-    if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : 0.75;
+    if (prevK === undefined) globalThis.__stLatheK = stage.quality === 'alta' ? 1 : stage.quality === 'baja' ? 0.5 : 0.75;   // 14 dic · «baja» (Android): la mitad de lados
     congelados = new Products(root, trays, M, ctrls);
     if (prevK === undefined) delete globalThis.__stLatheK;
     congelados.root.name = 'ProductosCongelados'; congelados.root.visible = false;

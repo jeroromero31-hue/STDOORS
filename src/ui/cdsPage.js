@@ -236,8 +236,10 @@ export function mountCdsExtras({ viewer, live, door }) {
   const step = $('.door__step[data-view="parrillas"]');
   if (step && viewer.motion && viewer.motion.takeOne) {
     const box = document.createElement('div'); box.className = 'take';
-    box.innerHTML = `<div class="row"><button type="button" class="btn" data-take-one>Tomar un producto</button><button type="button" class="btn btn--line" data-give hidden>Regresarlo</button></div>
-      <p class="take__now" aria-live="polite"></p>
+    // el nombre va arriba y los botones debajo: en el celular la parte alta de la tarjeta queda bajo el visor fijo y
+    // «Regresarlo» no se veía (al buscarlo, la página se movía al paso siguiente)
+    box.innerHTML = `<p class="take__now" aria-live="polite"></p>
+      <div class="row"><button type="button" class="btn" data-take-one>Tomar un producto</button><button type="button" class="btn btn--line" data-give hidden>Regresarlo</button></div>
       <div class="take__basket" hidden><span class="t-small t-soft">Ya tomaste</span><ul></ul></div>`;
     // Fase 18 · va dentro de la tarjeta del paso: fuera de ella, en computadora, la columna deja pasar los clics al visor
     // 3D (pointer-events: none) y «Tomar un producto» y «Regresarlo» no respondían
@@ -246,9 +248,15 @@ export function mountCdsExtras({ viewer, live, door }) {
     viewer.motion.onProduct((i) => {
       if (i) {
         now.innerHTML = `<b>${i.name}</b>${i.vol ? ` · ${i.vol}` : ''}<br><span class="t-small t-soft">Gíralo arrastrándolo. Con doble toque, o con «Regresarlo», vuelve a su lugar.</span>`;
-        give.hidden = false;
+        give.hidden = false; give.disabled = false;
         if (!seen.has(i.name)) { seen.add(i.name); const li = document.createElement('li'); li.textContent = i.name; $('ul', basket).append(li); basket.hidden = false; }
-      } else { now.textContent = ''; give.hidden = true; }
+      } else if (!give.hidden) {
+        // 14 dic · al regresarlo la tarjeta conserva su alto: antes el texto y el botón desaparecían, la tarjeta se
+        // encogía, el paso siguiente (Kwik Level) entraba en la línea de lectura y la página saltaba a él
+        now.style.minHeight = `${now.offsetHeight}px`;
+        now.innerHTML = '<span class="t-small t-soft">De vuelta en su lugar. Toma otro cuando quieras.</span>';
+        give.disabled = true;
+      }
     });
     $('[data-take-one]', box).onclick = () => { viewer.motion.takeOne(1); live.textContent = 'Abriendo la puerta para tomar un producto'; };
     give.onclick = () => viewer.motion.giveBack();

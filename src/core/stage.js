@@ -22,6 +22,9 @@ export function guessQuality() {
   // Solo baja de entrada con memoria informada de 2 GB o menos; si luego no va fluido, la calidad adaptativa baja un nivel.
   const coarse = matchMedia('(pointer: coarse)').matches, mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
   if (mem <= 2) return 'baja';
+  // 14 dic · en Android se empieza en «baja» (sin sombras): con sombras se trababa y, al bajar de calidad a media
+  // interacción, se recompilaban todos los sombreadores y la página se congelaba (ST: «en Android va trabado»)
+  if (coarse && /Android/i.test(navigator.userAgent)) return 'baja';
   if (coarse) return 'media';
   return mem <= 3 || cores <= 4 ? 'media' : 'alta';
 }
@@ -103,7 +106,9 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
   const BUDGET = matchMedia('(pointer: coarse)').matches ? 1.4e6 : 2.1e6;
   const budget = (r) => { const a = Math.max(1, container.clientWidth * container.clientHeight); return Math.min(r, Math.sqrt(BUDGET / a)); };
   const baseRatio = () => { const Q = QUALITY[stage.quality]; return capped(Math.max(0.75, budget(Math.min(Math.max(devicePixelRatio || 1, Q.minPixelRatio || 1), Q.pixelRatio)) * drs)); };
-  const idleRatio = () => { const Q = QUALITY[stage.quality]; return capped(Math.min(2.5, Math.max(devicePixelRatio || 1, Q.minPixelRatio || 1))); };
+  // en teléfono el cuadro nítido en reposo llega a 2× (a 2.5–3× eran 3 millones de píxeles cada vez que la escena se quedaba quieta)
+  const IDLE_MAX = matchMedia('(pointer: coarse)').matches ? 2 : 2.5;
+  const idleRatio = () => { const Q = QUALITY[stage.quality]; return capped(Math.min(IDLE_MAX, Math.max(devicePixelRatio || 1, Q.minPixelRatio || 1))); };
   let sharp = false;
   stage.setSharp = (on) => {
     on = on && idleRatio() > baseRatio() + 0.05; if (on === sharp) return false;
@@ -125,9 +130,11 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
   // completa), la cámara encuadra en lo que queda libre a la derecha y la escena sigue dibujándose debajo del texto.
   // stage.inset = fracción del ancho que tapa el texto (0 = nada).
   stage.inset = 0;
+  let sizeKey = '';
   function resize() {
     const w = container.clientWidth, h = container.clientHeight || 1, l = stage.inset || 0;
-    renderer.setSize(w, h, false);
+    // 14 dic · solo se toca el lienzo si cambió su tamaño o su densidad (cada setSize vuelve a crear el búfer de dibujo)
+    const k = `${w}x${h}@${renderer.getPixelRatio()}`; if (k !== sizeKey) { sizeKey = k; renderer.setSize(w, h, false); if (stage.invalidate) stage.invalidate(2); }
     if (l > 0) { const vw = w * (1 - l); camera.aspect = vw / h; camera.setViewOffset(vw, h, -w * l, 0, w, h); }
     else { camera.aspect = w / h; camera.clearViewOffset(); }
     camera.updateProjectionMatrix();
@@ -206,7 +213,9 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
     if (forced || !lower[stage.quality] || drs > 0.56) return;          // la calidad baja un nivel solo si ya no hay píxeles que quitar
     samples.push(interval); if (samples.length < 16) return;
     const med = samples.sort((a, b) => a - b)[8]; samples = [];
-    if (med > 50) { stage.setQuality(lower[stage.quality]); stage.invalidate(60); stage.onQuality.forEach((f) => f(stage.quality, med)); }
+    // al bajar de nivel cambian los sombreadores (sin sombras): se compilan en paralelo antes del siguiente cuadro, en vez de
+    // todos de golpe al dibujar (eso congelaba la página uno o dos segundos en Android)
+    if (med > 50) { stage.setQuality(lower[stage.quality]); stage.invalidate(60); stage.onQuality.forEach((f) => f(stage.quality, med)); stage.precompile(); }
   };
   stage.drs = () => drs;
   stage.onQuality = new Set();

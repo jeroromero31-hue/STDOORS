@@ -476,8 +476,12 @@ export function mountVentajas3D(host, opts = {}) {
     dots.forEach((d, i) => d.classList.toggle('is-on', ids[i] === id));
     chs.forEach((c) => c.classList.toggle('is-on', c.dataset.s === id));
   };
+  // 14 dic · el lienzo solo se redimensiona si de verdad cambió: en el celular la barra del navegador cambia el alto de la
+  // ventana al desplazar y cada setSize vuelve a crear el búfer de dibujo (en Android, tirones al bajar por la página)
+  let lastSize = '';
   const size = () => {
     const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
+    const k = `${Math.round(r.width)}x${Math.round(r.height)}@${dpr}`; if (k === lastSize || !r.width) return; lastSize = k;
     renderer.setPixelRatio(dpr); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(r.height, 1);
     // en pantallas angostas se aleja un poco para que quepa la escena
     camera.fov = camera.aspect < 0.9 ? 40 : 30; camera.updateProjectionMatrix(); dirty = true;
@@ -492,15 +496,18 @@ export function mountVentajas3D(host, opts = {}) {
     show(best.dataset.s); curT = reduced() ? 1 : narrow ? clamp(t / 0.62) : t; dirty = true;   // en celular la escena termina antes y se sostiene
   };
   const clock = new THREE.Clock();
-  const frame = () => {
+  // en teléfono se dibuja a 30 cuadros por segundo: la escena se ve igual y la mitad de trabajo deja fluir el desplazamiento
+  const coarse = matchMedia('(pointer: coarse)').matches, minGap = coarse ? 31 : 0; let lastT = 0;
+  const frame = (now) => {
     raf = inView ? requestAnimationFrame(frame) : 0;
+    if (minGap && now - lastT < minGap) return; lastT = now;
     const time = clock.getElapsedTime(), s = scenes[cur]; if (!s) return;
     s.view = s.view === undefined ? curT : s.view + (curT - s.view) * 0.14;   // el avance se suaviza
     if (camK < 1) { camK = Math.min(1, camK + 0.035); const k = ease(camK); camera.position.lerpVectors(camFrom.p, camPos, k); lookNow.lerpVectors(camFrom.l, camLook, k); }
     else { camera.position.lerp(camPos, 0.05); lookNow.lerp(camLook, 0.05); }
     s.enter = Math.min(1, (s.enter || 0) + 0.05); const e = ease(s.enter); s.group.scale.setScalar(0.92 + 0.08 * e); s.group.position.y = (1 - e) * -0.15;
     // vaivén leve de cámara: la escena respira
-    const sway = reduced() ? 0 : Math.sin(time * 0.3) * 0.06;
+    const sway = reduced() || coarse ? 0 : Math.sin(time * 0.3) * 0.06;
     camera.position.x += sway * 0.02; camera.lookAt(lookNow);
     s.update(s.view, time);
     renderer.render(scene, camera);
@@ -517,7 +524,8 @@ export function mountVentajas3D(host, opts = {}) {
   };
   const start = () => { if (!raf && inView) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { size(); measure(); start(); } }, { rootMargin: '100px 0px' }).observe(host);
-  addEventListener('scroll', () => { if (inView) measure(); }, { passive: true });
+  let measuring = 0;
+  addEventListener('scroll', () => { if (inView && !measuring) measuring = requestAnimationFrame(() => { measuring = 0; measure(); }); }, { passive: true });
   addEventListener('resize', () => { if (inView) size(); });
   new ResizeObserver(() => size()).observe(stage);
   size(); show(ids[0]);
@@ -584,8 +592,10 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
   // grapas de aluminio que lo sujetan al poste (arriba y abajo)
   for (const y of [L / 2 - 0.25, -L / 2 + 0.25]) { box(0.3, 0.09, 0.012, alu, 0.08, y, 0.115); box(0.012, 0.09, 0.09, alu, 0.23, y, 0.07); }
   g.rotation.y = -0.42; g.rotation.x = 0.03;
+  let lastSize = '';
   const size = () => {
     const r = canvas.getBoundingClientRect(); if (!r.width) return;
+    const k = `${Math.round(r.width)}x${Math.round(r.height)}`; if (k === lastSize) return; lastSize = k;   // solo si cambió de verdad
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height; const v = THREE.MathUtils.degToRad(camera.fov);
     const d = Math.max((H / 2 + 0.15) / Math.tan(v / 2), 0.55 / Math.tan(Math.atan(Math.tan(v / 2) * camera.aspect)));
