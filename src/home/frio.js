@@ -6,6 +6,7 @@
 // No toca el diseño de las secciones: solo se monta encima.
 import '../styles/frio.css';
 import { url } from '../ui/site.js';
+import { SY } from '../core/scrollPos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +51,7 @@ export function mountFrio() {
   const fl = frostLayer({ tip: matchMedia('(pointer: coarse)').matches ? 'Bajo cero: toca la escarcha y tu dedo la derrite.' : 'Bajo cero: pasa el cursor por la escarcha y se derrite.' });
   const btn = $('.ftermo__btn', th), panel = $('.ftermo__panel', th), read = $('.ftermo__read b', th);
 
-  let tops = [], lastT = 30, crossed = false, ticking = false, idle = 0;
+  let tops = [], lastT = 30, crossed = false, ticking = false, idle = 0, lastK = '', cold = null, live = false;
   const measure = () => { tops = chs.map((c) => top(c.el)); };
   // temperatura según el scroll: interpola entre el inicio de cada capítulo
   const tempAt = (y) => {
@@ -63,18 +64,21 @@ export function mountFrio() {
   const chapterAt = (y) => { const ref = y + innerHeight * 0.35; let k = 0; tops.forEach((t, i) => { if (ref >= t - 2) k = i; }); return k; };
   const frame = () => {
     ticking = false;
-    const T = tempAt(scrollY), k = clamp((30 - T) / 50);
-    th.style.setProperty('--k', k.toFixed(4));
-    const r = Math.round(T); read.textContent = r < 0 ? `−${-r}` : `${r}`;
-    th.classList.toggle('is-cold', T < 0);
+    const T = tempAt(SY()), k = clamp((30 - T) / 50);
+    const ks = k.toFixed(3); if (ks !== lastK) { lastK = ks; th.style.setProperty('--k', ks); }
+    // 14 dic · el número solo se reescribe si cambió: reescribirlo en cada cuadro metía un texto nuevo a la página y el
+    // navegador volvía a revisar los estilos de todo el documento
+    const r = Math.round(T), txt = r < 0 ? `−${-r}` : `${r}`; if (read.textContent !== txt) read.textContent = txt;
+    if (cold !== (T < 0)) { cold = T < 0; th.classList.toggle('is-cold', cold); }
     if (T < 6) preloadFrost();                                  // la escarcha llega bajo 0 °C: su textura se pide antes
     fl.set(clamp(-T / 20));
-    if (Math.round(lastT) !== r || !btn.dataset.l) { btn.dataset.l = 1; btn.setAttribute('aria-label', `${read.textContent}°C: termómetro del recorrido, ${chs[chapterAt(scrollY)].name}. Toca para ver los capítulos`); }
+    if (Math.round(lastT) !== r || !btn.dataset.l) { btn.dataset.l = 1; btn.setAttribute('aria-label', `${read.textContent}°C: termómetro del recorrido, ${chs[chapterAt(SY())].name}. Toca para ver los capítulos`); }
     // al cruzar 0 °C, un toque de vibración (si el teléfono lo permite)
     if (lastT >= 0 && T < 0 && !crossed) { crossed = true; try { navigator.vibrate && navigator.vibrate(12); } catch { /* sin vibración */ } }
     if (T > 2) crossed = false;
     lastT = T;
-    th.classList.add('is-live'); clearTimeout(idle); idle = setTimeout(() => th.classList.remove('is-live'), 700);
+    if (!live) { live = true; th.classList.add('is-live'); }
+    clearTimeout(idle); idle = setTimeout(() => { live = false; th.classList.remove('is-live'); }, 700);
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', onScroll, { passive: true });
@@ -185,7 +189,7 @@ export function frostLayer({ tip = '' } = {}) {
     frost.style.opacity = (level * 0.8).toFixed(3);
     if (level === 0) frost.classList.add('is-off');
     listen(level >= 0.05);
-    if (tip && !shown && !hinted && level > 0.25) { shown = true; tipEl.textContent = tip; tipEl.classList.add('is-on'); setTimeout(() => tipEl.classList.remove('is-on'), 4200); }
+    if (tip && !shown && !hinted && level > 0.25) { shown = true; tipEl.textContent = tip; tipEl.classList.toggle('frost-tip--sub', !!document.querySelector('.subnav')); tipEl.classList.add('is-on'); setTimeout(() => tipEl.classList.remove('is-on'), 4200); }
   };
   return { el: frost, set, melt, holes, get level() { return level; } };
 }

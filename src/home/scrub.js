@@ -6,8 +6,10 @@
 //     pantalla.
 // El valor que recibe cada sección se suaviza (sigue al scroll con un poco de inercia), así el movimiento se ve
 // continuo aunque la rueda del ratón avance a saltos. Con «movimiento reducido» todo queda en su estado final.
+import { SY } from '../core/scrollPos.js';
 
-export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+export const reducedMotion = () => rmq.matches;
 export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 // tramo de p entre a y b, llevado a 0…1
 export const seg = (p, a, b) => clamp01((p - a) / (b - a));
@@ -26,7 +28,7 @@ let regeomT = 0;
 const regeom = () => { if (regeomT) return; regeomT = requestAnimationFrame(() => { regeomT = 0; H = innerHeight; items.forEach(geom); kick(); }); };
 function raw(it) {
   if (it.top === undefined) geom(it);
-  const r = { top: it.top - scrollY, height: it.h };
+  const r = { top: it.top - SY(), height: it.h };
   const mode = typeof it.mode === 'function' ? it.mode() : it.mode;
   if (mode === 'pin') return clamp01(-r.top / Math.max(1, r.height - H));
   return clamp01((H - r.top) / (H * 0.85));

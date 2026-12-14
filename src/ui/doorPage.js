@@ -1,6 +1,7 @@
 // Lógica común de las páginas de puerta (abatible, corrediza, vaivén).
 // El contenido vive en el HTML; aquí solo va el comportamiento.
 import { Raycaster } from 'three';
+import { SY } from '../core/scrollPos.js';
 import '../styles/door.css';
 import { mountSite, solicitud, toast, url, createSheet, doorCards, DOORS, contacto } from './site.js';
 import { partPicture } from './picture.js';
@@ -483,7 +484,7 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
     const barAr = bar.querySelector('.cta-bar__ar'); if (barAr) barAr.onclick = () => $('#arBtn').click();
     bar.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); $('#cotizar').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => $('#cotizar input, #cotizar .chip')?.focus({ preventScroll: true }), 700); });
     const barState = () => document.documentElement.classList.toggle('cta-bar-on', bar.classList.contains('is-on') && !bar.classList.contains('is-away'));
-    const showBar = () => { bar.classList.toggle('is-on', scrollY > innerHeight * 0.6); barState(); };
+    const showBar = () => { bar.classList.toggle('is-on', SY() > innerHeight * 0.6); barState(); };
     new IntersectionObserver(([e]) => { bar.classList.toggle('is-away', e.isIntersecting); barState(); }, { threshold: 0.05 }).observe($('#cotizar'));
     addEventListener('scroll', showBar, { passive: true }); showBar();
   }

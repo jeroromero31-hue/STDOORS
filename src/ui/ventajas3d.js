@@ -6,13 +6,16 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import '../styles/ventajas.css';
+import { SY } from '../core/scrollPos.js';
 
 const C = { cyan: 0x16b9cb, ice: 0x7fd8ff, amber: 0xf9a21b, navy: 0x052f49, grey: 0x8aa3b3, black: 0x15181b, white: 0xf2f6f8 };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (k) => 1 - (1 - k) ** 3;
 const span = (t, a, b) => clamp((t - a) / (b - a));
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => rmq.matches;   // 14 dic · una sola consulta: se pedía en cada cuadro
 const fmt = (n) => Math.round(n).toLocaleString('es-MX');
 
 // ---------- textos de los capítulos ----------
@@ -70,13 +73,25 @@ function floorGrid() {
 }
 
 // una puerta CDS de frente: marco, hoja, vidrio, jaladera y productos opcionales
+// 14 dic · el marco y la jaladera de cada puerta van en una sola pieza (antes 5 piezas): la escena de capacidad tiene
+// 17 puertas y en el teléfono cada pieza es una llamada de dibujo más. La geometría se reutiliza entre puertas iguales.
+const unitGeo = new Map();
+function doorUnitGeo(w, h) {
+  const key = `${w.toFixed(4)}|${h.toFixed(4)}`; let k = unitGeo.get(key); if (k) return k;
+  const st = 0.045, at = (geo, x, y, z) => { geo = geo.index ? geo.toNonIndexed() : geo; geo.translate(x, y, z); return geo; };
+  const frame = mergeGeometries([
+    at(new THREE.BoxGeometry(st, h, 0.04), -w / 2 + st / 2, h / 2, 0), at(new THREE.BoxGeometry(st, h, 0.04), w / 2 - st / 2, h / 2, 0),
+    at(new THREE.BoxGeometry(w, st, 0.04), 0, h - st / 2, 0), at(new THREE.BoxGeometry(w, st * 1.4, 0.04), 0, st * 0.7, 0),
+    at(new RoundedBoxGeometry(0.018, 0.42, 0.03, 2, 0.006), w / 2 - st - 0.03, h * 0.52, 0.045),
+  ]);
+  const glass = new THREE.PlaneGeometry(w - 2 * st, h - 2.4 * st); glass.translate(0, h / 2 + 0.01, 0.012);
+  k = { frame, glass }; unitGeo.set(key, k); return k;
+}
 function doorUnit(M, w = 0.66, h = 1.85, { comp = false, products = true } = {}) {
-  const g = new THREE.Group(), fr = comp ? M.frameComp : M.frame, st = 0.045;
+  const g = new THREE.Group(), fr = comp ? M.frameComp : M.frame;
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
-  add(new THREE.BoxGeometry(st, h, 0.04), fr, -w / 2 + st / 2, h / 2, 0); add(new THREE.BoxGeometry(st, h, 0.04), fr, w / 2 - st / 2, h / 2, 0);
-  add(new THREE.BoxGeometry(w, st, 0.04), fr, 0, h - st / 2, 0); add(new THREE.BoxGeometry(w, st * 1.4, 0.04), fr, 0, st * 0.7, 0);
-  add(new THREE.PlaneGeometry(w - 2 * st, h - 2.4 * st), M.glass, 0, h / 2 + 0.01, 0.012);
-  add(new RoundedBoxGeometry(0.018, 0.42, 0.03, 2, 0.006), comp ? M.frameComp : M.frame, w / 2 - st - 0.03, h * 0.52, 0.045);
+  const ug = doorUnitGeo(w, h);
+  g.add(new THREE.Mesh(ug.frame, fr), new THREE.Mesh(ug.glass, M.glass));
   if (products) {
     for (let r = 0; r < 5; r++) {
       const y = 0.18 + r * 0.33;
@@ -125,22 +140,30 @@ function sceneParrilla(M, hudLive) {
   const group = new THREE.Group(), L = 1.6, D = 0.5, SEG = 24;
   const shelf = (x, comp) => {
     const g = new THREE.Group(); g.position.x = x; group.add(g);
-    const mat = comp ? M.wireComp : M.wire, rails = [];
-    for (const z of [-D / 2, D / 2]) for (let s = 0; s < SEG; s++) { const m = new THREE.Mesh(new THREE.BoxGeometry(L / SEG + 0.002, 0.018, 0.018), mat); m.position.set(-L / 2 + (s + 0.5) * L / SEG, 0, z); g.add(m); rails.push(m); }
-    const bars = [];
-    for (let i = 0; i <= 22; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, D, 6), mat); m.rotation.x = Math.PI / 2; m.position.set(-L / 2 + i * L / 22, 0, 0); g.add(m); bars.push(m); }
+    // 14 dic · largueros y varillas como instancias: 2 llamadas de dibujo por parrilla en vez de 71
+    const mat = comp ? M.wireComp : M.wire, rails = [], bars = [];
+    for (const z of [-D / 2, D / 2]) for (let s = 0; s < SEG; s++) rails.push({ x: -L / 2 + (s + 0.5) * L / SEG, z });
+    for (let i = 0; i <= 22; i++) bars.push({ x: -L / 2 + i * L / 22 });
+    const railM = new THREE.InstancedMesh(new THREE.BoxGeometry(L / SEG + 0.002, 0.018, 0.018), mat, rails.length);
+    const barM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.004, 0.004, D, 6), mat, bars.length);
+    railM.frustumCulled = barM.frustumCulled = false;
+    const warm = new THREE.InstancedMesh(railM.geometry, M.amber, 1); warm.visible = false;   // deja compilado el ámbar con instancias
+    g.add(railM, barM, warm);
     for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.05), comp ? M.frameComp : M.frame); p.position.set(sx * (L / 2 + 0.03), -0.55, 0); g.add(p); }
     const boxes = [];
     for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.2, 0.36, 2, 0.015), M.box[i % M.box.length]); m.visible = false; g.add(m); boxes.push(m); }
     g.position.y = 1.1;
-    return { g, rails, bars, boxes, mat };
+    return { g, rails, bars, railM, barM, boxes, mat };
   };
   const a = shelf(-1.05, false), b = shelf(1.05, true);
   group.add(contactShadow(5, 2.4, 0.4));
   const sagAt = (x, sag) => -sag * (1 - (2 * x / L) ** 2);
+  const o3 = new THREE.Object3D();
   const apply = (s, sag) => {
-    s.rails.forEach((m) => { m.position.y = sagAt(m.position.x, sag); m.rotation.z = Math.atan(sag * 8 * m.position.x / (L * L)); });
-    s.bars.forEach((m) => { m.position.y = sagAt(m.position.x, sag); });
+    if (s.sag === sag) return; s.sag = sag;
+    s.rails.forEach((r, i) => { o3.position.set(r.x, sagAt(r.x, sag), r.z); o3.rotation.set(0, 0, Math.atan(sag * 8 * r.x / (L * L))); o3.updateMatrix(); s.railM.setMatrixAt(i, o3.matrix); });
+    s.bars.forEach((r, i) => { o3.position.set(r.x, sagAt(r.x, sag), 0); o3.rotation.set(Math.PI / 2, 0, 0); o3.updateMatrix(); s.barM.setMatrixAt(i, o3.matrix); });
+    s.railM.instanceMatrix.needsUpdate = true; s.barM.instanceMatrix.needsUpdate = true;
   };
   const drop = (s, n, sag, t0) => s.boxes.forEach((m, i) => {
     const col = i % 5, lev = Math.floor(i / 5), x = -L / 2 + 0.16 + col * 0.32;
@@ -157,7 +180,7 @@ function sceneParrilla(M, hudLive) {
       const sagA = lb * 0.00012, over = lb > 150, sagB = lb <= 150 ? lb * 0.0004 : 0.06 + (lb - 150) * 0.0016;
       apply(a, sagA); apply(b, sagB);
       drop(a, n, sagA); drop(b, n, sagB);
-      b.rails.concat(b.bars).forEach((m) => { m.material = over ? M.amber : b.mat; });
+      b.railM.material = b.barM.material = over ? M.amber : b.mat;
       hudLive(`${lb} lb`);
     },
   };
@@ -215,7 +238,8 @@ function sceneHold(M) {
   for (let r = 0; r < 5; r++) { const y = 0.2 + r * 0.34; const sh = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.012, 0.55), M.wire); sh.position.set(0, y, -0.34); inside.add(sh);
     for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.4), M.box[(r + i) % 6]); b.position.set(-W / 2 + 0.09 + i * 0.12, y + 0.106, -0.32); inside.add(b); } }
   // arco de 90° en el piso y el «clic» del Hold Open
-  const arc = new THREE.Mesh(new THREE.RingGeometry(W - 0.012, W, 48, 1, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  // 14 dic · el arco se arma una vez y se dibuja solo la parte que lleva (antes se rehacía su geometría en cada cuadro)
+  const arc = new THREE.Mesh(new THREE.RingGeometry(W - 0.012, W, 48, 1, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
   arc.rotation.x = -Math.PI / 2; arc.rotation.z = 0; arc.position.set(-W / 2, 0.01, 0.02); group.add(arc);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.065, 32), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0, side: THREE.DoubleSide }));
   ring.position.set(-W / 2, H + 0.02, 0.05); group.add(ring);
@@ -227,7 +251,7 @@ function sceneHold(M) {
     hud: '<span class="v3c v3c--cy">Hold Open · garantía 5 años</span><span class="v3c v3c--am">Convencional · 1 año</span>',
     update(t, time) {
       const k = ease(span(t, 0.08, 0.55)); pivot.rotation.y = -k * Math.PI / 2;
-      arc.geometry.dispose(); arc.geometry = new THREE.RingGeometry(W - 0.012, W, 48, 1, Math.PI / 2, Math.max(k, 0.001) * Math.PI / 2);
+      arc.geometry.setDrawRange(0, Math.round(k * 48) * 6);
       const c = span(t, 0.55, 0.75); ring.material.opacity = c > 0 && c < 1 ? 1 - c : 0; ring.scale.setScalar(1 + c * 3);
       // el empujón leve: al final regresa y sella
       const back = ease(span(t, 0.82, 1)); if (back > 0) pivot.rotation.y = -(1 - back) * Math.PI / 2;
@@ -435,7 +459,13 @@ export function mountVentajas3D(host, opts = {}) {
   const canvas = host.querySelector('canvas'), stage = host.querySelector('.v3__stage'), hud = host.querySelector('.v3__hud'), labelsEl = host.querySelector('.v3__labels');
   let tags = [];
   const chs = [...host.querySelectorAll('.v3__ch')], dots = [...host.querySelectorAll('.v3__dots li')];
-
+  if (document.querySelector('.door')) host.classList.add('v3--door');
+  // 14 dic · los textos se arman ya; el 3D (contexto WebGL, luz de ambiente, escenas) se prepara cuando la sección se
+  // acerca y en un momento libre. Antes todo se armaba de golpe junto con el tubo LED y el teléfono se congelaba al llegar.
+  const ric = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 60);
+  const boot = new IntersectionObserver(([e]) => { if (e.isIntersecting) { boot.disconnect(); ric(init); } }, { rootMargin: '1100px 0px' });
+  boot.observe(host);
+  function init() {
   // sin WebGL: se quedan los textos con sus cifras
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
@@ -491,12 +521,25 @@ export function mountVentajas3D(host, opts = {}) {
     if (cur && scenes[cur]) aim(scenes[cur]);
   };
   // capítulo activo y avance dentro de él, según dónde va el scroll
+  // 14 dic · posiciones guardadas: se miden al cambiar el tamaño, no en cada cuadro de scroll (cada medición obligaba
+  // a recalcular el diseño de toda la página mientras el 3D dibujaba)
+  const inEl = host.querySelector('.v3__in'); let geo = null;
+  const regeo = () => {
+    const y = window.scrollY, ri = inEl.getBoundingClientRect();
+    geo = { ch: chs.map((c) => { const r = c.getBoundingClientRect(); return [r.top + y, r.height]; }), inTop: ri.top + y, inBot: ri.bottom + y,
+      stTop: parseFloat(getComputedStyle(stage).top) || 0, stH: stage.offsetHeight };
+  };
+  let regeoT = 0;
+  const reGeo = () => { if (!regeoT) regeoT = requestAnimationFrame(() => { regeoT = 0; regeo(); if (inView) measure(); }); };
   const measure = () => {
+    if (!geo) regeo();
+    const y = SY();
     // línea de lectura: a media pantalla en computadora; en celular, donde se fija el texto (bajo el escenario)
-    const narrow = innerWidth <= 900, mid = narrow ? stage.getBoundingClientRect().bottom + 24 : innerHeight * 0.55; let best = chs[0], t = 0;
-    for (const c of chs) { const r = c.getBoundingClientRect(); if (r.top <= mid) { best = c; t = clamp((mid - r.top) / Math.max(r.height, 1)); } }
-    if (best.getBoundingClientRect().top > mid) t = 0;
-    show(best.dataset.s); curT = reduced() ? 1 : narrow ? clamp(t / 0.62) : t; dirty = true;   // en celular la escena termina antes y se sostiene
+    const narrow = innerWidth <= 900, mid = narrow ? Math.min(Math.max(geo.stTop, geo.inTop - y) + geo.stH, geo.inBot - y) + 24 : innerHeight * 0.55;
+    let best = 0, t = 0;
+    geo.ch.forEach(([top, h], i) => { if (top - y <= mid) { best = i; t = clamp((mid - (top - y)) / Math.max(h, 1)); } });
+    if (geo.ch[best][0] - y > mid) t = 0;
+    show(chs[best].dataset.s); curT = reduced() ? 1 : narrow ? clamp(t / 0.62) : t; dirty = true;   // en celular la escena termina antes y se sostiene
   };
   const clock = new THREE.Clock();
   // 14 dic · ritmo de dibujo: mientras la escena se acomoda (al desplazar, al cambiar de capítulo) se dibuja a 60 cuadros
@@ -530,12 +573,32 @@ export function mountVentajas3D(host, opts = {}) {
     }
   };
   const start = () => { if (!raf && inView) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { size(); measure(); start(); } }, { rootMargin: '100px 0px' }).observe(host);
+  function setView(v) { inView = v; if (v) { size(); measure(); start(); } }
+  // 14 dic · el observador se guarda en el elemento: sin referencia, el teléfono podía desecharlo y el 3D no arrancaba
+  const io = new IntersectionObserver(([e]) => setView(e.isIntersecting), { rootMargin: '100px 0px' });
+  io.observe(host); host.__v3 = { io, boot };
   let measuring = 0;
-  addEventListener('scroll', () => { if (inView && !measuring) measuring = requestAnimationFrame(() => { measuring = 0; measure(); }); }, { passive: true });
-  addEventListener('resize', () => { if (inView) size(); });
+  // además del observador, la visibilidad se confirma con las medidas guardadas: si el scroll salta de golpe (un enlace,
+  // un deslizón largo) el aviso del observador puede llegar tarde y el 3D se quedaba en blanco
+  const near = () => { if (!geo) return null; const y = SY(); return geo.inTop - y < innerHeight + 100 && geo.inBot - y > -100; };
+  addEventListener('scroll', () => {
+    if (measuring) return;
+    measuring = requestAnimationFrame(() => { measuring = 0; const n = near(); if (n !== null && n !== inView) setView(n); else if (inView) measure(); });
+  }, { passive: true });
+  addEventListener('resize', () => { reGeo(); if (inView) size(); });
   new ResizeObserver(() => size()).observe(stage);
-  size(); show(ids[0]);
+  new ResizeObserver(reGeo).observe(document.documentElement);
+  size(); show(ids[0]); regeo();
+  // las demás escenas se arman y se compilan sus sombreadores en ratos libres, una por vez: al llegar a cada capítulo ya
+  // no hay pausa (antes se armaba la escena y se compilaba en el momento de cambiar, en pleno scroll)
+  const pre = ids.slice();
+  const prep = () => {
+    const id = pre.shift(); if (!id) return; const s = get(id);
+    try { renderer.compile(s.group, camera, scene); if (id === ids[0] && !inView) renderer.render(scene, camera); } catch { /* se compila al dibujar */ }
+    ric(prep);
+  };
+  ric(prep);
+  }
 }
 
 // ---------- Key LED que se enciende e ilumina las ventajas ----------

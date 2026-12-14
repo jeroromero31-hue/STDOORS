@@ -25,7 +25,7 @@
 .ledr__list li::before { content: ""; position: absolute; left: -2px; top: 20%; bottom: 20%; width: 2px; background: linear-gradient(transparent, #e6f7ff, transparent); opacity: 0; transition: opacity .9s; box-shadow: 0 0 18px #7fd8ff; }
 .ledr__i { font-size: var(--t-xs); font-weight: var(--w-bold); letter-spacing: .14em; color: var(--c-cyan); }
 .ledr__list b { font-size: clamp(3.5rem, 2rem + 7vw, 9rem); line-height: .9; font-weight: var(--w-heavy); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: #2a5a76;
-  transition: color .9s, text-shadow .9s; }
+  transition: color .9s; }   /* el brillo (text-shadow) llega sin transición: animarlo recalculaba el diseño */
 .ledr__list strong { font-size: var(--t-2xl); color: var(--c-on-navy); line-height: var(--lh-snug); }
 .ledr__list p { margin: 0; max-width: 46ch; color: var(--c-on-navy-soft); font-size: var(--t-md); }
 .ledr__list li.is-lit { opacity: 1; border-color: rgba(127,216,255,.35); }
@@ -104,7 +104,7 @@
   .v3__foot { padding-top: var(--s-4); }
 }
 /* con la barra de cotizar de Reach In abajo, un poco más de espacio para el texto */
-@media (max-width: 900px) { body:has(.door) .v3 { --v3-txt: 250px; } }
+@media (max-width: 900px) { .v3--door { --v3-txt: 250px; } }   /* clase puesta desde JS: body:has() revisaba toda la página */
 
 /* ---- certificados y clientes (Reach In y el Inicio) ---- */
 .certs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }

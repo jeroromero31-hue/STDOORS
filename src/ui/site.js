@@ -1,4 +1,5 @@
 // Capa común de todas las páginas: estilos, fuente, navegación, pie, solicitud, avisos y hojas.
+import { SY } from '../core/scrollPos.js';   // primero: su escucha de scroll corre antes que las demás
 import '@fontsource/outfit/400.css';
 import '@fontsource/outfit/500.css';
 import '@fontsource/outfit/700.css';
@@ -177,7 +178,8 @@ function waFab(page) {
   document.body.append(a);
   const phone = matchMedia('(max-width: 760px)');
   let raf = 0;
-  const show = () => { raf = 0; a.classList.toggle('is-on', !phone.matches || scrollY > innerHeight * 0.5); };
+  let on = null;
+  const show = () => { raf = 0; const v = !phone.matches || SY() > innerHeight * 0.5; if (v !== on) { on = v; a.classList.toggle('is-on', v); } };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(show); }, { passive: true });
   phone.addEventListener('change', show);
   requestAnimationFrame(show);
@@ -270,7 +272,9 @@ export function mountSite(page) {
   // computadora: panel de las tres puertas industriales bajo «Industriales»
   const indLi = [...header.querySelectorAll('.nav__links li')].find((li) => li.querySelector(`a[href="${url('industriales/')}"]`));
   if (indLi) { indLi.classList.add('nav__drop'); indLi.insertAdjacentHTML('beforeend', `<div class="nav__panel">${doorCards(here, { cls: 'dcards dcards--panel', only: ['abatible', 'corrediza', 'vaiven'] })}</div>`); }
-  addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
+  let scd = null;
+  const scrolled = () => { const v = SY() > 8; if (v !== scd) { scd = v; header.classList.toggle('is-scrolled', v); } };
+  addEventListener('scroll', scrolled, { passive: true }); scrolled();
 
   const footer = document.createElement('footer');
   footer.className = 'footer';
