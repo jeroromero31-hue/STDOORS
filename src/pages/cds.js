@@ -17,7 +17,7 @@ mountMarcas();
     if (!es[0].isIntersecting) return; io.disconnect();
     import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
       mountLedReveal(sec.querySelector('[data-led]'));
-      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['cap', 'load', 'seal', 'hold', 'torque', 'level', 'mullion', 'led', 'gar'], title: 'Cada ventaja, en 3D', lead: 'Desliza: capacidad, carga, sello, Hold Open, Kwik Torque, Kwik Level, columnas T, Key LED y garantías, con las cifras de CDS.' });
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'gar', 'cert', 'cap', 'load', 'seal', 'hold', 'torque', 'level', 'mullion', 'led'], title: 'Cada ventaja, en 3D', lead: 'Desliza: ciclos de apertura, garantía, certificados, capacidad, carga, sello, Hold Open, Kwik Torque, Kwik Level, columnas T y Key LED, con las cifras de CDS.' });
     });
   }, { rootMargin: '600px 0px' }).observe(sec);
 }

@@ -9,6 +9,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import '../styles/ventajas.css';
 import { SY } from '../core/scrollPos.js';
+import { certsHTML } from './cdsMarcas.js';
 
 const C = { cyan: 0x16b9cb, ice: 0x7fd8ff, amber: 0xf9a21b, navy: 0x052f49, grey: 0x8aa3b3, black: 0x15181b, white: 0xf2f6f8 };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -21,6 +22,13 @@ const fmt = (n) => Math.round(n).toLocaleString('es-MX');
 // ---------- textos de los capítulos ----------
 // En computadora van los textos completos de antes; en celular, la versión corta (m).
 export const CHAPTERS = {
+  // 16 dic · ST: primero el millón de ciclos, después la garantía de 5 años y después los certificados
+  ciclos: { k: 'Durabilidad', h: '1,000,000 de ciclos de apertura', p: 'Abre y cierra todo el día en la tienda: CDS la especifica para 1,000,000 de ciclos de apertura.', stat: ['0', 'ciclos de apertura'], live: true,
+    m: { h: '1,000,000 de ciclos', p: 'Abre y cierra todo el día en la tienda.' } },
+  gar: { k: 'Garantía', h: '5 años en iluminación y bisagras', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años.', stat: ['5 años', 'iluminación y bisagras'],
+    m: { h: '5 años de garantía', p: 'Iluminación y bisagras. 10 años contra condensación.' } },
+  cert: { k: 'Certificados', h: 'Puertas certificadas', p: 'Las puertas CDS cuentan con las certificaciones UL, cUL, NSF, NRC-CNRC y DOE.', certs: 'puertas',
+    m: { p: 'UL, cUL, NSF, NRC-CNRC y DOE.' } },
   cap: { k: 'Capacidad', h: '8 puertas CDS guardan lo que 9 de la competencia', p: 'Más espacio de almacenaje por puerta: por cada 8 puertas CDS, el competidor requiere 9 para obtener la misma área.', stat: ['9 → 8', 'puertas para la misma área'],
     m: { h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.' } },
   load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true,
@@ -37,8 +45,6 @@ export const CHAPTERS = {
     m: { h: 'Columnas tipo T', p: 'Entre puerta y puerta: un marco resistente.' } },
   led: { k: 'Iluminación', h: 'Key LED, sin tubo de vidrio', p: 'Tubo interior esmerilado con protección de vinilo. Sin balastro, alimentación en un solo extremo, certificación UL/UR y NSF. Garantía de 5 años.', stat: ['0', 'tubos de vidrio que se rompan'],
     m: { h: 'Luz sin vidrio', p: 'Sin balastro. Un solo extremo. Vinilo.' } },
-  gar: { k: 'Garantías', h: '1,000,000 de ciclos de apertura', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años. Certificados UL, cUL, NSF, NRC-CNRC y DOE.', stat: ['0', 'ciclos de apertura'], live: true,
-    m: { h: '1,000,000 de ciclos', p: '5 años en iluminación y bisagras. 10 contra condensación.' } },
 };
 const dual = (d, m) => (m && m !== d ? `<span class="v3-d">${d}</span><span class="v3-m">${m}</span>` : d);
 
@@ -296,7 +302,31 @@ function sceneLed(M) {
   };
 }
 
-function sceneGarantias(M, hudLive) {
+// 16 dic · el millón de ciclos, solo: la puerta abre y cierra mientras corre el contador
+function sceneCiclos(M, hudLive) {
+  const group = new THREE.Group(), W = 0.66, H = 1.85;
+  const f = (geo, x, y, z) => { const m = new THREE.Mesh(geo, M.frame); m.position.set(x, y, z); group.add(m); };
+  f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), -W / 2 - 0.03, (H + 0.12) / 2, -0.03); f(new THREE.BoxGeometry(0.06, H + 0.12, 0.1), W / 2 + 0.03, (H + 0.12) / 2, -0.03);
+  f(new THREE.BoxGeometry(W + 0.12, 0.08, 0.1), 0, H + 0.08, -0.03);
+  const pivot = new THREE.Group(); pivot.position.set(-W / 2, 0, 0.02); group.add(pivot);
+  const leaf = doorUnit(M, W, H, { products: false }); leaf.position.x = W / 2; pivot.add(leaf);
+  for (let r = 0; r < 5; r++) { const y = 0.2 + r * 0.34; const sh = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.012, 0.55), M.wire); sh.position.set(0, y, -0.34); group.add(sh);
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.4), M.box[(r + i) % 6]); b.position.set(-W / 2 + 0.09 + i * 0.12, y + 0.106, -0.32); group.add(b); } }
+  group.add(contactShadow(2.6, 2.6, 0.45));
+  return {
+    fit: [-0.12, 0.98, 0.1, 1.2],
+    group, cam: [1.5, 1.6, 3.3], look: [-0.05, 0.95, 0],
+    labels: [{ t: '1,000,000 de ciclos', p: [0, H + 0.32, 0.05], c: 'cy', at: 0.3 }],
+    hud: '<span class="v3c v3c--cy">1,000,000 de ciclos de apertura</span>',
+    update(t, time) {
+      pivot.rotation.y = reduced() ? -0.6 : -(0.5 - 0.5 * Math.cos(time * 2.4)) * 1.25;
+      hudLive(fmt(ease(span(t, 0.05, 0.8)) * 1e6));
+    },
+  };
+}
+
+// 5 años en iluminación y bisagras (y 10 contra condensación): una columna por garantía
+function sceneGarantias(M) {
   const group = new THREE.Group();
   const rows = [5, 5, 5, 5, 10], bars = [];
   rows.forEach((y, i) => {
@@ -304,19 +334,32 @@ function sceneGarantias(M, hudLive) {
     const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, 1, 0.34, 3, 0.04), mat); m.position.set((i - 2) * 0.55, 0, 0); m.scale.y = 0.001; group.add(m); bars.push({ m, y });
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.42), M.frame); base.position.set((i - 2) * 0.55, 0.01, 0); group.add(base);
   });
-  // una puerta al fondo que abre y cierra mientras cuenta los ciclos
-  const pivot = new THREE.Group(); pivot.position.set(-0.33, 0, -1.3); group.add(pivot);
-  const leaf = doorUnit(M, 0.66, 1.85, { products: false }); leaf.position.x = 0.33; pivot.add(leaf);
   group.add(contactShadow(4, 3, 0.4));
   return {
-    fit: [0, 0.9, -0.45, 1.75],
-    group, cam: [0.2, 1.6, 3.8], look: [0, 0.8, -0.3],
+    fit: [0, 0.8, 0, 1.6],
+    group, cam: [0.2, 1.5, 3.6], look: [0, 0.75, 0],
     labels: [['Bisagras', 5], ['Torsión', 5], ['Resistencias', 5], ['Key LED', 5], ['Condensación', 10]].map(([t, y], i) => ({ t: `${t} · ${y} años`, p: [(i - 2) * 0.55, y * 0.16 + 0.12, 0.2], c: i === 4 ? 'ice' : '', at: 0.4 + i * 0.07, small: true })),
     hud: '<span class="v3c v3c--cy">5 años · bisagras, torsión, resistencias y Key LED</span><span class="v3c v3c--ice">10 años · condensación entre vidrios</span>',
-    update(t, time) {
+    update(t) {
       bars.forEach(({ m, y }, i) => { const k = ease(span(t, 0.08 + i * 0.07, 0.5 + i * 0.07)); const h = y * 0.16 * k; m.scale.y = Math.max(h, 0.001); m.position.y = h / 2; });
-      pivot.rotation.y = reduced() ? -0.6 : -(0.5 + 0.5 * Math.sin(time * 2.4)) * 1.2;
-      hudLive(fmt(ease(span(t, 0.1, 0.8)) * 1e6));
+    },
+  };
+}
+
+// certificados: el juego de tres puertas, de frente; los logotipos van en el texto
+function sceneCert(M) {
+  const group = new THREE.Group(), W = 0.66, doors = [];
+  for (let i = 0; i < 3; i++) { const d = doorUnit(M, W, 1.85, { products: false }); d.position.x = (i - 1) * W; group.add(d); doors.push(d); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(W * 3 + 0.08, 0.1, 0.1), M.frame); top.position.set(0, 1.9, -0.02); group.add(top);
+  group.add(contactShadow(3.4, 2.4, 0.45));
+  return {
+    fit: [0, 0.95, 0, 1.35],
+    group, cam: [0, 1.2, 3.6], look: [0, 0.95, 0],
+    labels: [],
+    hud: '',
+    update(t, time) {
+      doors.forEach((d, i) => { const k = ease(span(t, 0.05 + i * 0.08, 0.4 + i * 0.08)); d.scale.set(1, Math.max(k, 0.001), 1); });
+      group.rotation.y = reduced() ? -0.25 : -0.25 + Math.sin(time * 0.4) * 0.12;
     },
   };
 }
@@ -420,7 +463,7 @@ function sceneMullion(M) {
   };
 }
 
-const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold: sceneHold, torque: sceneTorque, level: sceneLevel, mullion: sceneMullion, led: sceneLed, gar: sceneGarantias };
+const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold: sceneHold, torque: sceneTorque, level: sceneLevel, mullion: sceneMullion, led: sceneLed, gar: sceneGarantias, ciclos: sceneCiclos, cert: sceneCert };
 
 // ---------- montaje ----------
 // host: elemento donde va la sección. opts: { ids, title, lead, eyebrow, link, top }
@@ -447,7 +490,7 @@ export function mountVentajas3D(host, opts = {}) {
           <p class="v3__k"><span>${String(i + 1).padStart(2, '0')}</span>${c.k}</p>
           <h3>${dual(c.h, c.m && c.m.h)}</h3>
           <p class="v3__p">${dual(c.p, c.m && c.m.p)}</p>
-          <p class="v3__stat"><b data-live="${id}">${c.stat[0]}</b><span>${c.stat[1]}</span></p>
+          ${c.certs ? `<div class="v3__certs">${certsHTML(c.certs)}</div>` : `<p class="v3__stat"><b data-live="${id}">${c.stat[0]}</b><span>${c.stat[1]}</span></p>`}
         </div></section>`; }).join('')}
         <footer class="v3__foot">
           ${opts.link ? `<a class="btn" href="${opts.link}">${opts.linkText || 'Ver todas las ventajas'}</a>` : ''}
@@ -605,13 +648,16 @@ export function mountVentajas3D(host, opts = {}) {
 // Como en la puerta real (fotos de ST): el tubo Key LED va parado, pegado al perfil del marco por dentro y sujeto con
 // grapas de aluminio al poste de las parrillas. Queda fijo a un lado mientras bajas; al llegar parpadea y prende, su luz
 // se derrama hacia la derecha y cada ventaja se enciende cuando pasa frente a él.
+// 16 dic · ST: primero el millón de ciclos, después la garantía de 5 años y después los certificados (con sus logotipos)
 export const LED_ITEMS = [
+  ['1,000,000', 'Ciclos de apertura', 'Abre y cierra todo el día en la tienda.', '', 'Abre y cierra todo el día.'],
+  ['5 años', 'Garantía en iluminación y bisagras', 'Bisagras, torsión, resistencias y Key LED. Condensación entre vidrios: 10 años.', 'Garantía', 'Iluminación y bisagras. 10 contra condensación.'],
+  ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
   ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
   ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.', '', 'La del competidor: de 100 a 150 lb.'],
   ['3×', 'Triple sello con imán', 'Más ancho: envuelve el marco y sella al cerrar.', 'Triple sello', 'Con imán, envuelve el marco.'],
   ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.', '', 'Abierta sin brazo. 5 años de garantía.'],
   ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.', '', 'Un solo extremo. Protección de vinilo.'],
-  ['1,000,000', 'Ciclos de apertura', 'Certificados UL, cUL, NSF, NRC-CNRC y DOE. Hasta 10 años de garantía.', '', 'Hasta 10 años de garantía.'],
 ];
 export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
@@ -626,9 +672,9 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
     </div>
     <div class="ledr__main">
       <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
-      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong><p>${dual(t, tm)}</p></li>`).join('')}</ol>
+      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong>${t.certs ? `<div class="ledr__certs">${certsHTML(t.certs)}</div>` : `<p>${dual(t, tm)}</p>`}</li>`).join('')}</ol>
     </div>`;
-  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list li')];
+  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list > li')];
   // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)
   const lit = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && host.classList.contains('is-on')) e.target.classList.add('is-lit'); }), { rootMargin: '-35% 0px -35% 0px' });
   items.forEach((li) => lit.observe(li));
