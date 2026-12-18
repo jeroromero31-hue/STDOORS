@@ -25,7 +25,7 @@ export const CHAPTERS = {
   // 16 dic · ST: primero el millón de ciclos, después la garantía de 5 años y después los certificados
   ciclos: { k: 'Durabilidad', h: '1,000,000 de ciclos de apertura', p: 'Abre y cierra todo el día en la tienda: CDS la especifica para 1,000,000 de ciclos de apertura.', stat: ['0', 'ciclos de apertura'], live: true,
     m: { h: '1,000,000 de ciclos', p: 'Abre y cierra todo el día en la tienda.' } },
-  gar: { k: 'Garantía', h: '5 años en iluminación y bisagras', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años.', stat: ['5 años', 'iluminación y bisagras'],
+  gar: { k: 'Garantía', h: '5 años en iluminación y bisagras', p: 'Iluminación Key LED y sistema de bisagras: 5 años de garantía. Condensación entre vidrios: 10 años.', stat: ['5 años', 'iluminación y bisagras'],
     m: { h: '5 años de garantía', p: 'Iluminación y bisagras. 10 años contra condensación.' } },
   cert: { k: 'Certificados', h: 'Puertas certificadas', p: 'cULus Listed para Estados Unidos y Canadá, NSF, UL Classified EPH (ANSI/NSF 2), NRC-CNRC y DOE Compliant.', certs: 'puertas',
     m: { p: 'cULus, NSF, UL EPH, NRC-CNRC y DOE.' } },
@@ -328,18 +328,19 @@ function sceneCiclos(M, hudLive) {
 // 5 años en iluminación y bisagras (y 10 contra condensación): una columna por garantía
 function sceneGarantias(M) {
   const group = new THREE.Group();
-  const rows = [5, 5, 5, 5, 10], bars = [];
+  // 18 dic · ST: iluminación y sistema de bisagras (5 años) y condensación (10)
+  const rows = [5, 5, 10], bars = [], X = (i) => (i - 1) * 0.7;
   rows.forEach((y, i) => {
-    const mat = i === 4 ? M.cyan.clone() : M.cyan; if (i === 4) { mat.color.setHex(C.ice); mat.emissive.setHex(C.ice); }
-    const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, 1, 0.34, 3, 0.04), mat); m.position.set((i - 2) * 0.55, 0, 0); m.scale.y = 0.001; group.add(m); bars.push({ m, y });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.42), M.frame); base.position.set((i - 2) * 0.55, 0.01, 0); group.add(base);
+    const mat = i === 2 ? M.cyan.clone() : M.cyan; if (i === 2) { mat.color.setHex(C.ice); mat.emissive.setHex(C.ice); }
+    const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, 1, 0.34, 3, 0.04), mat); m.position.set(X(i), 0, 0); m.scale.y = 0.001; group.add(m); bars.push({ m, y });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.42), M.frame); base.position.set(X(i), 0.01, 0); group.add(base);
   });
   group.add(contactShadow(4, 3, 0.4));
   return {
     fit: [0, 0.8, 0, 1.6],
     group, cam: [0.2, 1.5, 3.6], look: [0, 0.75, 0],
-    labels: [['Bisagras', 5], ['Torsión', 5], ['Resistencias', 5], ['Key LED', 5], ['Condensación', 10]].map(([t, y], i) => ({ t: `${t} · ${y} años`, p: [(i - 2) * 0.55, y * 0.16 + 0.12, 0.2], c: i === 4 ? 'ice' : '', at: 0.4 + i * 0.07, small: true })),
-    hud: '<span class="v3c v3c--cy">5 años · bisagras, torsión, resistencias y Key LED</span><span class="v3c v3c--ice">10 años · condensación entre vidrios</span>',
+    labels: [['Iluminación', 5], ['Bisagras', 5], ['Condensación', 10]].map(([t, y], i) => ({ t: `${t} · ${y} años`, p: [X(i), y * 0.16 + 0.12, 0.2], c: i === 2 ? 'ice' : '', at: 0.4 + i * 0.08, small: true })),
+    hud: '<span class="v3c v3c--cy">5 años · iluminación y sistema de bisagras</span><span class="v3c v3c--ice">10 años · condensación entre vidrios</span>',
     update(t) {
       bars.forEach(({ m, y }, i) => { const k = ease(span(t, 0.08 + i * 0.07, 0.5 + i * 0.07)); const h = y * 0.16 * k; m.scale.y = Math.max(h, 0.001); m.position.y = h / 2; });
     },
@@ -651,7 +652,7 @@ export function mountVentajas3D(host, opts = {}) {
 // 16 dic · ST: primero el millón de ciclos, después la garantía de 5 años y después los certificados (con sus logotipos)
 export const LED_ITEMS = [
   ['1,000,000', 'Ciclos de apertura', 'Abre y cierra todo el día en la tienda.', '', 'Abre y cierra todo el día.'],
-  ['5 años', 'Garantía en iluminación y bisagras', 'Bisagras, torsión, resistencias y Key LED. Condensación entre vidrios: 10 años.', 'Garantía', 'Iluminación y bisagras. 10 contra condensación.'],
+  ['5 años', 'Garantía en iluminación y bisagras', 'Iluminación Key LED y sistema de bisagras. Condensación entre vidrios: 10 años.', 'Garantía', 'Iluminación y bisagras. 10 contra condensación.'],
   ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
   ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
   ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.', '', 'La del competidor: de 100 a 150 lb.'],
