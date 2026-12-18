@@ -33,7 +33,7 @@ export const CHAPTERS = {
     m: { h: '8 puertas que guardan lo de 9', p: 'El competidor requiere 9 puertas para la misma área de almacenamiento útil.' } },
   load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrillas con capacidad de carga de 200 a 250 lbs. Los del competidor de 100 a 150 lbs.', stat: ['0 lb', 'carga en cada parrilla'], live: true,
     m: { p: 'Parrillas con capacidad de carga de 200 a 250 lbs. Los del competidor de 100 a 150 lbs.' } },
-  seal: { k: 'Empaque', h: 'Empaque triple sello con imán', p: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', stat: ['3×', 'sello con imán'],
+  seal: { k: 'Empaque', h: 'Empaque triple sello con imán', p: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', stat: ['x3', 'sello con imán'],
     m: { h: 'Empaque triple sello con imán', p: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.' } },
   hold: { k: 'Apertura a 90°', h: 'Hold Open exclusivo de CDS', p: 'Mantiene la puerta abierta a 90° sin brazo colgante y con un empujón leve regresa y sella. Garantía de 5 años; el sistema convencional, 1 año.', stat: ['5 años', 'contra 1 año del convencional'],
     m: { h: 'Abierta a 90°, sin brazo', p: 'Un empujón leve y regresa a sellar.' } },
@@ -656,7 +656,7 @@ export const LED_ITEMS = [
   ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
   ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 puertas para la misma área de almacenamiento útil.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9 puertas para la misma área de almacenamiento útil.'],
   ['250 lb', 'Por parrilla', 'Parrillas con capacidad de carga de 200 a 250 lbs. Los del competidor de 100 a 150 lbs.', '', ''],
-  ['3×', 'Empaque triple sello con imán', 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', '', ''],
+  ['x3', 'Empaque triple sello con imán', 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', '', ''],
   ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.', '', 'Abierta sin brazo. 5 años de garantía.'],
   ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.', '', 'Un solo extremo. Protección de vinilo.'],
 ];
