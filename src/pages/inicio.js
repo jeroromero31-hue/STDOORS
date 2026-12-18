@@ -156,9 +156,9 @@ import('../ui/cdsMarcas.js').then(({ mountMarcas }) => mountMarcas());
   const sec = document.querySelector('#ventajasCds');
   if (sec) new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
-      mountLedReveal(sec.querySelector('[data-led]'), { top: '69px' });
-      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'gar', 'cert', 'cap', 'load', 'hold'], top: '69px', title: 'Por qué CDS', lead: 'Seis ventajas en 3D. Todas, en la página de Reach In.', link: url('cds/#ventajas'), linkText: 'Ver todas las ventajas' });
+    import('../ui/ventajas3d.js').then(({ mountVentajas3D }) => {
+      // 18 dic · ventajas en uno, como en Reach In: cada capítulo con su texto y su escena 3D (sin la lámpara)
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'cap', 'cert'], top: '69px', title: 'Por qué CDS', link: url('cds/#ventajas'), linkText: 'Ver Reach In' });
     });
   }, { rootMargin: '600px 0px' }).observe(sec);
 }

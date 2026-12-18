@@ -169,3 +169,23 @@
 .vent--top .ledr__main { padding-top: var(--s-6); }
 .vent--top .ledr__head { min-height: calc(100svh - var(--ledr-top) - var(--s-6)); }
 @media (max-width: 640px) { .ledr__head h1 { font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1; } }
+
+/* 18 dic · ventajas en uno: el tubo Key LED a un lado y, junto, cada capítulo con su texto y su escena 3D; el tubo
+   enciende el capítulo al pasar (en lugar de una lista escrita aparte y después el 3D) */
+.ledr--v3 .ledr__main { padding-bottom: 0; }
+@media (min-width: 901px) { .ledr--v3 .v3__in { grid-template-columns: minmax(0, .85fr) minmax(300px, 1.15fr); } }
+.ledr--v3 .v3__ch { opacity: .22; }
+.ledr--v3 .v3__ch.is-lit { opacity: .55; }
+.ledr--v3 .v3__ch.is-lit.is-on { opacity: 1; }
+.ledr--v3 .v3__ch.is-lit h3 { text-shadow: 0 0 24px rgba(127,216,255,.45); }
+.ledr--v3 .v3__ch.is-lit .v3__stat b { filter: drop-shadow(0 0 18px rgba(127,216,255,.45)); }
+@media (max-width: 900px) {
+  .ledr--v3 { grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; }
+  .ledr--v3 .v3__stage { margin-inline: 0; border-radius: 14px; }
+  .ledr--v3 .v3__ch { opacity: .35; }
+  .ledr--v3 .v3__ch.is-lit { opacity: 1; }
+}
+
+/* 18 dic · sin la lámpara: el título de Reach In abre la sección y debajo siguen las ventajas en 3D */
+.vent__head { min-height: 0 !important; padding: var(--s-8) 0 var(--s-5); }
+@media (max-width: 900px) { .vent__head { padding: var(--s-6) 0 var(--s-4); } }

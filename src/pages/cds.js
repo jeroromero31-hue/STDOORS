@@ -15,9 +15,9 @@ mountMarcas();
   const sec = document.querySelector('#ventajas');
   if (sec) new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    import('../ui/ventajas3d.js').then(({ mountLedReveal, mountVentajas3D }) => {
-      mountLedReveal(sec.querySelector('[data-led]'));
-      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'gar', 'cert', 'cap', 'load', 'seal', 'hold', 'torque', 'level', 'mullion', 'led'], title: 'Cada ventaja, en 3D', lead: 'Desliza: ciclos de apertura, garantía, certificados, capacidad, carga, sello, Hold Open, Kwik Torque, Kwik Level, columnas T y Key LED, con las cifras de CDS.' });
+    import('../ui/ventajas3d.js').then(({ mountVentajas3D }) => {
+      // 18 dic · ST: las ventajas en uno (texto y 3D juntos, sin la lámpara): ciclos, 8 = 9 y certificados
+      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'cap', 'cert'], bare: true });
     });
   }, { rootMargin: '600px 0px' }).observe(sec);
 }

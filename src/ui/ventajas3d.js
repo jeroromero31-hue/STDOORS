@@ -471,7 +471,7 @@ const BUILD = { cap: sceneCapacidad, load: sceneParrilla, seal: sceneSello, hold
 export function mountVentajas3D(host, opts = {}) {
   const ids = opts.ids || Object.keys(CHAPTERS);
   host.classList.add('v3');
-  const head = (m) => `
+  const head = (m) => opts.bare ? '' : `
     <header class="v3__head v3__head--${m ? 'm' : 'd'}"${m ? ' aria-hidden="true"' : ''}>
       <p class="v3__eyebrow">${opts.eyebrow || 'Ventajas CDS'}</p>
       <h2${m ? '' : ` id="${host.id || 'v3'}Title"`}>${opts.title || 'Ventajas que se ven en la tienda'}</h2>
@@ -651,20 +651,18 @@ export function mountVentajas3D(host, opts = {}) {
 // se derrama hacia la derecha y cada ventaja se enciende cuando pasa frente a él.
 // 16 dic · ST: primero el millón de ciclos, después la garantía de 5 años y después los certificados (con sus logotipos)
 export const LED_ITEMS = [
+  // 18 dic · ST: en la lista de ventajas solo estas tres y en este orden (las demás siguen en las ventajas en 3D)
   ['1,000,000', 'Ciclos de apertura', 'Abre y cierra todo el día en la tienda.', '', 'Abre y cierra todo el día.'],
-  ['5 años', 'Garantía en iluminación y bisagras', 'Iluminación Key LED y sistema de bisagras. Condensación entre vidrios: 10 años.', 'Garantía', 'Iluminación y bisagras. 10 contra condensación.'],
-  ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
   ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 puertas para la misma área de almacenamiento útil.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9 puertas para la misma área de almacenamiento útil.'],
-  ['250 lb', 'Por parrilla', 'Parrillas con capacidad de carga de 200 a 250 lbs. Los del competidor de 100 a 150 lbs.', '', ''],
-  ['x3', 'Empaque triple sello con imán', 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', '', ''],
-  ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.', '', 'Abierta sin brazo. 5 años de garantía.'],
-  ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.', '', 'Un solo extremo. Protección de vinilo.'],
+  ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
 ];
 export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
   host.style.setProperty('--ledr-top', top);
   // 18 dic · si la página ya trae su encabezado (Reach In abre con el título aquí), se conserva tal cual
   const head0 = host.querySelector('[data-led-head]'); if (head0) head0.remove();
+  // 18 dic · ventajas en uno: si trae las ventajas en 3D adentro, el tubo enciende esos capítulos (texto + escena) y no hay lista aparte
+  const v3slot = host.querySelector('.v3'); if (v3slot) { v3slot.remove(); host.classList.add('ledr--v3'); }
   host.innerHTML = `
     <div class="ledr__rail">
       <div class="ledr__sticky">
@@ -675,10 +673,11 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
     </div>
     <div class="ledr__main">
       ${head0 ? '<div data-head-slot></div>' : `<div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>`}
-      <ol class="ledr__list">${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong>${t.certs ? `<div class="ledr__certs">${certsHTML(t.certs)}</div>` : `<p>${dual(t, tm)}</p>`}</li>`).join('')}</ol>
+      ${v3slot ? '<div data-v3-slot></div>' : ''}<ol class="ledr__list"${v3slot ? ' hidden' : ''}>${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong>${t.certs ? `<div class="ledr__certs">${certsHTML(t.certs)}</div>` : `<p>${dual(t, tm)}</p>`}</li>`).join('')}</ol>
     </div>`;
   if (head0) host.querySelector('[data-head-slot]').replaceWith(head0);
-  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list > li')];
+  if (v3slot) { host.querySelector('[data-v3-slot]').replaceWith(v3slot); host.querySelector('.ledr__list').remove(); }
+  const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll(v3slot ? '.v3__ch' : '.ledr__list > li')];
   // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)
   const lit = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && host.classList.contains('is-on')) e.target.classList.add('is-lit'); }), { rootMargin: '-35% 0px -35% 0px' });
   items.forEach((li) => lit.observe(li));
