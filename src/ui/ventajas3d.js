@@ -662,6 +662,8 @@ export const LED_ITEMS = [
 export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma lámpara Key LED que va en el marco de cada puerta CDS.', top = '121px' } = {}) {
   host.classList.add('ledr');
   host.style.setProperty('--ledr-top', top);
+  // 18 dic · si la página ya trae su encabezado (Reach In abre con el título aquí), se conserva tal cual
+  const head0 = host.querySelector('[data-led-head]'); if (head0) head0.remove();
   host.innerHTML = `
     <div class="ledr__rail">
       <div class="ledr__sticky">
@@ -671,9 +673,10 @@ export function mountLedReveal(host, { title = 'Prende la luz', lead = 'La misma
       </div>
     </div>
     <div class="ledr__main">
-      <div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>
+      ${head0 ? '<div data-head-slot></div>' : `<div class="ledr__head"><p class="v3__eyebrow">Ventajas CDS</p><h2>${title}</h2><p class="t-lead">${lead}</p></div>`}
       <ol class="ledr__list">${LED_ITEMS.map(([b, k, t, km, tm], i) => `<li><span class="ledr__i">${String(i + 1).padStart(2, '0')}</span><b${b.length > 6 ? ' class="is-long"' : ''}>${b}</b><strong>${dual(k, km)}</strong>${t.certs ? `<div class="ledr__certs">${certsHTML(t.certs)}</div>` : `<p>${dual(t, tm)}</p>`}</li>`).join('')}</ol>
     </div>`;
+  if (head0) host.querySelector('[data-head-slot]').replaceWith(head0);
   const canvas = host.querySelector('canvas'), sw = host.querySelector('.ledr__sw'), items = [...host.querySelectorAll('.ledr__list > li')];
   // cada ventaja se enciende al pasar frente al tubo (y se queda encendida)
   const lit = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && host.classList.contains('is-on')) e.target.classList.add('is-lit'); }), { rootMargin: '-35% 0px -35% 0px' });

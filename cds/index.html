@@ -13,25 +13,16 @@
     <a href="#ventajas">Ventajas</a><a href="#como">Cómo funciona</a><a href="#modelos">Modelos</a><a href="#instalaciones">Instalaciones</a><a href="#ficha">Ficha</a><a href="#cotizar">Cotizar</a>
   </div></nav>
 
-  <!-- 18 dic · ST: primero la intro con las ventajas resumidas, después las ventajas y después la puerta que se recorre -->
-  <section class="cds-intro" id="intro">
-    <div class="wrap">
-      <h1>Puertas de cristal para exhibición CDS</h1>
-      <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
-      <ul class="vres" aria-label="Ventajas resumidas">
-        <li><b>1,000,000</b><span>ciclos de apertura</span></li>
-        <li><b>5 años</b><span>de garantía en iluminación y bisagras</span></li>
-        <li><b>8 = 9</b><span>8 puertas CDS guardan lo de 9 del competidor</span></li>
-        <li><b>250 lb</b><span>por parrilla</span></li>
-        <li><b>90°</b><span>Hold Open, sin brazo colgante</span></li>
-        <li><b>Key LED</b><span>sin tubo de vidrio ni balastro</span></li>
-      </ul>
-      <div data-clientes="Las usan"></div>
+  <!-- 18 dic · ST: la página abre con el tubo Key LED encendiendo las ventajas; el título va arriba de esa lista, sin
+       resumen aparte (se repetía). Después las ventajas en 3D y después la puerta que se recorre. -->
+  <section class="surface-navy vent vent--top" id="ventajas" aria-label="Ventajas CDS">
+    <div class="wrap" data-led>
+      <div class="ledr__head" data-led-head>
+        <h1>Puertas de cristal para exhibición CDS</h1>
+        <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
+        <p class="t-lead">Desliza: la lámpara Key LED de cada puerta enciende sus ventajas.</p>
+      </div>
     </div>
-  </section>
-
-  <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
-    <div class="wrap" data-led></div>
     <div class="wrap" data-v3></div>
   </section>
 
@@ -50,6 +41,7 @@
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
           <div class="door__finish"><div class="swatches" id="swatches" role="group" aria-label="Modelo"></div><span class="t-soft t-small" id="finishName"></span></div>
         </div>
+        <div data-clientes="Las usan"></div>
         <p class="sr-only" id="live" role="status" aria-live="polite"></p>
       </section>
       <section class="door__step" data-view="retencion" data-open="0,90,0">

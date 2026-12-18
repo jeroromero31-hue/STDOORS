@@ -48,7 +48,7 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
   $$('.door__hero, .door__step').forEach((sec) => { const c = document.createElement('div'); c.className = 'door__card'; c.append(...sec.childNodes); sec.append(c); });
   const reduceMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const titles = $$('.door__step h2').map((h) => { splitLines(h); if (!reduceMo) h.classList.add('is-pre'); return h; });
-  const h1 = $('.cds-intro h1') || $('.door__hero h1'); if (h1 && !reduceMo) { splitLines(h1); requestAnimationFrame(() => playLines(h1)); }
+  const h1 = $('.ledr__head h1') || $('.door__hero h1'); if (h1 && !reduceMo) { splitLines(h1); requestAnimationFrame(() => playLines(h1)); }
 
   // ---------- 3D ----------
   const still = (why) => `<img src="${url(poster)}" alt="${nombre}"><p class="t-small t-soft">${why} Aquí tienes una imagen de la puerta.</p>`;
