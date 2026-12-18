@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jeroromero31-hue.github.io/STDOORS/sitemap.xml
