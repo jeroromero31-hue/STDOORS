@@ -14,7 +14,7 @@ import { createCameraRig } from '../core/cameraRig.js';
 import { hingeMotion } from '../core/hinge.js';
 import { createHotspots } from '../core/hotspots.js';
 import catalog from '../data/components.json';
-import { splitLines, playLines } from './cine.js';
+import { splitLines, playLines, revealOnView } from './cine.js';
 import { createThermal, THERMAL_STOPS } from '../core/thermal.js';
 import { createXray } from '../core/xray.js';
 
@@ -49,6 +49,17 @@ export function mountDoorPage({ familia, nombre, createViewer, poster, section =
   const reduceMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const titles = $$('.door__step h2').map((h) => { splitLines(h); if (!reduceMo) h.classList.add('is-pre'); return h; });
   const h1 = $('.ledr__head h1') || $('.door__hero h1'); if (h1 && !reduceMo) { splitLines(h1); requestAnimationFrame(() => playLines(h1)); }
+  // 18 dic · ST: entrada más imponente. El título se congela y se solidifica; después, uno por uno, el resto de la
+  // tarjeta y la franja de ventajas. Los títulos de las demás secciones hacen lo mismo al aparecer.
+  if (!reduceMo) {
+    const card = $('.door__hero .door__card'), band = $('.vband');
+    const kids = card ? [...card.children].filter((k) => k !== h1) : [];
+    kids.forEach((k, i) => k.style.setProperty('--i', i));
+    if (card) { card.style.setProperty('--d', '650ms'); card.classList.add('frost-in'); }
+    if (band) { [...band.children].forEach((k, i) => k.style.setProperty('--i', i)); band.style.setProperty('--d', '900ms'); band.classList.add('frost-in'); }
+    requestAnimationFrame(() => requestAnimationFrame(() => { card?.classList.add('is-in'); band?.classList.add('is-in'); }));
+    $$('main > section h2, .vent .v3__head h2').forEach((h) => { if (!h.closest('.door')) revealOnView(h); });
+  }
 
   // ---------- 3D ----------
   const still = (why) => `<img src="${url(poster)}" alt="${nombre}"><p class="t-small t-soft">${why} Aquí tienes una imagen de la puerta.</p>`;

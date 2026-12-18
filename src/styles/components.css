@@ -484,14 +484,24 @@ body:has(> main:first-child) { padding-top: var(--nav-h); }
 /* .is-pre esconde las líneas (sin transición) y .is-in las sube. El título de la entrada se esconde justo cuando
    abre la intro, que lo tapa: así se pinta desde el principio y la página cuenta como cargada en cuanto llega. */
 .ln__in { display: block; }
-.is-pre .ln__in { transform: translate3d(0, 108%, 0); }
-.is-pre.is-in .ln__in { transform: none; transition: transform 1000ms cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 90ms); }
+/* 18 dic · ST: los títulos entran «congelados» (blancos, con brillo de hielo y desenfocados) y se solidifican a su color */
+.is-pre .ln__in { transform: translate3d(0, 108%, 0); color: #eefaff; filter: blur(6px);
+  text-shadow: 0 0 .12em rgba(22,185,203,.95), 0 0 .45em rgba(127,216,255,.9), 0 0 1.2em rgba(22,185,203,.55); }
+.is-pre.is-in .ln__in { transform: none; color: inherit; filter: blur(0); text-shadow: 0 0 0 rgba(127,216,255,0), 0 0 0 rgba(127,216,255,0), 0 0 0 rgba(22,185,203,0);
+  transition: transform 1100ms cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 110ms),
+    filter 900ms cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 110ms + 120ms),
+    color 1500ms cubic-bezier(.4, 0, .2, 1) calc(var(--i, 0) * 110ms + 450ms),
+    text-shadow 1900ms cubic-bezier(.4, 0, .2, 1) calc(var(--i, 0) * 110ms + 350ms); }
+/* lo demás de la tarjeta llega después, uno por uno, desde el hielo */
+.frost-in > *:not(h1) { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(8px); }
+.frost-in.is-in > *:not(h1) { opacity: 1; transform: none; filter: blur(0); transition: opacity 700ms var(--ease-out), transform 900ms cubic-bezier(.2, .8, .2, 1), filter 900ms var(--ease-out);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 90ms); }
 
 /* ---------- cursor: lo dibuja el sistema con una imagen (src/ui/cine.js, regla #st-cursor) ---------- */
 
 .cascade > * { opacity: 0; transform: translateY(22px); }
 .cascade.is-in > * { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out), transform 800ms cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * 55ms); }
-@media (prefers-reduced-motion: reduce) { .cascade > * { opacity: 1; transform: none; } .is-pre .ln__in { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cascade > *, .frost-in > * { opacity: 1; transform: none; filter: none; } .is-pre .ln__in { transform: none; color: inherit; filter: none; text-shadow: none; } }
 
 /* Fase 10G · en celular el menú fijo no difumina lo de atrás (el desenfoque se recalcula en cada cuadro del scroll) */
 @media (max-width: 900px), (hover: none) {
