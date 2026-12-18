@@ -270,3 +270,38 @@ export function mountCdsExtras({ viewer, live, door }) {
     sync();
   }
 }
+
+// 18 dic · franja de ventajas de Reach In: el millón cuenta hacia arriba al aparecer y, en computadora, la cámara de la
+// puerta encuadra arriba de la franja mientras esta tapa el pie de la pantalla (y vuelve a todo el alto al bajar)
+export function mountVband({ stage }) {
+  const band = document.querySelector('.vband'); if (!band) return;
+  const n = band.querySelector('[data-count]'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (n && !reduce) {
+    const to = +n.dataset.count, fmt = (v) => Math.round(v).toLocaleString('en-US');
+    n.textContent = '0';
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const t0 = performance.now(), D = 1600;
+      const step = (t) => { const k = Math.min(1, (t - t0) / D); n.textContent = fmt(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, { threshold: 0.4 });
+    io.observe(n);
+  }
+  if (!stage || !stage.setInsetB) return;
+  const wide = matchMedia('(min-width: 901px)'), viewer = document.querySelector('.door__viewer');
+  let geo = null, raf = 0;
+  const measure = () => { const r = band.getBoundingClientRect(), v = viewer.getBoundingClientRect(); geo = { top: r.top + scrollY, h: r.height, vTop: v.top + scrollY, vH: v.height, sticky: parseFloat(getComputedStyle(viewer).top) || 0 }; };
+  const upd = () => {
+    raf = 0;
+    if (!wide.matches) { stage.setInsetB(0); return; }
+    if (!geo) measure();
+    const y = scrollY, vTop = Math.max(geo.vTop - y, geo.sticky), vBot = vTop + geo.vH;
+    const bTop = geo.top - y, bBot = bTop + geo.h, over = Math.max(0, Math.min(bBot, vBot) - Math.max(bTop, vTop));
+    stage.setInsetB(Math.min(0.4, over / geo.vH));
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', () => { geo = null; req(); });
+  new ResizeObserver(() => { geo = null; req(); }).observe(document.documentElement);
+  upd();
+}

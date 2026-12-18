@@ -138,16 +138,18 @@ export function createStage(container, { quality = guessQuality(), fov = 32, fal
   stage.inset = 0;
   const _sz = new THREE.Vector2();
   function resize() {
-    const w = container.clientWidth, h = container.clientHeight || 1, l = stage.inset || 0;
+    const w = container.clientWidth, h = container.clientHeight || 1, l = stage.inset || 0, b = stage.insetB || 0;
     // 14 dic · solo se toca el lienzo si cambió su tamaño o su densidad (cada setSize vuelve a crear el búfer de dibujo)
     // (setPixelRatio ya ajusta el lienzo: aquí solo se ajusta si su tamaño no corresponde)
     const pr = renderer.getPixelRatio(); renderer.getSize(_sz);
     if (_sz.x !== w || _sz.y !== h || canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (stage.invalidate) stage.invalidate(2); }
-    if (l > 0) { const vw = w * (1 - l); camera.aspect = vw / h; camera.setViewOffset(vw, h, -w * l, 0, w, h); }
+    // 18 dic · insetB: fracción del alto que tapa una franja abajo (las ventajas de Reach In): la escena se encuadra arriba
+    if (l > 0 || b > 0) { const vw = w * (1 - l), vh = h * (1 - b); camera.aspect = vw / vh; camera.setViewOffset(vw, vh, -w * l, 0, w, h); }
     else { camera.aspect = w / h; camera.clearViewOffset(); }
     camera.updateProjectionMatrix();
   }
   stage.setInset = (l) => { if (Math.abs((stage.inset || 0) - l) < 0.002) return; stage.inset = l; resize(); if (stage.invalidate) stage.invalidate(4); };
+  stage.setInsetB = (b) => { if (Math.abs((stage.insetB || 0) - b) < 0.002) return; stage.insetB = b; resize(); if (stage.invalidate) stage.invalidate(4); };
   new ResizeObserver(resize).observe(container);
 
   // Bucle por tiempo; se pausa fuera de pantalla. Fase 8: solo se dibuja cuando algo cambió (cámara, posiciones,

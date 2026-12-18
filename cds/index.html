@@ -24,18 +24,11 @@
       <section class="door__hero" data-view="general" data-open="0" data-led="1">
         <h1>Puertas de cristal para exhibición CDS</h1>
         <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
-        <!-- 18 dic · ST: la puerta va primero; arriba, las tres ventajas en breve y su detalle en 3D después de la puerta -->
-        <ul class="vbrief" aria-label="Ventajas">
-          <li><a href="#ventajas"><b>1,000,000</b><span>ciclos de apertura</span></a></li>
-          <li><a href="#ventajas"><b>8 = 9</b><span>8 puertas CDS guardan lo de 9</span></a></li>
-          <li><a href="#ventajas"><b>Certificados</b><span>cULus, NSF, UL EPH, NRC-CNRC y DOE</span></a></li>
-        </ul>
         <div class="door__ctl">
           <button class="btn" id="openBtn">Abrir</button>
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
           <div class="door__finish"><div class="swatches" id="swatches" role="group" aria-label="Modelo"></div><span class="t-soft t-small" id="finishName"></span></div>
         </div>
-        <div data-clientes="Las usan"></div>
         <p class="sr-only" id="live" role="status" aria-live="polite"></p>
       </section>
       <section class="door__step" data-view="retencion" data-open="0,90,0">
@@ -98,10 +91,17 @@
         </ul>
       </section>
     </div>
+    <!-- 18 dic · ST: las tres ventajas a lo ancho y en grande, al pie de la primera pantalla (en celular, bajo el visor) -->
+    <nav class="vband" aria-label="Ventajas">
+      <a class="vband__i" href="#ventajas"><b class="vband__n" data-count="1000000">1,000,000</b><span>ciclos de apertura</span></a>
+      <a class="vband__i" href="#ventajas"><b class="vband__n">8 = 9</b><span class="vband__doors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><em>=</em><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>8 puertas CDS guardan lo de 9 del competidor</span></a>
+      <a class="vband__i vband__i--c" href="#ventajas"><b class="vband__n vband__n--s">Certificados</b><div data-certs></div></a>
+    </nav>
   </div>
 
   <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
     <div class="wrap" data-v3></div>
+    <div class="wrap vent__clients"><div data-clientes="Las usan"></div></div>
   </section>
 
   <section class="surface-ice section" id="modelos">
