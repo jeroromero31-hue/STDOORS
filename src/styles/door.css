@@ -189,3 +189,14 @@
 .ledcall.is-on .ledcall__i:nth-child(2) { transition-delay: .25s; }
 .ledcall.is-on .ledcall__i:nth-child(3) { transition-delay: .5s; }
 @media (max-width: 900px) { .ledcall__i { font-size: 12px; } .ledcall__i b { white-space: normal; max-width: calc(50vw - 44px); line-height: 1.25; } }
+
+/* 18 dic · intro de Reach In: título, ventajas resumidas y quién las usa; la puerta 3D va después de las ventajas */
+.cds-intro { padding-block: calc(var(--top, 0px) * 0 + var(--s-8)) var(--s-7); }
+.cds-intro .wrap { display: grid; gap: var(--s-5); }
+.cds-intro h1 { font-size: clamp(2.75rem, 1.2rem + 3.6vw, 5.2rem); line-height: .94; letter-spacing: -0.04em; max-width: 14ch; margin: 0; }
+.vres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4) var(--s-5); max-width: 980px; }
+.vres li { display: grid; gap: 2px; padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
+.vres b { font-size: var(--t-2xl); line-height: 1.05; font-weight: var(--w-heavy); letter-spacing: var(--track-tight); color: var(--c-navy); font-variant-numeric: tabular-nums; }
+.vres span { font-size: var(--t-sm); color: var(--c-ink-soft); }
+@media (max-width: 760px) { .cds-intro { padding-block: var(--s-6) var(--s-6); } .vres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-4); } .vres b { font-size: var(--t-xl); } }
+.spec__certs { margin-top: var(--s-3); }

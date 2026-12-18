@@ -10,8 +10,30 @@
 <main id="main">
   <nav class="subnav" aria-label="Secciones de Reach In"><div class="wrap subnav__in">
     <span class="subnav__name">Reach In</span>
-    <a href="#como">Cómo funciona</a><a href="#ventajas">Ventajas</a><a href="#modelos">Modelos</a><a href="#instalaciones">Instalaciones</a><a href="#ficha">Ficha</a><a href="#cotizar">Cotizar</a>
+    <a href="#ventajas">Ventajas</a><a href="#como">Cómo funciona</a><a href="#modelos">Modelos</a><a href="#instalaciones">Instalaciones</a><a href="#ficha">Ficha</a><a href="#cotizar">Cotizar</a>
   </div></nav>
+
+  <!-- 18 dic · ST: primero la intro con las ventajas resumidas, después las ventajas y después la puerta que se recorre -->
+  <section class="cds-intro" id="intro">
+    <div class="wrap">
+      <h1>Puertas de cristal para exhibición CDS</h1>
+      <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
+      <ul class="vres" aria-label="Ventajas resumidas">
+        <li><b>1,000,000</b><span>ciclos de apertura</span></li>
+        <li><b>5 años</b><span>de garantía en iluminación y bisagras</span></li>
+        <li><b>8 = 9</b><span>8 puertas CDS guardan lo de 9 del competidor</span></li>
+        <li><b>250 lb</b><span>por parrilla</span></li>
+        <li><b>90°</b><span>Hold Open, sin brazo colgante</span></li>
+        <li><b>Key LED</b><span>sin tubo de vidrio ni balastro</span></li>
+      </ul>
+      <div data-clientes="Las usan"></div>
+    </div>
+  </section>
+
+  <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
+    <div class="wrap" data-led></div>
+    <div class="wrap" data-v3></div>
+  </section>
 
   <div class="door" id="como">
     <div class="door__viewer">
@@ -22,15 +44,12 @@
     </div>
     <div class="door__col">
       <section class="door__hero" data-view="general" data-open="0" data-led="1">
-        <h1>Puertas de cristal para exhibición CDS</h1>
-        <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
-        <div data-certs></div>
+        <h2>Cómo funciona</h2>
         <div class="door__ctl">
           <button class="btn" id="openBtn">Abrir</button>
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
           <div class="door__finish"><div class="swatches" id="swatches" role="group" aria-label="Modelo"></div><span class="t-soft t-small" id="finishName"></span></div>
         </div>
-        <div data-clientes="Las usan"></div>
         <p class="sr-only" id="live" role="status" aria-live="polite"></p>
       </section>
       <section class="door__step" data-view="retencion" data-open="0,90,0">
@@ -95,11 +114,6 @@
     </div>
   </div>
 
-  <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
-    <div class="wrap" data-led></div>
-    <div class="wrap" data-v3></div>
-  </section>
-
   <section class="surface-ice section" id="modelos">
     <div class="wrap stack" style="--stack:32px">
       <div class="stack"><h2>Equipamiento por cada modelo</h2><p class="t-lead">En cada modelo cambia el equipamiento: 2 o 3 vidrios, inyección de gas argón y/o resistencia eléctrica.</p></div>
@@ -137,7 +151,7 @@
         <div><dt>Iluminación</dt><dd>Key LED, sin balastro</dd></div>
         <div><dt>Ciclos de apertura</dt><dd>1,000,000</dd></div>
         <div><dt>Garantía</dt><dd>5 años en iluminación y sistema de bisagras. 10 años contra condensación entre vidrios</dd></div>
-        <div><dt>Certificados</dt><dd>cULus Listed, NSF, UL Classified EPH (ANSI/NSF 2), NRC-CNRC y DOE Compliant</dd></div>
+        <div><dt>Certificados</dt><dd>cULus Listed, NSF, UL Classified EPH (ANSI/NSF 2), NRC-CNRC y DOE Compliant<div class="spec__certs"><div data-certs></div></div></dd></div>
       </dl>
       <div class="claro" id="claro">
         <h3>Claro libre</h3>
