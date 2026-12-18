@@ -27,8 +27,8 @@ export const CHAPTERS = {
     m: { h: '1,000,000 de ciclos', p: 'Abre y cierra todo el día en la tienda.' } },
   gar: { k: 'Garantía', h: '5 años en iluminación y bisagras', p: 'Bisagras, sistema de torsión (Kwik Torque, Kwik Level y perno), resistencias eléctricas e iluminación Key LED: 5 años. Condensación entre vidrios: 10 años.', stat: ['5 años', 'iluminación y bisagras'],
     m: { h: '5 años de garantía', p: 'Iluminación y bisagras. 10 años contra condensación.' } },
-  cert: { k: 'Certificados', h: 'Puertas certificadas', p: 'Las puertas CDS cuentan con las certificaciones UL, cUL, NSF, NRC-CNRC y DOE.', certs: 'puertas',
-    m: { p: 'UL, cUL, NSF, NRC-CNRC y DOE.' } },
+  cert: { k: 'Certificados', h: 'Puertas certificadas', p: 'cULus Listed para Estados Unidos y Canadá, NSF, UL Classified EPH (ANSI/NSF 2), NRC-CNRC y DOE Compliant.', certs: 'puertas',
+    m: { p: 'cULus, NSF, UL EPH, NRC-CNRC y DOE.' } },
   cap: { k: 'Capacidad', h: '8 puertas CDS guardan lo que 9 de la competencia', p: 'Más espacio de almacenaje por puerta: por cada 8 puertas CDS, el competidor requiere 9 para obtener la misma área.', stat: ['9 → 8', 'puertas para la misma área'],
     m: { h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.' } },
   load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true,
@@ -41,7 +41,7 @@ export const CHAPTERS = {
     m: { h: 'El cierre, a tu velocidad', p: 'Se ajusta con 3 o 4 clics.' } },
   level: { k: 'Kwik Level', h: 'Puertas niveladas', p: 'Nivela una puerta con la de al lado. El ajuste va oculto en la parte alta de la puerta.', stat: ['Desnivelada', 'puerta contra la de al lado'], live: true,
     m: { p: 'Nivela una puerta con la de al lado. Oculto arriba.' } },
-  mullion: { k: 'Mullion Design', h: 'Columnas tipo T entre puertas', p: 'Las columnas tipo T entre puertas ofrecen un marco con fuerza superior.', stat: ['T', 'perfil de la columna'],
+  mullion: { k: 'Mullion Design', h: 'Columnas tipo T entre puertas', p: 'Las columnas tipo T entre puertas ofrecen un marco con fuerza superior.', stat: ['T', 'unión de la columna con el riel'],
     m: { h: 'Columnas tipo T', p: 'Entre puerta y puerta: un marco resistente.' } },
   led: { k: 'Iluminación', h: 'Key LED, sin tubo de vidrio', p: 'Tubo interior esmerilado con protección de vinilo. Sin balastro, alimentación en un solo extremo, certificación UL/UR y NSF. Garantía de 5 años.', stat: ['0', 'tubos de vidrio que se rompan'],
     m: { h: 'Luz sin vidrio', p: 'Sin balastro. Un solo extremo. Vinilo.' } },
@@ -429,36 +429,36 @@ function sceneLevel(M, hudLive) {
 
 // Mullion Design: la columna entre puertas tiene sección en T. Vista alta para que
 // se lea el perfil, entre los cantos de las dos puertas que recibe.
+// 18 dic · como la ficha de CDS («"T" Mullion Design»): la columna sube desde el riel horizontal de abajo y juntos forman
+// la T invertida (antes se mostraba la sección de la columna con la T al derecho). Columna de tubo oscuro con su canal
+// al frente; riel de aluminio con escalón al frente. Proporción ilustrativa.
 function sceneMullion(M) {
-  const group = new THREE.Group(), H = 0.95;   // un tramo cortado: se lee mejor la sección
-  const tShape = new THREE.Shape();
-  // T vista desde arriba (x a lo ancho, y hacia adentro): patín al frente, alma hacia el gabinete. Proporción ilustrativa.
-  tShape.moveTo(-0.06, 0); tShape.lineTo(0.06, 0); tShape.lineTo(0.06, 0.02); tShape.lineTo(0.014, 0.02); tShape.lineTo(0.014, 0.11); tShape.lineTo(-0.014, 0.11); tShape.lineTo(-0.014, 0.02); tShape.lineTo(-0.06, 0.02); tShape.closePath();
-  const geo = new THREE.ExtrudeGeometry(tShape, { depth: H, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);   // sube por y; la T queda en el plano xz
-  const tee = new THREE.Mesh(geo, M.frame); group.add(tee);
-  const cap = new THREE.Mesh(new THREE.ShapeGeometry(tShape), M.cyan); cap.rotation.x = -Math.PI / 2; cap.position.y = H + 0.002; group.add(cap);
-  // cantos de las dos puertas que llegan a la columna (vidrio y perfil)
-  [-1, 1].forEach((sd) => {
-    const d = doorUnit(M, 0.42, H - 0.2, { products: false }); d.position.set(sd * (0.21 + 0.065), 0.01, 0.03); group.add(d);   // más bajas: asoma la T
-  });
-  // detalle: la misma sección, grande, flotando sobre el corte
-  const big = new THREE.Group(); big.position.set(0, H + 0.55, 0); group.add(big);
-  const bigGeo = new THREE.ExtrudeGeometry(tShape, { depth: 0.03, bevelEnabled: false }); bigGeo.rotateX(-Math.PI / 2);
-  const bigT = new THREE.Mesh(bigGeo, M.cyan); bigT.scale.set(2.3, 1, 2.3); bigT.position.z = 0.055 * 2.3; big.add(bigT);   // centrada en el aro
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.205, 64), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
-  ring.rotation.x = -Math.PI / 2; big.add(ring);
-  const lineMat = new THREE.LineBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.5 });
-  const link = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, H + 0.01, 0.01), new THREE.Vector3(0, H + 0.53, 0.01)]), lineMat); group.add(link);
-  group.add(contactShadow(1.4, 1.0, 0.4));
+  const group = new THREE.Group(), H = 0.95, L = 1.3, RH = 0.02;
+  // riel horizontal: sección en z-y (fondo y escalón frontal), extruido a lo largo
+  const rs = new THREE.Shape();
+  rs.moveTo(-0.07, 0); rs.lineTo(0.07, 0); rs.lineTo(0.07, 0.04); rs.lineTo(0.05, 0.04); rs.lineTo(0.05, RH); rs.lineTo(-0.07, RH); rs.closePath();
+  const rg = new THREE.ExtrudeGeometry(rs, { depth: L, bevelEnabled: false }); rg.rotateY(Math.PI / 2); rg.translate(-L / 2, 0, 0);
+  const rail = new THREE.Mesh(rg, M.wire); group.add(rail);
+  // columna: tubo rectangular que sube desde el riel, con su canal claro al frente
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.075, H, 0.09), M.frame); post.position.set(0, RH + H / 2, -0.015); group.add(post);
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(0.014, H - 0.01, 0.006), M.wire); ch.position.set(-0.016, RH + H / 2, 0.032); group.add(ch);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.003, 0.09), M.cyan); cap.position.set(0, RH + H + 0.0015, -0.015); group.add(cap);   // corte del tramo
+  // las dos puertas que llegan a la columna, sobre el riel
+  // como en la ficha: solo los perfiles, sin puertas que tapen la unión; un vidrio tenue a cada lado da la referencia
+  const gm = new THREE.MeshBasicMaterial({ color: C.ice, transparent: true, opacity: 0.08, depthWrite: false });
+  [-1, 1].forEach((sd) => { const g = new THREE.Mesh(new THREE.PlaneGeometry(0.5, H * 0.7), gm); g.position.set(sd * 0.3, RH + 0.06 + H * 0.35, -0.03); group.add(g); });
+  // el aro del detalle, como en la ficha, alrededor de la unión
+  const ringMat = new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.247, 64), ringMat); ring.position.set(0, 0.2, 0.09); group.add(ring);
+  group.add(contactShadow(1.6, 1.0, 0.4));
   return {
-    fit: [0, 0.75, -0.05, 0.85], group, cam: [0.55, 2.6, 1.8], look: [0, 0.7, 0],
+    fit: [0, 0.42, 0, 0.62], group, cam: [0.95, 0.85, 1.25], look: [0, 0.34, 0],
     hud: '<span class="v3c v3c--cy">Columna tipo T entre puertas</span>',
-    labels: [{ t: 'Perfil en T', p: [0, H + 0.58, -0.22], c: 'cy', at: 0.4 }],
+    labels: [{ t: 'Unión en T', p: [0, 0.5, 0.1], c: 'cy', at: 0.35 }],
     update(t) {
       const k = ease(span(t, 0.12, 0.7));
-      // vista alta de tres cuartos: el tramo gira despacio y se lee la T del corte
-      group.rotation.y = -0.55 + k * 0.75;
-      const d = ease(span(t, 0.2, 0.5)); big.scale.setScalar(Math.max(0.001, d)); big.visible = d > 0.01; link.visible = d > 0.01; lineMat.opacity = 0.5 * d;
+      group.rotation.y = -0.35 + k * 0.6;
+      const d = ease(span(t, 0.2, 0.5)); ring.scale.setScalar(Math.max(0.001, d)); ring.visible = d > 0.01; ringMat.opacity = 0.45 * d;
     },
   };
 }

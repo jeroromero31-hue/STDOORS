@@ -113,13 +113,17 @@
 .certs-row li + li:not(.is-logo)::before { content: ""; width: 1px; height: 12px; margin-right: 8px; background: currentColor; opacity: .3; }
 .certs-row li.certs-row__l { font-size: var(--t-xs); color: var(--c-ink-soft); font-weight: var(--w-medium); margin-right: 4px; padding: 0; border: 0; background: none; }
 .certs-row li.certs-row__l::before, .certs-row li.is-logo::before { display: none; }
-/* logotipo oficial: sobre blanco y a la misma altura, sin cambiar su color ni su proporción */
-.certs-row li.is-logo { padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--c-line); }
-.certs-row li.is-logo img { display: block; height: 28px; width: auto; }
-@media (max-width: 600px) { .certs-row li.is-logo img { height: 24px; } }
+/* 18 dic · logotipos oficiales en un solo color (el del texto): azul marino sobre claro, blanco sobre azul. Misma
+   proporción del original; la altura se ajusta por logotipo para que todos se vean del mismo peso */
+.certs-row:has(.is-logo) { gap: 14px 22px; --cert-h: 44px; }
+.certs-row li.is-logo { padding: 0; }
+.cert-mark { display: block; height: calc(var(--cert-h) * var(--h, 1)); aspect-ratio: var(--ar, 1); background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+@media (max-width: 600px) { .certs-row:has(.is-logo) { gap: 12px 16px; --cert-h: 34px; } }
 .surface-navy .certs-row li, .cds-seq .certs-row li { color: var(--c-on-navy); }
 .surface-navy .certs-row li.certs-row__l, .cds-seq .certs-row li.certs-row__l { color: var(--c-on-navy-soft); background: none; }
-.surface-navy .certs-row li.is-logo, .cds-seq .certs-row li.is-logo { background: #fff; }
+.certs-row li.is-logo { color: var(--c-navy, #052f49); }
+.surface-navy .certs-row li.is-logo, .cds-seq .certs-row li.is-logo, .v3 .certs-row li.is-logo { color: #fff; }
 .clients { display: grid; gap: var(--s-3); }
 .clients__l { margin: 0; font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; font-weight: var(--w-bold); color: var(--c-ink-soft); }
 .clients__track { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }

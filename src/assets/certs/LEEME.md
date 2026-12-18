@@ -1,16 +1,14 @@
 # Logotipos oficiales de certificación
 
-Coloca aquí los archivos oficiales que entregue CDS o ST (no se redibujan ni se descargan de internet: cada marca
-tiene sus reglas de uso). El sitio los toma solo al construir; si falta uno, esa certificación se muestra como texto.
+Vectorizados (18 dic) de las imágenes que mandó ST: ficha de CDS (fila de certificados) y la franja roja de CDS.
+Se muestran en un solo color, el del texto alrededor (azul marino sobre claro, blanco sobre azul). No se cambian
+formas ni proporciones. Si llegan los archivos originales en SVG, se reemplazan aquí con el mismo nombre.
 
-| Archivo            | Certificación | Producto                 |
-|--------------------|---------------|--------------------------|
-| `ul.svg`           | UL            | Puertas CDS              |
-| `cul.svg`          | cUL           | Puertas CDS              |
-| `nsf.svg`          | NSF           | Puertas CDS y Key LED    |
-| `nrc-cnrc.svg`     | NRC-CNRC      | Puertas CDS              |
-| `doe.svg`          | DOE           | Puertas CDS              |
-| `ul-ur.svg`        | UL/UR         | Iluminación Key LED      |
-
-Formato: SVG de preferencia (o PNG/WebP de al menos 160 px de alto, con fondo transparente). Se muestran a 28 px
-de alto en computadora y 24 px en celular, sobre fondo blanco, sin cambiar color ni proporción.
+| Archivo         | Certificación                         | Fuente                  |
+|-----------------|---------------------------------------|-------------------------|
+| `culus.svg`     | cULus Listed · Door Panel Assembly 8WA0 | franja roja de CDS    |
+| `nsf.svg`       | NSF                                   | logotipo NSF que mandó ST |
+| `ul-eph.svg`    | UL Classified EPH · ANSI/NSF 2        | franja roja de CDS      |
+| `nrc-cnrc.svg`  | NRC-CNRC                              | ficha de CDS            |
+| `doe.svg`       | DOE Compliant                         | ficha de CDS            |
+| `ul-ur.svg`     | UL/UR (Key LED), pendiente            | —                       |
