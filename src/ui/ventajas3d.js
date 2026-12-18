@@ -33,8 +33,8 @@ export const CHAPTERS = {
     m: { h: '8 puertas que guardan lo de 9', p: 'Más almacenaje por puerta que la competencia.' } },
   load: { k: 'Parrillas', h: 'Hasta 250 lb por parrilla', p: 'Parrilla CDS con capacidad de 200 a 250 lb. La del competidor aguanta de 100 a 150 lb.', stat: ['0 lb', 'carga en cada parrilla'], live: true,
     m: { p: 'La del competidor: de 100 a 150 lb.' } },
-  seal: { k: 'Empaque', h: 'Triple sello, más ancho', p: 'Tres cámaras y un imán envuelven el marco: el frío se queda adentro. Un sello sencillo deja escapar parte.', stat: ['3×', 'cámaras de sello'],
-    m: { h: 'El frío se queda adentro', p: 'Tres cámaras e imán, más ancho.' } },
+  seal: { k: 'Empaque', h: 'Empaque triple sello con imán', p: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', stat: ['3×', 'sello con imán'],
+    m: { h: 'Empaque triple sello con imán', p: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.' } },
   hold: { k: 'Apertura a 90°', h: 'Hold Open exclusivo de CDS', p: 'Mantiene la puerta abierta a 90° sin brazo colgante y con un empujón leve regresa y sella. Garantía de 5 años; el sistema convencional, 1 año.', stat: ['5 años', 'contra 1 año del convencional'],
     m: { h: 'Abierta a 90°, sin brazo', p: 'Un empujón leve y regresa a sellar.' } },
   torque: { k: 'Kwik Torque', h: 'Velocidad de cierre ajustable', p: 'La velocidad de cierre de cada puerta se ajusta con 3 o 4 clics, abajo, en la bisagra.', stat: ['0 clics', 'de ajuste'], live: true,
@@ -226,7 +226,7 @@ function sceneSello(M) {
     fit: [0, 0.75, 0, 1.3],
     group, cam: [2.4, 1.7, 2.2], look: [0, 0.75, 0],
     labels: [{ t: 'CDS · triple sello', p: [-0.75, 1.65, 0.1], c: 'cy' }, { t: 'Un solo sello', p: [0.75, 1.65, 0.1], c: 'am' }, { t: 'Adentro, frío', p: [-0.75, 0.25, -0.7] }, { t: 'Se escapa', p: [0.75, 0.35, 0.75], c: 'am', at: 0.2 }],
-    hud: '<span class="v3c v3c--cy">CDS · tres cámaras e imán</span><span class="v3c v3c--am">Competidor · un sello</span>',
+    hud: '<span class="v3c v3c--cy">CDS · triple sello con imán</span><span class="v3c v3c--am">Competidor · un sello</span>',
     update(t, time) { flow(A, reduced() ? 0.5 : time); flow(B, reduced() ? 0.5 : time); group.rotation.y = -0.25 + t * 0.5; },
   };
 }
@@ -655,7 +655,7 @@ export const LED_ITEMS = [
   ['Certificados', 'Puertas CDS', { certs: 'puertas' }, '', ''],
   ['8 = 9', 'Más almacenaje por puerta', 'Por cada 8 puertas CDS, el competidor requiere 9 para la misma área.', 'Más almacenaje', 'Por cada 8 puertas CDS, el competidor requiere 9.'],
   ['250 lb', 'Por parrilla', 'Parrillas de 200 a 250 lb. Las del competidor, de 100 a 150 lb.', '', 'La del competidor: de 100 a 150 lb.'],
-  ['3×', 'Triple sello con imán', 'Más ancho: envuelve el marco y sella al cerrar.', 'Triple sello', 'Con imán, envuelve el marco.'],
+  ['3×', 'Empaque triple sello con imán', 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', '', ''],
   ['90°', 'Hold Open', 'Se queda abierta sin brazo colgante. Garantía de 5 años contra 1 del convencional.', '', 'Abierta sin brazo. 5 años de garantía.'],
   ['Key LED', 'Sin balastro', 'Alimentación en un solo extremo, protección de vinilo, sin tubo de vidrio. 5 años.', '', 'Un solo extremo. Protección de vinilo.'],
 ];

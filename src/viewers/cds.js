@@ -507,7 +507,7 @@ export function createCDS(stage) {
       { label: 'Kwik Torque', text: 'Velocidad de cierre ajustable con 3 o 4 clics.', parent: root, position: V(mx(b1.axisX - 0.008), b1.leafY0 - 0.034, 0.05) },
       { label: 'Kwik Level', text: 'Oculto en la parte alta de la puerta. Nivela una puerta con la de al lado.', parent: root, position: V(mx(b1.axisX - 0.006), b1.leafY1 + 0.0225, 0.05) },
       { label: 'Mullion Design', text: 'Columna tipo "T" entre puertas: un marco resistente, pensado para durar.', parent: root, position: V(mull, 1.2, 0.005) },
-      { label: 'Triple sello', text: 'Envuelve el marco por dentro y, con su imán, sella la puerta al cerrar.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.012, 0.7, -0.022) },
+      { label: 'Empaque triple sello con imán', text: 'Empaque con ancho mayor, que envuelve por el interior en el perímetro del marco y sella al frente con imán.', parent: doors[1].pivot, position: V(b1.leafX0 - b1.axisX + 0.012, 0.7, -0.022) },
       { label: 'KeyLED', text: 'Sin balastro. Conexión en un solo extremo y protección de vinilo.', parent: root, position: V(mull, 1.8, -DIM.FRAME_DEPTH - 0.01) },
     ],
   };
