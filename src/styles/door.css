@@ -251,3 +251,12 @@
   .vband__mid:empty { display: none; }
   .vband .certs-row { --cert-h: 30px; flex-wrap: wrap; }
 }
+/* 18 dic · el millón, distinto: cifra más grande con brillo, una línea que se llena mientras cuenta y su texto más visible */
+.vband__n--xl { font-size: clamp(2.6rem, 1.2rem + 3.2vw, 4.4rem); background: linear-gradient(180deg, #fff 30%, #9fe6f2); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(22,185,203,.35)); }
+.vband__i:hover .vband__n--xl { color: transparent; }
+.vband__cyc { width: min(220px, 70%); height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.vband__cyc i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--c-cyan), #bff3fa); box-shadow: 0 0 10px var(--c-cyan);
+  transform: scaleX(var(--k, 1)); transform-origin: left; }
+.vband__t--hi { font-size: var(--t-md); font-weight: var(--w-bold); letter-spacing: .08em; text-transform: uppercase; color: #bff3fa; }
+@media (max-width: 900px) { .vband__cyc { display: block; } .vband__n--xl { font-size: clamp(2.4rem, 12vw, 3.2rem); } }

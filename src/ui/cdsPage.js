@@ -278,11 +278,12 @@ export function mountVband({ stage }) {
   const n = band.querySelector('[data-count]'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (n && !reduce) {
     const to = +n.dataset.count, fmt = (v) => Math.round(v).toLocaleString('en-US');
-    n.textContent = '0';
+    n.textContent = '0'; band.querySelector('.vband__cyc')?.style.setProperty('--k', '0');
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
       const t0 = performance.now(), D = 1600;
-      const step = (t) => { const k = Math.min(1, (t - t0) / D); n.textContent = fmt(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+      const bar = band.querySelector('.vband__cyc');
+      const step = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; n.textContent = fmt(to * e); if (bar) bar.style.setProperty('--k', e.toFixed(3)); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     }, { threshold: 0.4 });
     io.observe(n);
