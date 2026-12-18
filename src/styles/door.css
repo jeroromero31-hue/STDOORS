@@ -191,3 +191,16 @@
 @media (max-width: 900px) { .ledcall__i { font-size: 12px; } .ledcall__i b { white-space: normal; max-width: calc(50vw - 44px); line-height: 1.25; } }
 
 .spec__certs { margin-top: var(--s-3); }
+
+/* 18 dic · las tres ventajas en breve, en la tarjeta de la puerta; cada una lleva a su detalle en 3D */
+.vbrief { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.vbrief a { display: grid; gap: 2px; height: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--c-line); color: inherit; text-decoration: none; transition: border-color var(--d-ui); }
+.vbrief a:hover { border-color: var(--c-cyan); }
+.vbrief b { font-size: var(--t-lg); line-height: 1.1; font-weight: var(--w-heavy); color: var(--c-navy); letter-spacing: var(--track-tight); }
+.vbrief span { font-size: var(--t-xs); color: var(--c-ink-soft); line-height: 1.3; }
+@media (max-width: 420px) { .vbrief { gap: 6px; } .vbrief a { padding: 8px; } .vbrief b { font-size: var(--t-md); } }
+@media (min-width: 901px) {
+  .door__hero:has(.vbrief) h1 { font-size: clamp(2.4rem, 1rem + 2.4vw, 3.6rem); }
+  .vbrief b { font-size: var(--t-sm); }
+  .vbrief a { padding: 9px 10px; }
+}

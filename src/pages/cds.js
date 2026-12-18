@@ -10,14 +10,22 @@ mountDoorPage({
 });
 mountCdsSections();
 mountMarcas();
-// ventajas en 3D: se cargan al acercarse a la sección (el 3D de la puerta va primero)
+// ventajas en 3D: los textos se arman en un rato libre después de cargar (así un enlace a #ventajas llega al lugar
+// correcto, sin que la página crezca a medio camino); el 3D arranca solo cuando la sección se acerca
 {
   const sec = document.querySelector('#ventajas');
-  if (sec) new IntersectionObserver((es, io) => {
-    if (!es[0].isIntersecting) return; io.disconnect();
-    import('../ui/ventajas3d.js').then(({ mountVentajas3D }) => {
-      // 18 dic · ST: las ventajas en uno (texto y 3D juntos, sin la lámpara): ciclos, 8 = 9 y certificados
-      mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'cap', 'cert'], bare: true });
+  const go = () => import('../ui/ventajas3d.js').then(({ mountVentajas3D }) => {
+    // 18 dic · ST: la puerta va primero; después las tres ventajas con texto y 3D juntos: ciclos, 8 = 9 y certificados
+    mountVentajas3D(sec.querySelector('[data-v3]'), { ids: ['ciclos', 'cap', 'cert'], title: 'Ventajas, en 3D' });
+  });
+  let started = null;
+  const start = () => started || (started = go());
+  if (sec) {
+    (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(start, { timeout: 1500 });
+    // enlace a las ventajas antes de que estén armadas: primero se arman y luego se llega
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href="#ventajas"]'); if (!a || started) return;
+      e.preventDefault(); start().then(() => requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'smooth' })));
     });
-  }, { rootMargin: '600px 0px' }).observe(sec);
+  }
 }

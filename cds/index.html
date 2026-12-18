@@ -10,20 +10,8 @@
 <main id="main">
   <nav class="subnav" aria-label="Secciones de Reach In"><div class="wrap subnav__in">
     <span class="subnav__name">Reach In</span>
-    <a href="#ventajas">Ventajas</a><a href="#como">Cómo funciona</a><a href="#modelos">Modelos</a><a href="#instalaciones">Instalaciones</a><a href="#ficha">Ficha</a><a href="#cotizar">Cotizar</a>
+    <a href="#como">Cómo funciona</a><a href="#ventajas">Ventajas</a><a href="#modelos">Modelos</a><a href="#instalaciones">Instalaciones</a><a href="#ficha">Ficha</a><a href="#cotizar">Cotizar</a>
   </div></nav>
-
-  <!-- 18 dic · ST: la página abre con el título y las ventajas en uno (texto y 3D juntos, sin la lámpara): 1,000,000 de
-       ciclos, 8 = 9 y certificados. Después la puerta que se recorre. -->
-  <section class="surface-navy vent vent--top" id="ventajas" aria-label="Ventajas CDS">
-    <div class="wrap">
-      <div class="ledr__head vent__head">
-        <h1>Puertas de cristal para exhibición CDS</h1>
-        <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
-      </div>
-      <div data-v3></div>
-    </div>
-  </section>
 
   <div class="door" id="como">
     <div class="door__viewer">
@@ -34,7 +22,14 @@
     </div>
     <div class="door__col">
       <section class="door__hero" data-view="general" data-open="0" data-led="1">
-        <h2>Cómo funciona</h2>
+        <h1>Puertas de cristal para exhibición CDS</h1>
+        <p class="cobrand" aria-label="CDS y ST"><img class="cobrand__cds" src="/img/marca/cds-logo.webp" alt="" width="62" height="22"><span class="cobrand__rule" aria-hidden="true"></span><img src="/img/marca/st-logo-azul.png" alt="" width="52" height="21"></p>
+        <!-- 18 dic · ST: la puerta va primero; arriba, las tres ventajas en breve y su detalle en 3D después de la puerta -->
+        <ul class="vbrief" aria-label="Ventajas">
+          <li><a href="#ventajas"><b>1,000,000</b><span>ciclos de apertura</span></a></li>
+          <li><a href="#ventajas"><b>8 = 9</b><span>8 puertas CDS guardan lo de 9</span></a></li>
+          <li><a href="#ventajas"><b>Certificados</b><span>cULus, NSF, UL EPH, NRC-CNRC y DOE</span></a></li>
+        </ul>
         <div class="door__ctl">
           <button class="btn" id="openBtn">Abrir</button>
           <button class="btn btn--line" id="insideBtn" aria-pressed="false">Ver por dentro</button>
@@ -104,6 +99,10 @@
       </section>
     </div>
   </div>
+
+  <section class="surface-navy vent" id="ventajas" aria-label="Ventajas CDS">
+    <div class="wrap" data-v3></div>
+  </section>
 
   <section class="surface-ice section" id="modelos">
     <div class="wrap stack" style="--stack:32px">
