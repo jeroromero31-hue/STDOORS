@@ -229,7 +229,7 @@
 .vband__g--cds small { color: var(--c-cyan); }
 .vband__bars { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
 .vband__bars i { width: 7px; height: 100%; border-radius: 2px; background: var(--c-cyan); }
-.vband__g--comp .vband__bars i { width: 6.2px; background: rgba(255,255,255,.28); }
+.vband__g--comp .vband__bars i { background: rgba(255,255,255,.28); }   /* mismo ancho: la del competidor no es más chica */
 .vband__g--comp .vband__bars i:last-child { background: #F9A21B; }
 .vband .certs-row { --cert-h: 34px; gap: 8px 14px; justify-content: center; flex-wrap: nowrap; }
 .vband .certs-row li.is-logo { color: #fff; }

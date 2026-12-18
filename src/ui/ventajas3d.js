@@ -113,7 +113,8 @@ function doorUnit(M, w = 0.66, h = 1.85, { comp = false, products = true } = {})
 // Cada escena: { group, cam: [x,y,z], look: [x,y,z], update(t, time), hud: html }
 function sceneCapacidad(M) {
   const group = new THREE.Group();
-  const rowCds = new THREE.Group(), rowComp = new THREE.Group(), W = 0.62, WC = 0.62 * 8 / 9, D = 0.62;
+  // 18 dic · ST: las puertas del competidor son del mismo ancho; por eso su fila de 9 sobresale una puerta
+  const rowCds = new THREE.Group(), rowComp = new THREE.Group(), W = 0.62, WC = W, D = 0.62;
   const vol = (color) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, transparent: true, opacity: 0.55, roughness: 0.3, depthWrite: false });
   const vCds = vol(C.cyan), vComp = vol(0x6f8798), vExtra = vol(C.amber);
   const cds = [], comp = [];
@@ -123,13 +124,13 @@ function sceneCapacidad(M) {
     const v = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, 1.42, 1), mat); v.position.set(0, 0.82, -0.04); v.scale.z = 0.001; d.add(v); d.userData.v = v; return d;
   };
   for (let i = 0; i < 8; i++) { const d = unit(W, false, vCds); d.position.x = (i - 3.5) * W; d.scale.setScalar(0.001); rowCds.add(d); cds.push(d); }
-  for (let i = 0; i < 9; i++) { const d = unit(WC, true, i === 8 ? vExtra : vComp); d.position.x = (i - 4) * WC; d.scale.setScalar(0.001); rowComp.add(d); comp.push(d); }
+  for (let i = 0; i < 9; i++) { const d = unit(WC, true, i === 8 ? vExtra : vComp); d.position.x = (i - 3.5) * WC; /* mismo arranque que CDS */ d.scale.setScalar(0.001); rowComp.add(d); comp.push(d); }
   rowCds.position.z = 1.0; rowComp.position.z = -1.0;
   group.add(rowCds, rowComp, contactShadow(7, 5, 0.45));
   return {
-    fit: [0, 0.6, 0.0, 3.0],
-    group, cam: [-2.2, 4.4, 5.2], look: [0, 0.8, 0],
-    labels: [{ t: 'CDS · 8 puertas', p: [0, 1.95, 1.0], c: 'cy' }, { t: 'Competidor · 9 puertas', p: [0, 1.95, -1.0], c: 'am' }, { t: '+1 puerta', p: [4 * WC, 2.0, -1.0], c: 'am', at: 0.75 }],
+    fit: [0.3, 0.6, 0.0, 3.6],
+    group, cam: [-2.2, 4.4, 5.2], look: [0.3, 0.8, 0],
+    labels: [{ t: 'CDS · 8 puertas', p: [0, 1.95, 1.0], c: 'cy' }, { t: 'Competidor · 9 puertas', p: [0, 1.95, -1.0], c: 'am' }, { t: '+1 puerta', p: [4.5 * WC, 2.0, -1.0], c: 'am', at: 0.75 }],
     hud: '<span class="v3c v3c--cy">Mismo almacenaje</span><span class="v3c v3c--am">Una puerta más</span>',
     update(t, time) {
       cds.forEach((d, i) => { const k = ease(span(t, 0.02 + i * 0.035, 0.2 + i * 0.035)); d.scale.set(1, Math.max(k, 0.001), 1); });
@@ -354,7 +355,7 @@ function sceneCert(M) {
   const top = new THREE.Mesh(new THREE.BoxGeometry(W * 3 + 0.08, 0.1, 0.1), M.frame); top.position.set(0, 1.9, -0.02); group.add(top);
   group.add(contactShadow(3.4, 2.4, 0.45));
   return {
-    fit: [0, 0.95, 0, 1.35],
+    fit: [0, 0.95, 0, 1.6],
     group, cam: [0, 1.2, 3.6], look: [0, 0.95, 0],
     labels: [],
     hud: '',
@@ -487,7 +488,7 @@ export function mountVentajas3D(host, opts = {}) {
       </div>
       <div class="v3__col">${head(false)}
         ${ids.map((id, i) => { const c = CHAPTERS[id]; return `
-        <section class="v3__ch" data-s="${id}"><div class="v3__txt">
+        <section class="v3__ch" data-s="${id}" id="v3-${id}"><div class="v3__txt">
           <p class="v3__k"><span>${String(i + 1).padStart(2, '0')}</span>${c.k}</p>
           <h3>${dual(c.h, c.m && c.m.h)}</h3>
           <p class="v3__p">${dual(c.p, c.m && c.m.p)}</p>

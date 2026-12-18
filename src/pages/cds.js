@@ -23,9 +23,16 @@ mountMarcas();
   if (sec) {
     (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(start, { timeout: 1500 });
     // enlace a las ventajas antes de que estén armadas: primero se arman y luego se llega
+    // 18 dic · cada ventaja de la franja lleva a su capítulo (#v3-ciclos, #v3-cap, #v3-cert), con su escena a media animación
     document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href="#ventajas"]'); if (!a || started) return;
-      e.preventDefault(); start().then(() => requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'smooth' })));
+      const a = e.target.closest('a[href="#ventajas"], a[href^="#v3-"]'); if (!a) return;
+      e.preventDefault();
+      const id = a.getAttribute('href');
+      start().then(() => requestAnimationFrame(() => {
+        const t = document.querySelector(id) || sec;
+        t.scrollIntoView({ behavior: 'smooth', block: id === '#ventajas' ? 'start' : 'center' });
+        history.replaceState(null, '', id);
+      }));
     });
   }
 }
